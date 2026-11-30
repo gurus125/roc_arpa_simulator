@@ -13,7 +13,7 @@ export type SeaMarkCategory =
   | "port" | "starboard" | "preferred-port" | "preferred-starboard"
   | "north" | "east" | "south" | "west"
   | "isolated-danger" | "safe-water" | "special" | "mooring" | "major-light" | "minor-light"
-  | "rock" | "wreck" | "other";
+  | "rock" | "wreck" | "obstruction" | "other";
 
 export interface SeaMark {
   name: string;
@@ -27,6 +27,12 @@ export interface SeaMark {
   racon?: string;
   /** Carries a radar reflector. */
   reflector?: boolean;
+  /**
+   * The colours of the mark itself as the chart data gives them, in chart abbreviations in the order given (for
+   * example "BY" for black over yellow). Left out when the data does not give them: never guessed from the category.
+   * Only marks imported from chart data (engine/chart-import.ts) carry it.
+   */
+  colours?: string;
 }
 
 const LATERAL: Record<string, SeaMarkCategory> = { port: "port", starboard: "starboard", preferred_channel_port: "preferred-port", preferred_channel_starboard: "preferred-starboard" };
@@ -39,7 +45,7 @@ const NAMES: Record<SeaMarkCategory, string> = {
   port: "Port-hand", starboard: "Starboard-hand", "preferred-port": "Preferred channel to port", "preferred-starboard": "Preferred channel to starboard",
   north: "North cardinal", east: "East cardinal", south: "South cardinal", west: "West cardinal",
   "isolated-danger": "Isolated danger", "safe-water": "Safe water", special: "Special", mooring: "Mooring", "major-light": "Light", "minor-light": "Light",
-  rock: "Rock", wreck: "Wreck", other: "Mark",
+  rock: "Rock", wreck: "Wreck", obstruction: "Obstruction", other: "Mark",
 };
 const ROCKS: Record<string, string> = { covers: "Rock that covers and uncovers", awash: "Rock awash", submerged: "Underwater rock", dry: "Rock above water" };
 const WRECKS: Record<string, string> = { dangerous: "Dangerous wreck", "non-dangerous": "Wreck, not dangerous", hull_showing: "Wreck showing its hull", mast_showing: "Wreck showing its mast" };

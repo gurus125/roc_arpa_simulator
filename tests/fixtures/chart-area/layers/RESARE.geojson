@@ -1,0 +1,42 @@
+{
+ "type": "FeatureCollection",
+ "name": "RESARE",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CATREA": [
+     27
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -30.18,
+       59.92
+      ],
+      [
+       -30.16,
+       59.92
+      ],
+      [
+       -30.16,
+       59.94
+      ],
+      [
+       -30.18,
+       59.94
+      ],
+      [
+       -30.18,
+       59.92
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

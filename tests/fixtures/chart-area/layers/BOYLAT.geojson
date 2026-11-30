@@ -1,0 +1,25 @@
+{
+ "type": "FeatureCollection",
+ "name": "BOYLAT",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "OBJNAM": "Test No. 1",
+    "CATLAM": 1,
+    "COLOUR": [
+     "3"
+    ],
+    "BOYSHP": 2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -30.05,
+     59.98
+    ]
+   }
+  }
+ ]
+}

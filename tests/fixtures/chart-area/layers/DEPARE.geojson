@@ -1,0 +1,97 @@
+{
+ "type": "FeatureCollection",
+ "name": "DEPARE",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "DRVAL1": 20.0,
+    "DRVAL2": 50.0
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -30.2,
+       59.9
+      ],
+      [
+       -30.0,
+       59.9
+      ],
+      [
+       -30.0,
+       60.1
+      ],
+      [
+       -30.2,
+       60.1
+      ],
+      [
+       -30.2,
+       59.9
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "DRVAL1": 10.0,
+    "DRVAL2": 20.0
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -30.0,
+       59.9
+      ],
+      [
+       -29.8,
+       59.9
+      ],
+      [
+       -29.8,
+       60.1
+      ],
+      [
+       -30.0,
+       60.1
+      ],
+      [
+       -30.0,
+       59.9
+      ]
+     ],
+     [
+      [
+       -29.96,
+       60.02
+      ],
+      [
+       -29.92,
+       60.02
+      ],
+      [
+       -29.92,
+       60.04
+      ],
+      [
+       -29.96,
+       60.04
+      ],
+      [
+       -29.96,
+       60.02
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

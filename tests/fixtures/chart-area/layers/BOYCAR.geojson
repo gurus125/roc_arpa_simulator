@@ -1,0 +1,22 @@
+{
+ "type": "FeatureCollection",
+ "name": "BOYCAR",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CATCAM": 1,
+    "COLOUR": "2,6",
+    "BOYSHP": 4
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -29.94,
+     60.06
+    ]
+   }
+  }
+ ]
+}

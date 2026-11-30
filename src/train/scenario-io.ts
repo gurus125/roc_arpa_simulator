@@ -1,4 +1,4 @@
-import { REAL_TERRAIN, Scenario } from "../engine/index";
+import { REAL_TERRAIN, Scenario, chartAreaById, chartAreaIds } from "../engine/index";
 
 /**
  * Scenario files (JSON). `SCENARIO_SCHEMA` documents the format (JSON Schema, draft 2020-12);
@@ -234,7 +234,10 @@ export function validateScenario(x: unknown): string[] {
       );
     });
   const tr = x["terrain"];
-  need(tr === undefined || (typeof tr === "string" && tr in REAL_TERRAIN), `"terrain" must be the name of a real area: ${Object.keys(REAL_TERRAIN).join(", ")}.`);
+  need(
+    tr === undefined || (typeof tr === "string" && (tr in REAL_TERRAIN || !!chartAreaById(tr))),
+    `"terrain" must be the name of a real area or an imported chart area: ${[...Object.keys(REAL_TERRAIN), ...chartAreaIds()].join(", ")}.`,
+  );
   const og = x["origin"];
   need(
     og === undefined || (isObj(og) && isNum(og["lat"]) && og["lat"] >= -80 && og["lat"] <= 80 && isNum(og["lon"]) && og["lon"] >= -180 && og["lon"] <= 180),
