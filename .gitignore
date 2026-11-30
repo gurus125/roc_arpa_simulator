@@ -12,7 +12,7 @@ osm-seamarks*
 # The seller's licence signing key: never commit it (scripts/licence.mjs).
 *private*.pem
 licence-private*
-# Releases made by npm run package.
+# Releases made by npm run package, and ship booklets (scripts/ship-booklet.mjs).
 release/
 
 # Helper working copies of Claude Code sessions.
