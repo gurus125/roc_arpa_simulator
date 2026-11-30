@@ -372,7 +372,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       <p class="hint">Three robots work every ARPA, radar and plotting exercise in the background. The careful robot does what the briefing asks and answers from the answer key: it must get 100%. The wrong robot gives wrong answers: all must be rejected. The idle robot does nothing: it must not be credited. This checks that every exercise runs, can be completed and is marked properly. It does not check that the answer key is good seamanship. The ROC exercises are not included.</p>
     </section>
     <section><h2>Scoring settings (placeholders)</h2><div class="grid2" id="inScore"></div>
-      <div class="btns"><button id="inScoreSave">Save scoring</button><button id="inScoreReset">Reset to placeholders</button></div>
+      <div class="btns"><button id="inScoreSave">Save scoring</button><button id="inScoreReset" title="Back to the institute profile's marking scheme, or to the placeholders when there is no profile">Reset to the starting values</button></div>
       <div class="grid2" style="margin-top:8px"><div><label for="inTlEx">Time limit for the exercise</label><select id="inTlEx">${REMOTE_EXERCISES.filter((e) => !e.id.startsWith("roc-")).map((e) => `<option value="${e.id}">${esc(e.label)}</option>`).join("")}</select></div>
         <div><label for="inTlMin">Minutes allowed (blank: none, or the exercise's own)</label><input type="number" id="inTlMin" min="1" step="1"></div></div>
       <div class="btns"><button id="inTlSet">Set this time limit</button><span class="small" id="inTlNow"></span></div>

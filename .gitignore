@@ -14,3 +14,6 @@ osm-seamarks*
 licence-private*
 # Releases made by npm run package.
 release/
+
+# Helper working copies of Claude Code sessions.
+.claude/worktrees/

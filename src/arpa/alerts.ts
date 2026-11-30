@@ -8,7 +8,7 @@
  *  - Warning (precautionary, not immediately hazardous): a momentary audible signal, flashing until
  *    acknowledged, then steady until the cause has gone (7.4). Left unacknowledged, it is
  *    repeated within 5 minutes (7.6.2).
- *  - Caution: steady, no sound, nothing to acknowledge (7.5). This simulator raises none.
+ *  - Caution: steady, no sound, nothing to acknowledge (7.5). Raised here for target capacity nearly reached (radar and AIS).
  *  - Alarms and warnings are acknowledged one at a time (9.9); all sound can be silenced for a
  *    short time with one action (9.10), and an alarm's sound starts again after 30 seconds (7.3.5).
  *
