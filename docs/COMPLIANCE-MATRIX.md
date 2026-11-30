@@ -29,7 +29,7 @@ Status words: **Yes** = simulated and tested. **Partly** = simulated with the li
 | Para | Requirement (short) | Status | Where / note |
 |------|---------------------|--------|--------------|
 | 3.2.1 | Manual and automatic acquisition; manual cancel; suppress acquisition in areas, area shown | Yes | Acquire / Cancel keys in the VRM / ARPA panel; GUARD in the menu: guard zones and exclusion areas, drawn on the picture |
-| 3.2.1 | Acquisition up to 100 kn relative speed | Partly | No speed limit in the tracker; not tested at 100 kn |
+| 3.2.1 | Acquisition up to 100 kn relative speed | Yes | Since 30 Nov 2026 `tests/b54-fast-target.test.ts`: a target closing at 100 kn is acquired by hand and by a guard zone and tracked to a steady vector (relative speed found 100.0 to 100.2 kn in three runs). A.823 gives no accuracy figure at 100 kn |
 | 3.3.1 | Track and display at least 20 targets | Yes | Capacity 40 since 16 Nov 2026 (20 before): the figure of MSC.192(79) Table 1 for ships of 10,000 gt and more. Test with 45 targets on screen |
 | 3.3.2 | Tracked targets clearly marked | Yes | Symbols and numbers |
 | 3.3.3 | Keep tracking a target seen on 5 of 10 scans | Yes | Lost only after 8 missed scans in a row (placeholder) |

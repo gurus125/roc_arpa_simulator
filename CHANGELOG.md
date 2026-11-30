@@ -3,6 +3,13 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.6.0 (30 Nov 2026): Phase 9e, remaining standard items
+
+- A.823(19) 3.2.1: tests that a target at 100 kn relative speed is acquired (by hand and by a guard zone) and
+  tracked to a steady vector. Compliance matrix: Partly to Yes.
+- A.823(19) 3.8.2 scenario 2 (one-minute relative speed at 1 NM): left as the known deviation; see PLAN.md.
+- Own-ship models from a manoeuvring booklet: not done, waiting for a real ship's booklet.
+
 ## 0.5.0 (30 Nov 2026): Phase 9d, installation
 
 - `npm run package`: the release folder and zip for an institute (page, server, install scripts, manuals,
