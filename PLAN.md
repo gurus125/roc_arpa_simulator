@@ -31,6 +31,23 @@ course handouts and the original development plan PDF.
 | 7 | Scoring, replay and reports: configurable scoring, debrief replay with the handout debrief questions, PDF and CSV export | **Built.** Placeholder scoring, replay, CSV, printable report (save as PDF) |
 | 8 | ECDIS on the same engine, then performance testing (20+ targets at 1 Hz), hardening, documentation | **ECDIS removed** (separate course; trial code set aside in `archive/ecdis-trainer/`). Speed test with 25 targets. 354 tests passing. Checked against IMO A.823(19), MSC.192(79) and Model Courses 1.07/1.08: see `docs/COMPLIANCE-MATRIX.md` |
 
+### Phase 9: making it a product other institutes can buy (started 30 Nov 2026)
+
+Decided 30 Nov 2026: build the product side before more simulation features. One phase at a time, stopping
+after each for testing.
+
+| # | Phase | Status |
+|---|-------|--------|
+| 9a | Institute profile (name, letterhead, own marking scheme), version stamp on screen, records and reports, change log, alert history list | **Done.** `docs/INSTITUTE-PROFILE.md`, `CHANGELOG.md` |
+| 9b | Records that can be trusted: tamper-evident audit log and record digests on the classroom server, a check command, export for an inspection | Not started |
+| 9c | Licence keys: signed licence file per institute (stations, expiry), checked offline; a tool for the seller to issue them | Not started |
+| 9d | Installation: Windows install script for the classroom server as a service, kiosk shortcuts for displays, update procedure | Not started |
+| 9e | Remaining standard items: acquisition test at 100 kn relative speed; A.823 3.8.2 scenario 2 (one-minute relative speed); own-ship models from a real manoeuvring booklet (needs the booklet) | Not started |
+
+Not code, and needed before a sale (see the gap analysis): the DG Shipping answer on what approval it accepts,
+instructor sign-off of the checkpoint sheets, the institute's marking scheme, a trial on separate PCs, and the
+rights to sell (ownership of the code, the plotting-trainer form, quoted textbook material).
+
 ## Instructor checkpoints
 
 After phases 1, 3 and 4 a qualified radar instructor must check the behaviour against real

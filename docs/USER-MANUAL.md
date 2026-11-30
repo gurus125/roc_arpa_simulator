@@ -57,6 +57,7 @@ echoes so that the coast does not glare.
 |---|---|
 | RADAR key (top left, in the heading of the PICTURE & RADAR CONTROL panel) | Switches the radar on from cold (RADAR: OFF), and between standby and transmit. Switched on from cold it warms up first (WARM UP and a countdown; about one and a half minutes here, never more than 4 minutes on a real set), then waits in STANDBY: press again to transmit. In standby there is no picture. SETTINGS, RADAR POWER OFF switches it off. |
 | ALARM ACK (VRM / ARPA panel, bottom right) | Acknowledges the alert shown beside it, one at a time: alarms first, then the oldest warning. It flashes while an alert is waiting. The alert box beside it is red for an alarm, orange for a warning and yellow for a caution. |
+| Alert history (ARPA menu, Alarms) | Every alert of this exercise, newest first, with the time it was raised, acknowledged and cleared. It starts again with each exercise. |
 | PAUSE / RUN, 1x-10x (header) | Stops and starts the exercise clock, and sets how fast it runs. |
 | DAY / NIGHT (header) | Display colours for day or for a dark bridge (also under SETTINGS). |
 

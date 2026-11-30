@@ -1,0 +1,7 @@
+{
+  "$comment": "Example institute profile: replace every value. No marking scheme is given here; see docs/INSTITUTE-PROFILE.md.",
+  "name": "Example Maritime Training Institute",
+  "shortName": "EMTI",
+  "address": ["Address line", "Telephone, e-mail"],
+  "reportFooter": "Course approval reference: (the institute's own)"
+}

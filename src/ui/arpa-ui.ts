@@ -1,7 +1,7 @@
-import { byId } from "./dom";
+import { byId, esc } from "./dom";
 import { Vec2, bearingOf, fromPolar, length, normalizeDeg, sub } from "../core/vec";
 import { bowCrossing } from "../core/bcr";
-import { SILENCE_SEC, alertSound, nextToAcknowledge } from "../arpa/index";
+import { AlertHistory, SILENCE_SEC, alertSound, nextToAcknowledge } from "../arpa/index";
 import { acknowledge, alertRows } from "./alerts-view";
 import { createAlarmSound } from "./alarm-sound";
 import { Track, VECTOR_TIME_RANGE_MIN, ZoneSetting } from "../arpa/index";
@@ -53,6 +53,9 @@ const ZONES: { key: string; label: string; list: "guardZones" | "exclusionZones"
 export function initArpaUi(api: ArpaUiApi): ArpaUi {
   let mode: ClickMode = "acquire";
   let alarmSig = "";
+  /** Every alert of the exercise, for the history list (arpa/alert-history.ts). */
+  const alertHistory = new AlertHistory();
+  let histSeen = -1;
   const sound = createAlarmSound();
   let ownAisTick: (w: World) => void = () => {};
 
@@ -420,6 +423,14 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
       : "";
 
     const all = alertRows(app);
+    alertHistory.update(all, w.time);
+    if (alertHistory.changes !== histSeen) {
+      histSeen = alertHistory.changes;
+      const hist = alertHistory.entries();
+      $("arpaAlertHist").innerHTML = hist
+        .map((h) => `<li><span>${mmss(h.t)} <b class="${h.priority === "alarm" ? "no" : h.priority === "caution" ? "cau" : "wn"}">${h.priority.toUpperCase()}</b> ${h.event.toUpperCase()}: ${esc(h.text)}</span></li>`)
+        .join("") || '<li><span class="small">No alerts yet.</span></li>';
+    }
     const sig = all.map((x) => `${x.key}${x.acked}${x.text}`).join("|");
     if (sig !== alarmSig) {
       alarmSig = sig;

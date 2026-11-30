@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ROC / ARPA radar simulator</title>
+<script id="institute-profile" type="application/json">null</script>
+<script id="build-info" type="application/json">null</script>
 <style>
   /* DAY palette (default): dark blue with white text and yellow highlights. NIGHT: black with dim amber, to keep night vision. */
   :root { color-scheme: dark; --bg:#071033; --panel:#0d1c50; --box:#0a1643; --line:#2b3f8a; --text:#eef2ff; --muted:#a7b4e4; --accent:#ffd84a; --onaccent:#1a1400; --bright:#ffffff; --btn:#17286b; --btnline:#3a52ad; --btnhover:#1f3488; --btnon:#27409e; --warn:#ffa62b; --caution:#ffe14a; --bad:#ff7a6b; }
@@ -732,7 +734,7 @@
   <p class="hint">Instructors: the instructor station is this same page opened with #instructor after its address (with the classroom server: its address followed by /instructor).</p>
 </div></div>
 <header>
-  <div id="brand"><span class="logo" id="hdrLogo"></span><div><b>ROC / ARPA Radar Simulator</b><span class="sub">Training &amp; Study Mode <span id="who"></span></span></div></div>
+  <div id="brand"><span class="logo" id="hdrLogo"></span><div><b>ROC / ARPA Radar Simulator</b><span class="sub">Training &amp; Study Mode <span id="hdrInst"></span><span id="who"></span></span></div></div>
   <nav id="topTabs"><button data-top="radar" class="on" title="The radar screen; opens the radar's menu">RADAR</button><button data-top="arpa" title="The ARPA's menu">ARPA</button><button data-top="exercise" title="Choose and run an exercise">EXERCISE</button></nav>
   <button id="shipWinKey" title="Open the ship control window (steering, engine, anchor and the exercise) for a second screen">SHIP CONTROL</button>
   <div id="hdrRight">
@@ -1039,6 +1041,7 @@
         <p class="hint">Anchor watch: at anchor, select a tracked target that you know is stationary (a small isolated mark) and press "On, selected target". A warning is given when it has moved more than the distance set from where it was: own ship, or the target, is dragging.</p>
         <p class="hint">An ALARM (a dangerous target) sounds until it is acknowledged, flashes until then, and stays shown until the danger has gone. A WARNING gives one short signal, flashes until acknowledged, and is announced again every 5 minutes if it is left. Alerts are acknowledged one at a time: "Acknowledge next" (and the ALARM ACK key) takes alarms first, then the oldest warning. "Silence" stops the sound for 30 seconds without acknowledging anything.</p>
         <ul class="alarms" id="arpaAlarms"></ul>
+        <details id="arpaHistBox"><summary>Alert history</summary><p class="hint">Every alert of this exercise, newest first: when it was raised, acknowledged and cleared (exercise time). It starts again with each new exercise.</p><ul class="alarms" id="arpaAlertHist"></ul></details>
       </section>
       <section>
         <h2>Target data</h2>
@@ -1151,7 +1154,7 @@
   </div>
 </main>
 <footer id="legend">
-  <span class="tu">Training simulator &middot; not type approved &middot; not for navigation</span><span class="sep"></span><span class="prod">ROC / ARPA</span>
+  <span class="tu">Training simulator &middot; not type approved &middot; not for navigation</span><span class="sep"></span><span class="prod">ROC / ARPA <span id="buildVer"></span></span>
   <span class="lg">
     <span title="Tracked radar target, with its vector"><svg viewBox="0 0 26 16"><circle cx="7" cy="8" r="4.5" fill="none" stroke="#20d98a" stroke-width="1.6"/><path d="M11 6.5 24 2" stroke="#20d98a" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Tracked target</span>
     <span title="Radar echo"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="5" ry="3" fill="#ffc928"/></svg>Echo</span>

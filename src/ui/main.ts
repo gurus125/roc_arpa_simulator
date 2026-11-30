@@ -1,3 +1,4 @@
+import { showInstitute } from "./institute-boot";
 import { ShipWindow, initShipWindow } from "./ship-window";
 import { StationUi, initStationUi } from "./station-ui";
 import { fromPolar, normalizeDeg, rotateVec, sub } from "../core/vec";
@@ -60,6 +61,7 @@ const DEMO = !STATION && /(^|[#?&])demo\b/i.test(location.hash + location.search
 let stationUi: StationUi | null = null;
 const storage = browserStorage();
 const store = new Store(storage);
+showInstitute();
 const link = new Link();
 /** Other displays' own ships, by station, for linked exercises. */
 const remoteShips = new Map<string, RemoteShip>();

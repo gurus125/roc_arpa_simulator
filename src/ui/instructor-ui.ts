@@ -5,7 +5,7 @@ import { EXERCISES } from "../roc/index";
 import {
   ARPA_EXERCISES, RADAR_EXERCISES, PLOTTING_EXERCISES, SELF_TEST_EXERCISES, SelfTestRow, selfTestExercise, markingSheetsHtml, examSheetsHtml, DEFAULT_EXAMS, Observation, rankFlags, bookmarks, controlsShare,
   ChecklistItem, parseChecklist, checklistLines, DEBRIEF_STEPS, debriefPack, debriefPackHtml, evidenceHtml, traineeTableHtml, decisionConflicts, traineeConflicts, assessorStats,
-  parseTrackText, hasPin, traineeKeys, traineeAttempts, progressHtml, batchMatrix, batchMatrixHtml, lightRecord, recordMark, textMark, classComparison, traineeNames, traineeFileHtml, exerciseSheetHtml, exerciseSheetsHtml, rocSheetHtml, syllabusRefs, MAX_RECORDS, PLACEHOLDER_SCORING, SETUP_LIMITS, ScoringConfig, SessionRecord, Store, frameAt, frameInterpolated, REPLAY_SPEEDS, PICTURE_INTERVAL_SEC, PictureFrame, pictureAt, recordsCsv, resultCsv, scenarioFromJson, scenarioToJson,
+  parseTrackText, hasPin, traineeKeys, traineeAttempts, progressHtml, batchMatrix, batchMatrixHtml, lightRecord, recordMark, textMark, classComparison, traineeNames, traineeFileHtml, exerciseSheetHtml, exerciseSheetsHtml, rocSheetHtml, syllabusRefs, MAX_RECORDS, PLACEHOLDER_SCORING, defaultScoring, withLetterhead, SETUP_LIMITS, ScoringConfig, SessionRecord, Store, frameAt, frameInterpolated, REPLAY_SPEEDS, PICTURE_INTERVAL_SEC, PictureFrame, pictureAt, recordsCsv, resultCsv, scenarioFromJson, scenarioToJson,
 } from "../train/index";
 import { AppState, rewind } from "./app";
 import { deletePictures, loadPictures } from "./picture-store";
@@ -173,7 +173,7 @@ export function reportHtml(rec: SessionRecord, cfg: ScoringConfig = PLACEHOLDER_
 <style>body{font:13px/1.45 system-ui,sans-serif;margin:24px;color:#111}h1{font-size:18px}h2{font-size:14px;margin-top:18px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:3px 6px;text-align:left;font-size:12px}.ok{color:#0a6b2d}.no{color:#b3261e}.small{color:#555;font-size:11px}</style></head><body>
 <h1>Radar / ARPA simulator: exercise report</h1>
 <p><b>Exercise:</b> ${esc(rec.title)}<br><b>Students:</b> ${esc(rec.students.join(" / ") || "-")} &nbsp; <b>Batch:</b> ${esc(rec.batch || "-")}<br>
-<b>Started:</b> ${esc(rec.startedIso)} &nbsp; <b>Simulated time:</b> ${mmss(rec.simSeconds)}</p>
+<b>Started:</b> ${esc(rec.startedIso)} &nbsp; <b>Simulated time:</b> ${mmss(rec.simSeconds)}${rec.build ? ` &nbsp; <b>Simulator version:</b> ${esc(rec.build)}` : ""}</p>
 ${res ? resultHtml(res) : `<p>${rec.summary.map(esc).join("<br>")}</p>`}
 ${traineeTableHtml(rec)}
 <h2>Debrief</h2>${debriefHtml(rec)}
@@ -1501,7 +1501,9 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
   $("inRecCsv").addEventListener("click", () => viewing && download("exercise-result.csv", resultCsv(viewing), "text/csv"));
   $("inRecJson").addEventListener("click", () => viewing && download("exercise-record.json", JSON.stringify(viewing, null, 2), "application/json"));
   /** Open a document in a new window and print it; if the browser blocks the window, download it instead. */
-  const printDoc = (html: string, file: string, what: string): void => {
+  const printDoc = (doc: string, file: string, what: string): void => {
+    // Every printed document carries the institute's letterhead (if it has a profile) and the version that made it.
+    const html = withLetterhead(doc);
     const win = window.open("", "_blank");
     if (!win) {
       download(file, html, "text/html");
@@ -1665,7 +1667,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
   });
   showTl();
   $("inScoreReset").addEventListener("click", () => {
-    st.data.scoring = JSON.parse(JSON.stringify(PLACEHOLDER_SCORING)) as ScoringConfig;
+    st.data.scoring = defaultScoring();
     st.save();
     fillScore();
   });
