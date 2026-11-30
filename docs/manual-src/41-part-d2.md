@@ -200,7 +200,7 @@ The display starts part 1. When the trainee presses Finish it offers the next pa
 
 ## Scoring settings {#scoring-settings}
 
-**Scoring settings (placeholders)**: the tolerances, the points and the pass mark the simulator marks with ({ref:marking-tolerances}). Type the institute's own values and press [[Save scoring]]. [[Reset to placeholders]] puts the starting values back.
+**Scoring settings (placeholders)**: the tolerances, the points and the pass mark the simulator marks with ({ref:marking-tolerances}). Type the institute's own values and press [[Save scoring]]. [[Reset to the starting values]] puts back the institute profile's values, or the placeholders when there is no profile.
 
 - Leave **Pass mark %** blank to report scores without pass or fail.
 - "Radar bearing / course to steer tolerance" applies to the bearings and courses to steer of exercises 10, 11, 23 and 24.
