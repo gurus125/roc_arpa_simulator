@@ -21,6 +21,7 @@ import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { chainEntry, chainHead, checkRecords, sha256, verifyChain } from "./integrity.mjs";
+import { ACTIVE_WINDOW_MS, licenceState } from "./licence.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -592,6 +593,27 @@ export function withInstitute(html) {
   return html.replace(/(<script id="institute-profile" type="application\/json">)[\s\S]*?(<\/script>)/, (_m, a, b) => a + safe + b);
 }
 
+// ---------------------------------------------------------------- the licence (server/licence.mjs)
+/** The seller's public key shipped with this build; without it licensing is off. For the tests: another file. */
+let publicKeyFile = process.env.RADAR_SIM_LICENCE_KEY || join(here, "licence-public.pem");
+export function setPublicKeyFile(file) {
+  publicKeyFile = file;
+}
+/** Displays that have sent their status, by station id, with when they last did. */
+const seenStations = new Map();
+/** The licence state now, as the pages are told it. */
+export function currentLicence(now = Date.now()) {
+  for (const [id, t] of seenStations) if (now - t > ACTIVE_WINDOW_MS) seenStations.delete(id);
+  const publicPem = existsSync(publicKeyFile) ? readFileSync(publicKeyFile, "utf8") : null;
+  const licenceFile = readJson(join(dataDir, "licence.json"), null);
+  const profile = readJson(join(dataDir, "institute.json"), null);
+  return licenceState({ publicPem, licenceFile, today: localDay(new Date(now)), active: seenStations.size, profileName: typeof profile?.name === "string" ? profile.name : undefined });
+}
+/** For the tests: forget the displays seen. */
+export function resetStations() {
+  seenStations.clear();
+}
+
 let messages = [];
 let keptBytes = 0;
 
@@ -618,6 +640,7 @@ export function handle(req, res) {
     }
   }
   if (req.method === "POST" && (url.pathname === "/api/login" || url.pathname === "/api/logout")) return handleLogin(req, res, url);
+  if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, currentLicence());
   if (req.method === "GET" && url.pathname === "/api/poll") {
     const since = Number(url.searchParams.get("since") || 0);
     const out = messages.filter((m) => m.seq > since).map((m) => m.msg);
@@ -639,6 +662,7 @@ export function handle(req, res) {
       }
       try {
         const msg = JSON.parse(body);
+        if (msg?.kind === "status" && typeof msg.status?.station === "string") seenStations.set(msg.status.station.slice(0, 40), Date.now());
         messages.push({ seq: ++seq, msg, bytes: body.length });
         keptBytes += body.length;
         while (messages.length > MAX_MESSAGES || (keptBytes > MAX_KEPT_BYTES && messages.length > 1)) keptBytes -= messages.shift().bytes;
@@ -667,6 +691,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     else console.log("The station key is switched off: instructors log in with their own accounts.");
     if (u.users.length) console.log(`Instructors' accounts: ${u.users.length}.`);
     console.log(`A backup is made every day in ${backupsDir()} (the last ${ACCOUNT_RULES.keepDailyBackups} days are kept).`);
+    const lic = currentLicence();
+    console.log(
+      lic.state === "off" ? "Licensing: off (this build has no licence key)." :
+      lic.state === "ok" ? `Licensed to ${lic.institute} for ${lic.stations} displays, until ${lic.expires}.` :
+      `Licence: ${lic.text}${lic.reason ? ` (${lic.reason})` : ""}. Put the licence file from the supplier in ${join(dataDir, "licence.json")}.`,
+    );
     console.log("Training use only. Press Ctrl+C to stop.");
     const backup = () => {
       try {

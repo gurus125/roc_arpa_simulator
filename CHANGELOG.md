@@ -3,6 +3,14 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.4.0 (30 Nov 2026): Phase 9c, licences
+
+- Signed licence files (Ed25519, checked offline) for the classroom server: institute, number of displays,
+  last day. The seller's tool `scripts/licence.mjs` makes the key pair, issues and checks licences.
+- The page header shows, in red, a missing, invalid or expired licence, a profile naming another institute,
+  or more displays working than licensed. Nothing is switched off (`docs/LICENSING.md`).
+- Licensing is off in a build without `server/licence-public.pem`; this build has none.
+
 ## 0.3.0 (30 Nov 2026): Phase 9b, records that can be trusted
 
 - The classroom server's audit log is a hash chain: each line carries the SHA-256 of the line before it.

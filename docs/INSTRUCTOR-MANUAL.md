@@ -429,6 +429,10 @@ and instructors' accounts on the classroom server"; shown while the station uses
   counted apart and not checked. Limit: someone who can write to the data folder can rewrite the whole log
   with a new chain. Write the **head of the chain** that the check shows into the institute's record
   register at intervals (each week, say): a rewritten log no longer passes through a head written down.
+- **Licence** (since version 0.4.0). The supplier's licence file goes in the server's data folder as
+  `licence.json`. If it is missing, not valid, expired, for another institute, or more displays are working
+  than it allows, the header of every page says so in red (hold the mouse over it for the reason). Nothing
+  stops working. See `docs/LICENSING.md`.
 - **Backups.** The server backs itself up once a day (at its start and then every hour it checks
   whether today's is made), keeping the last 14 days, in `data/backups`; "Back up the server now"
   makes one at once. A backup holds the records with their replays, the list and the class settings,

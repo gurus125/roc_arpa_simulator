@@ -9,3 +9,6 @@ data/
 manual-img/
 # Exports of OpenStreetMap sea marks (input of scripts/make-seamarks.mjs; not needed to build)
 osm-seamarks*
+# The seller's licence signing key: never commit it (scripts/licence.mjs).
+*private*.pem
+licence-private*
