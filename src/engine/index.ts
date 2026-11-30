@@ -16,6 +16,7 @@ export * from "./real-depths";
 export * from "./seamarks";
 export * from "./real-seamarks";
 export * from "./area-tides";
+export * from "./chart-area";
 export * from "./power";
 export * from "./traffic";
 export * from "./visibility";

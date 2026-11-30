@@ -1,0 +1,10 @@
+{
+ "format": "roc-arpa-tide-heights/1",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "port": "Invented Port",
+ "source": "Invented for the importer's tests",
+ "mhws": 4.0,
+ "mhwn": 3.0,
+ "mlwn": 1.2,
+ "mlws": 0.4
+}

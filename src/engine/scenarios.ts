@@ -4,6 +4,7 @@ import { Coast, Scenario } from "./types";
 import { REAL_TERRAIN_CREDIT } from "./real-terrain";
 import { REAL_DEPTHS, REAL_DEPTHS_CREDIT } from "./real-depths";
 import { REAL_SEAMARKS, REAL_SEAMARKS_CREDIT } from "./real-seamarks";
+import { chartAreaScenarios } from "./chart-area";
 import { GOA_COAST, GOA_ORIGIN, KOCHI_COAST, KOCHI_ORIGIN, KUTCH_COAST, KUTCH_ORIGIN, MUMBAI_COAST, MUMBAI_ORIGIN } from "./real-coasts";
 
 /** What a real-area scenario says about its data (`id`: the area, as in engine/real-terrain.ts). */
@@ -304,4 +305,5 @@ export const KUTCH_APPROACH: Scenario = {
   ],
 };
 
-export const SCENARIOS: Scenario[] = [OPEN_SEA, COASTAL, SAR, SECOND_TRACE, HEAVY_TRAFFIC, SHIP_TYPES_TRAFFIC, HUNDRED_SHIPS, FALSE_ECHOES, MUMBAI_APPROACH, GOA_APPROACH, KOCHI_APPROACH, KUTCH_APPROACH];
+/** Every scenario offered, ending with one for each area imported from chart data (engine/chart-areas/; none in the repository). */
+export const SCENARIOS: Scenario[] = [OPEN_SEA, COASTAL, SAR, SECOND_TRACE, HEAVY_TRAFFIC, SHIP_TYPES_TRAFFIC, HUNDRED_SHIPS, FALSE_ECHOES, MUMBAI_APPROACH, GOA_APPROACH, KOCHI_APPROACH, KUTCH_APPROACH, ...chartAreaScenarios()];

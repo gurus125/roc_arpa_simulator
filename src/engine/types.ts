@@ -117,6 +117,12 @@ export interface Coast {
   closed: boolean;
   /** Height the shoreline rises to, metres (sets how far off it is detected). Default 60. */
   heightM?: number;
+  /**
+   * A closed outline that only says where the land is (an imported chart area's land areas, S-57 LNDARE): it counts
+   * for "is this land?" but its sides give no echoes and hide nothing, because some of them are only the edges of the
+   * chart cell, not the water's edge. The shoreline that paints is then given separately (S-57 COALNE).
+   */
+  landOnly?: boolean;
 }
 
 export interface RainZone {
@@ -369,7 +375,8 @@ export interface World {
   structures: Structure[];
   /** Ground heights and land mask of a real area (see engine/terrain.ts); absent for drawn coastlines. */
   terrain?: TerrainGrid;
-  /** The real area the scenario is in (its `terrain` id): where its depths and sea marks are looked up. */
+  /** The real area the scenario is in (its `terrain` id): where its depths and sea marks are looked up (the four
+   * real areas, or an area imported from chart data, engine/chart-area.ts). */
   area?: string;
   /** Latitude and longitude of the frame's origin (0, 0), for positions shown in degrees and minutes. */
   origin: { lat: number; lon: number };
@@ -393,7 +400,8 @@ export interface Scenario {
   structures?: Structure[];
   /**
    * Real area whose ground heights the radar sees (an id in engine/real-terrain.ts, for example
-   * "mumbai"). Without it, or before its data is made, the coastlines paint at their own heights.
+   * "mumbai"), or the id of an area imported from chart data (engine/chart-area.ts: it has no ground heights, so
+   * its coastlines paint at their own heights). Without it, the coastlines paint at their own heights.
    */
   terrain?: string;
   /** Latitude and longitude of the scenario's origin (0, 0). Left out: 18°50'N 072°30'E, off Mumbai. */

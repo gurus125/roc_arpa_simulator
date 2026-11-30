@@ -1,0 +1,44 @@
+{
+ "type": "FeatureCollection",
+ "name": "LIGHTS",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "COLOUR": [
+     "3"
+    ],
+    "LITCHR": 2,
+    "SIGGRP": "(2)",
+    "SIGPER": 6
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -30.05,
+     59.98
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "OBJNAM": "Invented Island light",
+    "COLOUR": "(1:1)",
+    "LITCHR": "2",
+    "SIGGRP": "()",
+    "SIGPER": 10,
+    "HEIGHT": 25,
+    "VALNMR": 15
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -29.94,
+     60.03
+    ]
+   }
+  }
+ ]
+}

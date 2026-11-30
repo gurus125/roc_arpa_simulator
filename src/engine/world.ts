@@ -8,12 +8,13 @@ import { autopilotRudder, rudderRate, shipTypeById, stepShip } from "../core/shi
 import { DEFAULT_SWELL_PERIOD_S, combineResponses, seawayResponse, seawayResponseH, waveHeightM } from "../core/seaway";
 import { SeaComponent, WAVE_LOSS_MIN_LENGTH_M, displacementFromLength, displacementM3, lossAfterSeaMargin, seasSpeedLoss, waveDriftKn } from "../core/waves";
 import { TidalDiamond, TideHeights, streamAt, tideHeightM } from "../core/tide";
-import { AREA_TIDES } from "./area-tides";
+import { AREA_TIDES, AreaTide } from "./area-tides";
+import { ChartAreaTide, chartAreaById } from "./chart-area";
 import { stepRadarPower } from "./power";
 import { TerrainGrid, landHeightAt, unpackTerrain } from "./terrain";
 import { REAL_TERRAIN } from "./real-terrain";
 import { MUMBAI_ORIGIN } from "./real-coasts";
-import { DepthGrid, depthOnGrid, unpackDepths } from "./depth";
+import { DepthGrid, PackedDepths, depthOnGrid, unpackDepths } from "./depth";
 import { REAL_DEPTHS } from "./real-depths";
 import { SEA_MARK_FIRST_ID, SeaMark, seaMarkEchoes } from "./seamarks";
 import { REAL_SEAMARKS } from "./real-seamarks";
@@ -33,16 +34,19 @@ export function terrainById(id: string | undefined): TerrainGrid | null {
   return g;
 }
 
-const depthCache = new Map<string, DepthGrid>();
-/** The approximate depths of a real area (engine/depth.ts), unpacked once. Null when there are none for it. */
+const depthCache = new WeakMap<PackedDepths, DepthGrid>();
+/**
+ * The depths of a real area or of an area imported from chart data (engine/depth.ts, engine/chart-area.ts), unpacked
+ * once. Null when there are none for it.
+ */
 export function depthGridById(id: string | undefined): DepthGrid | null {
   if (!id) return null;
-  const hit = depthCache.get(id);
-  if (hit) return hit;
-  const packed = REAL_DEPTHS[id];
+  const packed = REAL_DEPTHS[id] ?? chartAreaById(id)?.depths;
   if (!packed) return null;
+  const hit = depthCache.get(packed);
+  if (hit) return hit;
   const g = unpackDepths(packed);
-  depthCache.set(id, g);
+  depthCache.set(packed, g);
   return g;
 }
 
@@ -59,9 +63,27 @@ export function depthAt(w: World, p: Vec2): number | null {
   return d;
 }
 
-/** The buoys, beacons and lights of a real area (engine/seamarks.ts); empty when there are none. */
+/** The buoys, beacons and lights of a real area or an imported chart area (engine/seamarks.ts); empty when there are none. */
 export function seaMarksOf(id: string | undefined): SeaMark[] {
-  return (id && REAL_SEAMARKS[id]) || [];
+  return (id && (REAL_SEAMARKS[id] ?? chartAreaById(id)?.seaMarks)) || [];
+}
+
+/** An area's tidal stream table and tide heights, and where they come from (`note`). */
+export interface AreaTideTable {
+  port: string;
+  diamonds: TidalDiamond[];
+  heights: TideHeights | null;
+  note?: string;
+}
+
+/**
+ * The tidal stream table and tide heights of an area: a real area's (engine/area-tides.ts, invented) or an imported
+ * chart area's (from the tables imported with it). Undefined when it has none.
+ */
+export function areaTideOf(id: string | undefined): AreaTideTable | undefined {
+  if (!id) return undefined;
+  const t: AreaTide | ChartAreaTide | undefined = AREA_TIDES[id] ?? chartAreaById(id)?.tide ?? undefined;
+  return t;
 }
 
 /**
@@ -108,14 +130,14 @@ export function tideClockH(w: World): number {
 export function tidalDiamondsOf(w: World): TidalDiamond[] {
   const t = w.env.tide;
   if (!t) return [];
-  return t.diamonds ?? (w.area ? AREA_TIDES[w.area]?.diamonds : undefined) ?? [];
+  return t.diamonds ?? areaTideOf(w.area)?.diamonds ?? [];
 }
 
 /** The tide heights in use: the scenario's own, else the real area's (invented); null without a tide. */
 export function tideHeightsOf(w: World): TideHeights | null {
   const t = w.env.tide;
   if (!t) return null;
-  return t.heights ?? (w.area ? AREA_TIDES[w.area]?.heights : undefined) ?? null;
+  return t.heights ?? areaTideOf(w.area)?.heights ?? null;
 }
 
 /** Height of the tide above chart datum now, metres; null when no tide is set or no heights are known. */
@@ -268,6 +290,8 @@ export function buildCoast(coasts: Coast[]): { edges: CoastEdge[]; samples: Coas
   const edges: CoastEdge[] = [];
   const samples: CoastSample[] = [];
   for (const c of coasts) {
+    // A land-only outline (an imported chart area's land areas): land for "is this land?", but no echoes of its own.
+    if (c.landOnly) continue;
     const n = c.points.length;
     const count = c.closed ? n : n - 1;
     for (let i = 0; i < count; i++) {
@@ -311,7 +335,9 @@ export function createWorld(sc: Scenario, tuningOptimum = 62): World {
       turnRateDegPerSec: 2,
       accelKnPerSec: 0.1,
     },
-    targets: [...sc.targets, ...(sc.seaMarks && sc.terrain ? seaMarkEchoes(seaMarksOf(sc.terrain), SEA_MARK_FIRST_ID, (p) => (terrain ? isLandAt(terrain, p) : false)).filter((m) => !sc.targets.some((t) => t.id === m.id)) : [])].map((t) => {
+    // A sea mark on the land (by the terrain's land mask or, with no terrain as in an imported chart area, inside a
+    // closed coastline) gives no echo of its own.
+    targets: [...sc.targets, ...(sc.seaMarks && sc.terrain ? seaMarkEchoes(seaMarksOf(sc.terrain), SEA_MARK_FIRST_ID, (p) => (terrain ? isLandAt(terrain, p) : sc.coasts.some((c) => c.closed && pointInPolygon(p, c.points)))).filter((m) => !sc.targets.some((t) => t.id === m.id)) : [])].map((t) => {
       const { motion: _m, route, ...rest } = t as Target;
       const tgt: Target = { ...rest, pos: { ...t.pos }, events: [...t.events].sort((a, b) => a.atSeconds - b.atSeconds), nextEvent: 0 };
       initTargetMotion(tgt);

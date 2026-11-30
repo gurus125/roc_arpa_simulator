@@ -2,7 +2,7 @@ import { G, K, bgOuter, echoColour, landEchoColour, pic, ppiGradient } from "./p
 import { Vec2, bearingOf, fromPolar, normalizeDeg, sub } from "../core/vec";
 import { tssStrip } from "../core/tss";
 import { rangeBearing } from "../core/nav";
-import { pulseFor, radarPower, warmUpLeftSec, ringInterval, worldToDisplayNm, displayNmToWorld, toScreenNm, centreRef, toRef, screenRotation, measuredRotation, measuredHeading, logSpeed, routeAhead, radarSignalsLostText, depthContours, depthGridById, seaMarksOf, SeaMark, AREA_TIDES, tideClockH } from "../engine/index";
+import { pulseFor, radarPower, warmUpLeftSec, ringInterval, worldToDisplayNm, displayNmToWorld, toScreenNm, centreRef, toRef, screenRotation, measuredRotation, measuredHeading, logSpeed, routeAhead, radarSignalsLostText, depthContours, depthGridById, seaMarksOf, SeaMark, areaTideOf, tideClockH } from "../engine/index";
 import { diamondStream } from "../core/tide";
 import { AppState, ECHO_LIFETIME_S } from "./app";
 import { ShipType, shipTypeById } from "../core/shipmodel";
@@ -455,7 +455,7 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
   }
   // Tidal diamonds of the scenario or the real area (core/tide.ts), as a chart shows them: a lettered diamond; with the
   // tide on, an arrow for the stream running there now (its length 12 px a knot).
-  const tideDiamonds = gfx && app.areaMap ? (w.env.tide?.diamonds ?? (w.area ? AREA_TIDES[w.area]?.diamonds : undefined) ?? []) : [];
+  const tideDiamonds = gfx && app.areaMap ? (w.env.tide?.diamonds ?? areaTideOf(w.area)?.diamonds ?? []) : [];
   if (tideDiamonds.length) {
     ctx.setLineDash([]);
     ctx.lineWidth = 1.2;

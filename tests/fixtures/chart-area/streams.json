@@ -1,0 +1,93 @@
+{
+ "format": "roc-arpa-tidal-streams/1",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "port": "Invented Port",
+ "source": "Invented for the importer's tests",
+ "diamonds": [
+  {
+   "id": "A",
+   "lat": 60.0,
+   "lon": -30.05,
+   "hours": [
+    {
+     "hour": -6,
+     "set": 45,
+     "spring": 0.2,
+     "neap": 0.1
+    },
+    {
+     "hour": -5,
+     "set": 45,
+     "spring": 0.6,
+     "neap": 0.3
+    },
+    {
+     "hour": -4,
+     "set": 45,
+     "spring": 1.0,
+     "neap": 0.5
+    },
+    {
+     "hour": -3,
+     "set": 45,
+     "spring": 1.4,
+     "neap": 0.7
+    },
+    {
+     "hour": -2,
+     "set": 45,
+     "spring": 1.2,
+     "neap": 0.6
+    },
+    {
+     "hour": -1,
+     "set": 45,
+     "spring": 0.6,
+     "neap": 0.3
+    },
+    {
+     "hour": 0,
+     "set": 45,
+     "spring": 0.0,
+     "neap": 0.0
+    },
+    {
+     "hour": 1,
+     "set": 225,
+     "spring": 0.6,
+     "neap": 0.3
+    },
+    {
+     "hour": 2,
+     "set": 225,
+     "spring": 1.2,
+     "neap": 0.6
+    },
+    {
+     "hour": 3,
+     "set": 225,
+     "spring": 1.4,
+     "neap": 0.7
+    },
+    {
+     "hour": 4,
+     "set": 225,
+     "spring": 1.0,
+     "neap": 0.5
+    },
+    {
+     "hour": 5,
+     "set": 225,
+     "spring": 0.6,
+     "neap": 0.3
+    },
+    {
+     "hour": 6,
+     "set": 225,
+     "spring": 0.2,
+     "neap": 0.1
+    }
+   ]
+  }
+ ]
+}
