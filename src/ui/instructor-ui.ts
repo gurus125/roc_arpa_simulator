@@ -252,6 +252,12 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       <p class="hint">"Back 2 min" and "Back 5 min" on a display's card return its ships, weather and faults to that moment so the trainees can try again (its ARPA starts empty; not in an ROC exercise). "Reset" starts its exercise, or its free scenario, again from the beginning; what was done in it so far is not kept.</p>
       <div class="row two" style="margin-top:8px"><label for="inExSel">Exercise</label><select id="inExSel">${REMOTE_EXERCISES.map((e) => `<option value="${e.id}">${esc(e.label)}</option>`).join("")}</select></div>
       <div class="btns"><button id="inExAll">Start this exercise on all displays</button></div>
+      <h2 style="margin-top:12px">Move own ship</h2>
+      <div class="grid2"><div><label for="mvBrg">Bearing to move on (°T)</label><input type="number" id="mvBrg" min="0" max="359" step="1" value="0"></div>
+        <div><label for="mvNm">Distance (NM)</label><input type="number" id="mvNm" min="0" max="50" step="0.1" value="1"></div>
+        <div><label for="mvHdg">New heading (°T, blank: keep)</label><input type="number" id="mvHdg" min="0" max="359" step="1"></div>
+        <div><label for="mvSpd">New speed (kn, blank: keep)</label><input type="number" id="mvSpd" min="-10" max="40" step="0.5"></div></div>
+      <p class="hint">"Move" on a display's card moves that display's own ship by this distance on this bearing, and gives her the new heading and speed if they are filled in. The targets, the land and the clock do not change; the ARPA starts empty, as after going back in time. Use it to put the ship back in a situation, or into a new one. Not in an ROC exercise. The move is written in the exercise record; in a marked exercise, judge the marking with it in mind.</p>
       <h2 style="margin-top:12px">Faults to send</h2>
       <div class="grid2" id="rfBox">${REMOTE_FAULTS.map((f) => typeof f.off === "number"
         ? `<div><label for="rf_${f.id}">${f.label}</label><input type="number" id="rf_${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.off}"></div>`
@@ -336,6 +342,8 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
         <img id="inPic" alt="The radar picture as the trainee saw it" style="width:100%;aspect-ratio:1/1;background:#000;display:block" hidden>
         <div class="btns"><button id="inPlay">Play</button><input type="range" id="inScrub" min="0" max="100" value="0" style="flex:1"><span class="val" id="inScrubT">00:00</span></div>
         <div class="row two"><label for="inReplaySpeed">Replay speed</label><select id="inReplaySpeed">${REPLAY_SPEEDS.map((v) => `<option value="${v}"${v === 30 ? " selected" : ""}>${v}x${v < 1 ? " (slow motion)" : v === 1 ? " (real time)" : ""}</option>`).join("")}</select></div>
+        <div class="btns"><select id="inFromSt" style="width:auto"></select><button id="inFromGo">Start this display from this moment</button></div>
+        <p class="hint">Puts the chosen display into the exercise's scenario as it was at the moment shown on the replay: own ship and every ship where the record had them, with their courses and speeds, and the clock at that time. The trainees practise from there; it is not marked. Not restored: weather and faults changed during the exercise, programmed tracks (the ships hold their course and speed) and ships added during it. Not for ROC exercises.</p>
         <p class="small" id="inRecMarksT"></p><div class="btns" id="inRecMarks"></div>
         <div class="log" id="inRecEvents"></div><div id="inRecResult"></div>
         <div id="inRecBy"></div>
@@ -755,6 +763,26 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       msg(`Display ${to} asked to go back ${cmd === "back2" ? 2 : 5} min. Its time in the table shows when it has (states are kept every minute).`);
       return;
     }
+    if (cmd === "move") {
+      const s = stations.get(to);
+      if (s && /^ROC /.test(s.exercise)) {
+        msg("Own ship cannot be moved in an ROC exercise: its answers depend on the plot.");
+        return;
+      }
+      const num = (id: string): number | null => {
+        const v = inputValue(id).trim();
+        return v === "" || !Number.isFinite(Number(v)) ? null : Number(v);
+      };
+      const bearing = num("mvBrg");
+      const rangeNm = num("mvNm");
+      if (bearing === null || rangeNm === null || rangeNm < 0) {
+        msg("Fill in the bearing and the distance to move own ship.");
+        return;
+      }
+      api.link.sendCommand({ to, cmd: "move", bearing, rangeNm, heading: num("mvHdg"), speed: num("mvSpd") });
+      msg(`Display ${to} asked to move own ship ${rangeNm} NM on ${bearing}°.`);
+      return;
+    }
     if (cmd === "reset") {
       if (!confirm("Start this display's exercise again from the beginning? What the trainees have done in it so far is not kept.")) return;
       api.link.sendCommand({ to, cmd: "restart" });
@@ -980,7 +1008,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       box.dataset["sig"] = sig;
       box.innerHTML = [...stations.values()].map((s) => `<div style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin:8px 0;border-top:1px solid var(--line);padding-top:8px">
         <canvas id="stC_${s.station}" width="110" height="110" style="width:110px;height:110px;background:#08100e"></canvas>
-        <div><div class="small" id="stT_${s.station}"></div><div class="btns"><button data-st="${s.station}" data-cmd="pause">Pause</button><button data-st="${s.station}" data-cmd="run">Run</button><button data-st="${s.station}" data-cmd="ex">Start exercise</button><button data-st="${s.station}" data-cmd="faults">Send faults</button><button data-st="${s.station}" data-cmd="clear">Clear faults</button><button data-st="${s.station}" data-cmd="watch">Watch</button><button data-st="${s.station}" data-cmd="obs">Observe</button><button data-st="${s.station}" data-cmd="back2">Back 2 min</button><button data-st="${s.station}" data-cmd="back5">Back 5 min</button><button data-st="${s.station}" data-cmd="reset">Reset</button></div></div></div>`).join("") || '<p class="small">No other display is reporting.</p>';
+        <div><div class="small" id="stT_${s.station}"></div><div class="btns"><button data-st="${s.station}" data-cmd="pause">Pause</button><button data-st="${s.station}" data-cmd="run">Run</button><button data-st="${s.station}" data-cmd="ex">Start exercise</button><button data-st="${s.station}" data-cmd="faults">Send faults</button><button data-st="${s.station}" data-cmd="clear">Clear faults</button><button data-st="${s.station}" data-cmd="watch">Watch</button><button data-st="${s.station}" data-cmd="obs">Observe</button><button data-st="${s.station}" data-cmd="back2">Back 2 min</button><button data-st="${s.station}" data-cmd="back5">Back 5 min</button><button data-st="${s.station}" data-cmd="move" title="Moves own ship as set under Move own ship">Move</button><button data-st="${s.station}" data-cmd="reset">Reset</button></div></div></div>`).join("") || '<p class="small">No other display is reporting.</p>';
     }
     if (box.dataset["sel"] !== sig) {
       // The displays that can be chosen for weather and for targets.
@@ -1494,6 +1522,31 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
   scrub.addEventListener("input", () => {
     replayT = Number(scrub.value);
     drawRec();
+  });
+  // Start a display from the moment shown on the replay (DNV-ST-0033 2.2.1.6).
+  const fillFromStations = (): void => {
+    const sel = $<HTMLSelectElement>("inFromSt");
+    const keep = sel.value;
+    sel.innerHTML = [...stations.values()].map((s) => `<option value="${esc(s.station)}">Display ${esc(s.station)}${s.students.length ? `: ${esc(s.students.join(", "))}` : ""}</option>`).join("") || '<option value="">No display is reporting</option>';
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  };
+  $("inFromSt").addEventListener("focus", fillFromStations);
+  $("inFromSt").addEventListener("pointerdown", fillFromStations);
+  $("inFromGo").addEventListener("click", () => {
+    fillFromStations();
+    const to = inputValue("inFromSt");
+    if (!viewing) return;
+    if (viewing.kind === "roc") {
+      msg("An ROC exercise cannot be started from a moment of its replay: its answers depend on the plot.");
+      return;
+    }
+    const frame = frameAt(viewing, replayT);
+    if (!to || !frame) {
+      msg(!to ? "No display is reporting: start one first." : "This record has no replay.");
+      return;
+    }
+    api.link.sendCommand({ to, cmd: "startFrom", exerciseId: viewing.exerciseId, title: viewing.title, frame });
+    msg(`Display ${to} asked to practise from ${String(Math.floor(frame.t / 60)).padStart(2, "0")}:${String(Math.floor(frame.t % 60)).padStart(2, "0")} of "${viewing.title}".`);
   });
   $("inPlay").addEventListener("click", () => {
     if (!playing && replayT >= Number(scrub.max)) replayT = 0; // at the end: play again from the start

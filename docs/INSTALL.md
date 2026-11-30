@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File install\windows\install-display.ps1 -Se
 
 with the address the server printed. This puts a "Radar Simulator" shortcut on the desktop that opens the
 simulator full screen (kiosk mode). Add `-AtLogon` to start it at log-on as well, `-Browser chrome` for Chrome.
-Chrome ignores kiosk mode when it is already open: close it first.
+The shortcuts use a browser profile of their own (`%LOCALAPPDATA%\RadarSimBrowser`), so kiosk mode works even when the browser is already open for other work. That profile treats the classroom server's address as secure, which the "Hold to talk" voice messages need for the microphone.
 
 On the instructor's PC use `-Instructor`: a normal window on the instructor station, so that reports can be
 printed.

@@ -408,7 +408,8 @@ sea clutter, rain clutter and brilliance. The keys do nothing while you type in 
 
 ## 8. Other keys
 
-- **VHF/SIGNAL**: typed VHF messages to the instructor and other stations; whistle signals of the
+- **VHF/SIGNAL**: typed VHF messages to the instructor and other stations, and voice messages: hold
+  "Hold to talk", speak (up to 30 seconds) and release to send; ▶ in the log plays a message again; whistle signals of the
   collision regulations, and an automatic fog signal.
 - **WEATHER**: sea state, rain, abnormal propagation (ducting), refraction, interference, wind,
   current and tide. Refraction changes how far the radar sees: in sub-refraction targets are

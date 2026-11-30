@@ -22,7 +22,7 @@ instructor pages at all: no INSTR or FAULTS key and no PIN box.
 
 | Tab | What is there |
 |-----|---------------|
-| CLASSROOM | Every display that is reporting, with a small picture and its state, and for each: Pause, Run, Start exercise, Send faults, Clear faults, Watch, Observe, Back 2 min, Back 5 min, Reset. Beside it, what goes to all displays: pause and run, an exercise to start, the faults to send, the weather, a linked exercise, a typed message |
+| CLASSROOM | Every display that is reporting, with a small picture and its state, and for each: Pause, Run, Start exercise, Send faults, Clear faults, Watch, Observe, Back 2 min, Back 5 min, Move, Reset. Beside it, what goes to all displays: pause and run, an exercise to start, the faults to send, the weather, a linked exercise, a typed message |
 | RECORDS | The records of every display's finished exercises (each display sends its record to the station when an exercise is finished, and again when the trainees save their debrief notes), with the replay, the reports, the guided debrief, the evidence and the assessor's decision; the trainee files, the progress of a trainee and the comparison of assessors; keeping the records on the classroom server and in a backup |
 | EXERCISES | Examinations, scoring settings, exercise sheets, marking sheets, the self-test of the exercises |
 | BATCHES | Batches, students and assigned exercises; the trainees' accounts and the progress of a batch; display limits and the changeover time at the controls; the instructor PIN |
@@ -70,6 +70,8 @@ does not protect against.
 | Run faster | On a display: the speed box beside PAUSE: 1x, 2x, 5x, 10x |
 | Start again from the beginning | Station, CLASSROOM: "Reset" on a display's card, or "Reset all" (it asks first: what the trainees have done in the exercise so far is not kept). On a display: "Restart" in the SCENARIO key, or open the exercise again |
 | Go back in time | Station, CLASSROOM: "Back 2 min" or "Back 5 min" on a display's card, or "Take all back 2 min". The ships, weather and faults of that display return to that moment, its ARPA starts empty, and the trainees are told on the screen. Not in an ROC exercise. On the station's own radar: OWN RADAR, MENU, INSTR, "Take exercise back 2 min", "Back 5 min", "Back 10 min". The simulator keeps one state a minute for the last 40 minutes; with less than that behind it, a display goes back to its earliest state |
+| Practise from a moment of a finished exercise | Records, open the exercise, move the replay to the moment, choose a display and press "Start this display from this moment". The display loads the exercise's scenario with own ship and every ship where the record had them, the clock at that time; it is free practice, not marked. Weather and faults changed during the exercise, programmed tracks and ships added during it are not restored. Not for ROC exercises |
+| Move own ship | Station, CLASSROOM, "Move own ship": set a bearing and a distance (and, if wanted, a new heading and speed), then "Move" on a display's card. Own ship jumps there; the targets, the land and the clock stay as they are, and the ARPA starts empty, as after going back in time. The move is written in the record. Not in an ROC exercise |
 
 Batches and assignments (station, BATCHES, "Batches, students and assignments"): add a batch, type the
 trainees' names one per line, tick the exercises assigned to the batch, and save. "Students per
@@ -262,7 +264,11 @@ swaps.
 The station's CLASSROOM shows a small picture and the state of every display (exercise, time,
 heading and speed, tracks, answers, alarms), with Pause, Run, Start exercise, Send faults and Clear
 faults for each, and Pause and Run for all. "Message to all displays" sends a typed message. Trainees answer with the
-VHF/SIGNAL key (typed messages; there is no voice channel in this simulator).
+VHF/SIGNAL key: typed messages, or voice messages with "Hold to talk" (since version 0.7.0). Hold the key,
+speak (up to 30 seconds), release: the clip goes to every station, the instructor's too, and plays there; the radio
+log shows "[voice, 7 s]" with a key to play it again. It is not a live radio: a message is heard once it has been
+spoken. The exercise record notes each voice message, not the sound. The microphone works only on a secure page:
+the shortcuts made by `install-display.ps1` allow it; a display opened by typing the server's address does not.
 
 ### 6a. Watching several displays at once
 
@@ -729,7 +735,7 @@ mode (which screen it opens on) has not been tried either.
   ship figures, the ship's response to the sea, automatic clutter settings, echo shapes, the
   strength of false echoes, scoring tolerances. Radar beamwidths and pulse lengths are those of one
   maker's published specification.
-- Radar and ARPA only: no chart display, no outside view, no voice radio (a radar/ARPA has neither an
+- Radar and ARPA only: no chart display, no outside view, no live voice radio (recorded voice messages only; a radar/ARPA has neither an
   outside view nor ECDIS; ECDIS is a separate course). The echo sounder's depth and the area map's
   contours are approximate (about 450 m cells; the height of tide is added only when the tide is on, from
   invented heights), and the buoys and lights

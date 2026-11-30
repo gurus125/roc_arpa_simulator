@@ -8,6 +8,8 @@
       -Browser edge|chrome  default: edge
       -AtLogon            also start it when this user logs on
 
+  The shortcuts use a browser profile of their own (%LOCALAPPDATA%\RadarSimBrowser) that treats the classroom server's
+  address as secure, so that the "Hold to talk" voice messages can use the microphone.
   The kiosk shortcut fills the screen with the simulator, with no address bar or tabs. Alt+F4 still closes it and
   Alt+Tab still switches programs: to block those, the PC's administrator sets up a Windows "assigned access"
   (kiosk) account for the trainees (instructor's manual, section 12).
@@ -31,13 +33,18 @@ $paths = @{
 $exe = $paths[$Browser] | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $exe) { throw "$Browser was not found on this PC." }
 
+# Voice messages need the microphone, which a browser allows only on a secure page: this browser profile is told to
+# treat the classroom server's address as secure. A profile of its own, so that the flag takes effect even when the
+# browser is already open for other work.
+$profileDir = Join-Path $env:LOCALAPPDATA "RadarSimBrowser"
+$common = "--user-data-dir=`"$profileDir`" --unsafely-treat-insecure-origin-as-secure=`"$Server`" --no-first-run"
 if ($Instructor) {
   $url = "$Server/instructor"
-  $arguments = "--new-window `"$url`""
+  $arguments = "$common --new-window `"$url`""
   $name = "Radar Simulator - Instructor"
 } else {
   $url = "$Server/"
-  $arguments = if ($Browser -eq "edge") { "--kiosk `"$url`" --edge-kiosk-type=fullscreen --no-first-run" } else { "--kiosk `"$url`" --no-first-run" }
+  $arguments = if ($Browser -eq "edge") { "$common --kiosk `"$url`" --edge-kiosk-type=fullscreen" } else { "$common --kiosk `"$url`"" }
   $name = "Radar Simulator"
 }
 

@@ -48,6 +48,7 @@
   button { background:var(--btn); color:var(--text); border:1px solid var(--btnline); border-radius:6px; padding:5px 12px; font:inherit; cursor:pointer; }
   button:hover { background:var(--btnhover); }
   button.on { background:var(--btnon); border-color:var(--accent); }
+  #commLog button.mini { padding:0 5px; font-size:11px; margin-left:4px; }
   .check { display:flex; align-items:center; gap:8px; margin:5px 0; color:var(--muted); font-size:13px; }
   .meter { height:8px; background:var(--box); border:1px solid var(--line); border-radius:4px; overflow:hidden; }
   .meter i { display:block; height:100%; width:50%; background:var(--accent); }
@@ -831,9 +832,10 @@
       <p class="hint">The fixed data and the draught, cargo, destination and ETA are typed in, as on a ship's AIS, and are kept on this computer. Position, COG, SOG, heading, ROT and UTC come from the simulation. In the real areas the depth is the approximate depth of water below mean sea level where the ship is (a world relief model with cells of about 450 m, no tide; not reliable near the coast), and under the keel when the draught is known: a guide only, and the ship never touches bottom. The position is counted from a made-up starting point (the scenarios are not tied to a real chart). The starting values are placeholders, not a real ship.</p>
     </section>
     <section>
-      <h2>Communications (VHF, typed)</h2>
+      <h2>Communications (VHF, typed and voice)</h2>
       <div class="log" id="commLog" style="max-height:96px"></div>
-      <div class="btns"><input type="text" id="commAs" class="instr-only" placeholder="Speak as (e.g. Ship A, VTS)" style="flex:1 1 40%"><input type="text" id="commText" placeholder="Message to all stations" style="flex:1 1 55%"><button id="commSend">Send</button></div>
+      <div class="btns"><input type="text" id="commAs" class="instr-only" placeholder="Speak as (e.g. Ship A, VTS)" style="flex:1 1 40%"><input type="text" id="commText" placeholder="Message to all stations" style="flex:1 1 55%"><button id="commSend">Send</button><button id="commTalk" title="Hold down to speak (up to 30 s); release to send. The message goes to every station, the instructor's too.">Hold to talk</button></div>
+      <p class="small" id="commVoiceNote"></p>
     </section>
     <section>
       <h2>Sound signals</h2>
