@@ -1,6 +1,7 @@
 import { Scenario } from "../engine/index";
 import { Observation, SessionRecord } from "./record";
-import { PLACEHOLDER_SCORING, ScoringConfig } from "./session";
+import { ScoringConfig } from "./session";
+import { defaultScoring } from "./institute";
 
 /**
  * Everything the simulator remembers between sessions on one computer: instructor PIN, batches,
@@ -97,7 +98,7 @@ export function lightRecord(r: SessionRecord): SessionRecord {
 export function emptyStore(): StoreData {
   return {
     version: 1, pin: DEFAULT_PIN, batches: [], records: [], scenarios: [], maps: {}, mapMarks: {},
-    scoring: JSON.parse(JSON.stringify(PLACEHOLDER_SCORING)) as ScoringConfig,
+    scoring: defaultScoring(),
     pairSeconds: {}, maxStudentsPerDisplay: 2, targetHoursPerPair: null,
     ownShip: { name: "TRAINING SHIP", callSign: "TRNG1", imo: "0000000", mmsi: "000000000", draughtM: null, hazardous: "None", destination: "", eta: "", antennaAheadM: 0, antennaStbdM: 0 },
     displayMode: "day",

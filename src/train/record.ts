@@ -2,6 +2,7 @@ import { World } from "../engine/index";
 import { ArpaSystem } from "../arpa/index";
 import { ExerciseResult, TaskCriterion } from "./session";
 import type { ProgressReport } from "./attention";
+import { buildLabel } from "./institute";
 
 /** One moment of an exercise, kept for the debrief replay. Positions in NM (east, north). */
 export interface Frame {
@@ -40,6 +41,8 @@ export interface SessionRecord {
   students: string[];
   batch: string;
   startedIso: string;
+  /** Version of the simulator that made the record (see train/institute.ts). Older records: absent. */
+  build?: string;
   simSeconds: number;
   /** Target names by id, for the replay labels. */
   names: Record<number, string>;
@@ -97,6 +100,7 @@ export class Recorder {
       ...init,
       id: `${nowIso}-${init.exerciseId}`,
       startedIso: nowIso,
+      build: buildLabel(),
       simSeconds: 0,
       names: Object.fromEntries(w.targets.map((t) => [t.id, t.name])),
       coasts: w.coasts.map((c) => c.points.map((p) => ({ e: +p.e.toFixed(3), n: +p.n.toFixed(3) }))),

@@ -512,6 +512,12 @@ and setting up): the lightest and heaviest noise speckle that count as a light s
 from the best the tuning may be, the least brilliance, and the sea and rain settings that count as
 zero.
 
+**Institute profile.** An institute can set its name, address, logo, a line for the foot of every report, and
+its own marking scheme once, at installation, in a file `institute.json` (see `docs/INSTITUTE-PROFILE.md`).
+Its marking becomes the starting scoring settings of every station, and "reset" returns to it. Every printed
+document then carries the institute's letterhead, and every report and record says which version of the
+simulator made it (the version is also at the foot of the screen).
+
 ## 9a. The exercises in the real areas (23 to 26)
 
 | No. | Exercise | What is set up | What is marked |
@@ -757,7 +763,8 @@ mode (which screen it opens on) has not been tried either.
 - A hardware control panel is supported by keys and by knob-box inputs (SETTINGS, Control panel),
   but no real panel has been plugged in: only simulated inputs have been tried.
 - Symbols follow IMO SN.1/Circ.243/Rev.2 and IEC 62288 Annex A; alerts follow IMO MSC.302(87) and
-  IEC 62288 Table 2. Not done: a 24-hour alert history.
+  IEC 62288 Table 2. The alert history (ARPA menu, Alarms, "Alert history") holds the last 200 alert events of
+  the exercise and starts again with each exercise; it is not a 24-hour history.
 - The ARPA tracks 40 targets and the display holds 40 activated AIS targets and 240 AIS targets in
   all: the figures of IMO MSC.192(79) Table 1 for ships of 10,000 gt and more (until 16 Nov 2026 it
   was 20, 20 and 120, the smallest class). Since 18 Nov 2026 it can acquire the multiple, side-lobe

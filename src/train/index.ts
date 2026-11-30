@@ -1,4 +1,5 @@
 export * from "./session";
+export * from "./institute";
 export * from "./arpa-exercises";
 export * from "./radar-exercises";
 export * from "./port-exercises";

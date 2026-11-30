@@ -379,3 +379,24 @@ describe("the station's side of the accounts and backups", () => {
     });
   });
 });
+
+// ---- The institute profile of an installation, put into the page the server serves.
+import { withInstitute, setDataDir as setDir2 } from "../server/server.mjs";
+import { writeFileSync } from "node:fs";
+
+describe("institute profile on the classroom server", () => {
+  it("replaces the built profile with data/institute.json, escapes it, and leaves the page alone without a good file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "radar-inst-"));
+    const page = `<head><script id="institute-profile" type="application/json">{"name":"Built"}</script></head>`;
+    try {
+      setDir2(dir);
+      expect(withInstitute(page)).toBe(page);
+      writeFileSync(join(dir, "institute.json"), `{"name":"A </script> B"}`);
+      expect(withInstitute(page)).toBe(`<head><script id="institute-profile" type="application/json">{"name":"A \\u003c/script> B"}</script></head>`);
+      writeFileSync(join(dir, "institute.json"), `{not json`);
+      expect(withInstitute(page)).toBe(page);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

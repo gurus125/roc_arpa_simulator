@@ -522,6 +522,26 @@ function handleBackups(req, res, url, who, path) {
 
 let seq = 0;
 /** @type {{seq:number, msg:unknown, bytes:number}[]} */
+/**
+ * The institute profile of this installation, data/institute.json (docs/INSTITUTE-PROFILE.md), put into the page
+ * in place of the one it was built with, so that one build serves every institute. Only checked to be JSON here:
+ * the page checks the fields, and refuses a profile with errors, saying why. A file that is not JSON is ignored
+ * and the page is served as built.
+ */
+export function withInstitute(html) {
+  const file = join(dataDir, "institute.json");
+  if (!existsSync(file)) return html;
+  let profile;
+  try {
+    profile = JSON.stringify(JSON.parse(readFileSync(file, "utf8")));
+  } catch {
+    console.error(`${file} is not valid JSON: the page is served without it.`);
+    return html;
+  }
+  const safe = profile.replace(/</g, "\\u003c");
+  return html.replace(/(<script id="institute-profile" type="application\/json">)[\s\S]*?(<\/script>)/, (_m, a, b) => a + safe + b);
+}
+
 let messages = [];
 let keptBytes = 0;
 
@@ -530,7 +550,7 @@ export function handle(req, res) {
   // The instructor station is the same page, opened at /instructor.
   if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/instructor" || url.pathname === "/instructor/")) {
     try {
-      const html = readFileSync(join(here, "..", "dist", "radar-simulator.html"));
+      const html = withInstitute(readFileSync(join(here, "..", "dist", "radar-simulator.html"), "utf8"));
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
       res.end(html);
     } catch {
