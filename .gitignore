@@ -9,3 +9,5 @@ data/
 manual-img/
 # Exports of OpenStreetMap sea marks (input of scripts/make-seamarks.mjs; not needed to build)
 osm-seamarks*
+# Generated ship booklets and posters (scripts/ship-booklet.mjs) and other release output.
+release/
