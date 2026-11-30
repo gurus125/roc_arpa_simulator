@@ -32,7 +32,7 @@ Status words: **Yes** = simulated and tested. **Partly** = simulated with the li
 | 3.2.1 | Acquisition up to 100 kn relative speed | Yes | Since 30 Nov 2026 `tests/b54-fast-target.test.ts`: a target closing at 100 kn is acquired by hand and by a guard zone and tracked to a steady vector (relative speed found 100.0 to 100.2 kn in three runs). A.823 gives no accuracy figure at 100 kn |
 | 3.3.1 | Track and display at least 20 targets | Yes | Capacity 40 since 16 Nov 2026 (20 before): the figure of MSC.192(79) Table 1 for ships of 10,000 gt and more. Test with 45 targets on screen |
 | 3.3.2 | Tracked targets clearly marked | Yes | Symbols and numbers |
-| 3.3.3 | Keep tracking a target seen on 5 of 10 scans | Yes | Lost only after 8 missed scans in a row (placeholder) |
+| 3.3.3 | Keep tracking a target seen on 5 of 10 scans | Yes | Lost only after 6 missed scans in a row (`lostAfterMissedScans`, placeholder; corrected 30 Nov 2026, the matrix said 8) |
 | 3.3.4 | Tracking errors and target swop minimised and explained | Partly | Swop, fading and delay are simulated and shown to the instructor; explanation is in the check sheets, not a manual |
 | 3.3.5 | At least four equally spaced past positions; time scale shown | Yes | Past positions 1 to 10, interval shown on the screen |
 | 3.4.3 | ARPA on at least 3, 6 and 12 NM scales; scale indicated | Yes | Every scale, 0.25 to 96 NM |
@@ -70,18 +70,18 @@ Status words: **Yes** = simulated and tested. **Partly** = simulated with the li
 | 5.1.2 | X and S band, band indicated | Yes | Band switch; band shown on the screen. Rain and sea clutter factors and the beamwidth and pulse figures are typical values, not from the resolution |
 | 5.2 | Range and bearing accuracy | n/a | The simulator's ranges and bearings are exact apart from injected errors |
 | 5.3.1 | Detection ranges (table 2) | Yes | Table 2 is entered as printed and the echo strengths are calibrated to it: every X-band row and the ship and shoreline rows on S band are reproduced to 0.1 NM; the other S-band small targets to within 0.6 to 0.8 NM (one factor per kind of target). `tests/band.test.ts`. The built-in scenarios keep their own echo strengths (their buoys are weaker than the table's typical buoy) |
-| 5.3.2 | Gain, manual anti-clutter sea and rain, status shown | Partly | Manual controls. No automatic anti-clutter |
+| 5.3.2 | Gain, manual anti-clutter sea and rain, status shown | Yes | Manual controls, and automatic sea and rain clutter (AUTO keys; their settings are placeholders) |
 | 5.3.4 | Racons and SARTs detected | Yes | "Search and rescue" scenario. SARTs answer X band only; a racon can be set to X, S or both |
-| 5.4-5.5 | Minimum range 40 m; range discrimination 40 m; bearing discrimination 2.5° | Partly | Short pulse: minimum range 37 m, range discrimination from the pulse length. The ARPA merges echoes closer than 2° (X) or 3.3° (S). The picture itself does not merge close echoes |
+| 5.4-5.5 | Minimum range 40 m; range discrimination 40 m; bearing discrimination 2.5° | Partly | Short pulse: minimum range 37 m, range discrimination from the pulse length. The ARPA merges echoes closer than 2° (X) or about 2.9° (S: 2° scaled by the S-band beamwidth, `src/arpa/plots.ts`). The picture paints each echo as wide as the beam, so close echoes run together on the screen as on a real set |
 | 5.7 | Tuning indication; performance monitor | Yes | Tuning meter; performance monitor plume, with an instructor fault that reduces performance |
-| 5.9 | Consistent common reference point, own ship outline | No | Measurements are from the antenna position |
+| 5.9 | Consistent common reference point, own ship outline | Partly | A reference point (CCRP) and the antenna position on own ship (OWN SHIP DATA) and the own ship outline to scale are built. To be checked against IEC 62388 by an instructor |
 | 5.10 | Range scales 0.25, 0.5, 0.75, 1.5, 3, 6, 12, 24 NM | Yes | |
 | 5.11 | Fixed range rings | Yes | |
 | 5.12 | At least two VRMs with readout | Yes | VRM 1 and VRM 2 |
 | 5.13 | Bearing scale | Yes | |
 | 5.14 | Heading line; temporary suppression | Yes | "Hold: heading line off" |
-| 5.15 | At least two EBLs; true and relative; offset origin | Partly | EBL 1 and 2; EBL 1 origin can be moved to a fixed point. Readout is true (relative shown for EBL 1) |
-| 5.16 | Four independent parallel index lines | Partly | Four lines by bearing and distance. No truncation |
+| 5.15 | At least two EBLs; true and relative; offset origin | Partly | EBL 1 and 2; EBL 1 origin can be moved to a fixed point. EBL readout true or relative (TRUE/REL key) |
+| 5.16 | Four independent parallel index lines | Yes | Four lines by bearing and distance, each can be cut short ahead and astern |
 | 5.17 | Offset measurement of range and bearing | Partly | Offset EBL only |
 | 5.18 | User cursor with range and bearing readout | Yes | |
 | 5.19 | Azimuth stabilisation, heading shown | Yes | |
@@ -113,7 +113,7 @@ stations, simulating radar that meets the IMO standards.
 | 3-1 Radar position fixing | Yes | ROC exercise; marked exercise 23 (Mumbai, real coast, GNSS failed: range, bearing, latitude and longitude checked, and the distance kept off the land) |
 | 3.2 Radar navigation aids (racon, SART) | Yes | |
 | 3-2 Parallel index line navigation | Yes | Exercises 10 and 24 (Goa approach and anchoring), marked on the index line set, track keeping and, in 24, the anchor position |
-| 3-3 Radar maps, navigation lines and routes | Partly | Navigation lines (exercise 10). No routes on the radar |
+| 3-3 Radar maps, navigation lines and routes | Yes | Navigation lines (exercise 10); a route on the radar with the next waypoint and cross-track (exercise 27, since 18 Nov 2026) |
 | 3.5 Electronic chart overlay | No | Lecture topic in the course |
 | 4-1 to 4-4 Manual plotting: triangle, CPA/TCPA, effects of course and speed changes, plotting report | Partly | Plotting exercise and collision avoidance exercise. No separate marked report sheet |
 | 5 and 6 ARPA / target tracking operation, errors, tests, over-reliance | Yes | Nine ARPA exercises |
@@ -128,7 +128,7 @@ stations, simulating radar that meets the IMO standards.
 | Practical 1 Awareness of radar working conditions | Yes | Picture controls, errors, limitations |
 | Practical 2 Use of radar in navigation (voyage plan, parallel indexing, blind pilotage) | Partly | Blind pilotage, clearing range and position fixing exercises; parallel index tool. No voyage-plan route on the radar |
 | Practical 3 Use of radar in collision avoidance | Yes | |
-| Practical 4 Use of radar in search and rescue | Partly | Exercise 11: recognise the SART and racon, home on the SART and close it at slow speed. No search-pattern exercise, no on-scene co-ordination |
+| Practical 4 Use of radar in search and rescue | Partly | Exercise 11: recognise the SART and racon, home on the SART and close it at slow speed. Search patterns from a datum and a man-overboard exercise (exercise 29, since 18 Nov 2026). No on-scene co-ordination |
 | Bridge teamwork | Partly | Two students per display and linked own ships. No team roles, communications or shared own ship |
 
 ## 4a. STCW Code section A-I/12
@@ -200,7 +200,7 @@ is listed here.
 ## 6. What is still needed before any claim is made
 
 1. The DG Shipping simulator requirements, checked line by line like this.
-2. A search-pattern exercise; routes on the radar; bridge team roles and communications.
+2. Bridge team roles and communications (search patterns and routes on the radar were built on 18 Nov 2026; voice messages on 30 Nov 2026).
 3. A test of linked exercises on the academy's own network with several computers.
 4. The academy's marking scheme in place of the placeholder tolerances.
 5. A qualified radar instructor's sign-off on the behaviour, on the academy's own computers.

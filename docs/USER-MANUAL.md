@@ -450,8 +450,9 @@ sea clutter, rain clutter and brilliance. The keys do nothing while you type in 
 - **ARPA EX** (or the EXERCISE tab): ARPA exercises 1-9, radar exercises 10-11, manual plotting
   exercises 12-21, switching on and setting up 22, radar exercises 23-26 on the real coasts
   (Mumbai, Goa, Kochi, Gulf of Kutch), 27 monitoring a planned route, 28 a traffic separation
-  scheme, 29 man overboard and search patterns, 30 safe speed in restricted visibility, and 31 a
-  timed ARPA acquisition test.
+  scheme, 29 man overboard and search patterns, 30 safe speed in restricted visibility, 31 a
+  timed ARPA acquisition test, 32 a ship that keeps coming, and 33 tidal streams: course to steer
+  from the tidal diamonds.
 
 The instructor's pages are not on your display: the instructor has a station of his or her own, from
 which he or she can pause your display, start an exercise on it, change the weather, give your

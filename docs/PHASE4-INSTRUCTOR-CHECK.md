@@ -43,7 +43,7 @@ tell me the real ones, or tell me if the behaviour is wrong.
 | No vector, "acquiring" symbol, for the first | 60 seconds |
 | Vector shown dashed and data marked "PRELIM" / "?" until | 180 seconds |
 | Association gate | 0.2 NM + 3 x bearing noise at that range + 0.05 NM per missed scan |
-| Target declared LOST after | 8 missed scans in a row (20 s at 24 rpm) |
+| Target declared LOST after | 6 missed scans in a row (15 s at 24 rpm; the sheet said 8 until 30 Nov 2026) |
 | "FADE" shown when fewer than | 60% of the last 10 scans had an echo |
 | Manual acquisition search radius / scans to wait | 0.3 NM / 4 scans, then "No echo found" |
 | Automatic acquisition confirms an echo after | 3 scans, at most 1 missed scan in between |
