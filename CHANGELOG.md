@@ -3,6 +3,15 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.5.0 (30 Nov 2026): Phase 9d, installation
+
+- `npm run package`: the release folder and zip for an institute (page, server, install scripts, manuals,
+  change log, SHA256SUMS.txt); refuses a page built from another version; never packs data or private keys.
+- Windows scripts: `install-server.ps1` (start-up task, firewall for private networks, data folder for
+  Administrators only, updates in place), `uninstall-server.ps1`, `install-display.ps1` (kiosk shortcut, or the
+  instructor station). NOT YET TRIED ON A WINDOWS PC.
+- `docs/INSTALL.md`: installing, updating, removing, and making a release.
+
 ## 0.4.0 (30 Nov 2026): Phase 9c, licences
 
 - Signed licence files (Ed25519, checked offline) for the classroom server: institute, number of displays,

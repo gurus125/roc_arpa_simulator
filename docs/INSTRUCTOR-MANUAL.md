@@ -714,6 +714,7 @@ shortcut with one of these targets (put in the real path of the file, or the add
     "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "file:///C:/radar/radar-simulator.html"
     "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "file:///C:/radar/radar-simulator.html" --edge-kiosk-type=fullscreen
 
+`install\windows\install-display.ps1` in the release makes this shortcut for you (`docs/INSTALL.md`).
 The browser then fills the screen with no address bar, tabs or window buttons. Alt+F4 still closes
 it and Alt+Tab still switches programs: to block those as well, use a Windows "assigned access"
 (kiosk) account for the trainee, which the PC's administrator sets up. This procedure has not been

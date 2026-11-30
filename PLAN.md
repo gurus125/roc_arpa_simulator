@@ -41,7 +41,7 @@ after each for testing.
 | 9a | Institute profile (name, letterhead, own marking scheme), version stamp on screen, records and reports, change log, alert history list | **Done.** `docs/INSTITUTE-PROFILE.md`, `CHANGELOG.md` |
 | 9b | Records that can be trusted: tamper-evident audit log and record digests on the classroom server, a check command | **Done.** `server/integrity.mjs`, `npm run verify`, station "Check the records" (export for an inspection already existed) |
 | 9c | Licence keys: signed licence file per institute (stations, expiry), checked offline; a tool for the seller to issue them | **Done.** `docs/LICENSING.md`. Off until the seller makes a key pair. Warns only; whether to stop the simulator is a commercial decision still open |
-| 9d | Installation: Windows install script for the classroom server as a service, kiosk shortcuts for displays, update procedure | Not started |
+| 9d | Installation: Windows install script for the classroom server as a service, kiosk shortcuts for displays, update procedure | **Built, not tried on Windows.** `npm run package`, `install/windows/`, `docs/INSTALL.md` |
 | 9e | Remaining standard items: acquisition test at 100 kn relative speed; A.823 3.8.2 scenario 2 (one-minute relative speed); own-ship models from a real manoeuvring booklet (needs the booklet) | Not started |
 
 Not code, and needed before a sale (see the gap analysis): the DG Shipping answer on what approval it accepts,
