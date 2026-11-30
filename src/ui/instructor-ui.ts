@@ -625,7 +625,8 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
 
   // ------------------------------------------------------------ monitor
   const stations = new Map<string, StationStatus>();
-  api.link.addStatusListener((s) => stations.set(s.station, s));
+  // Kept with the time it arrived here, by this computer's clock: the displays' clocks may differ from it.
+  api.link.addStatusListener((s) => stations.set(s.station, { ...s, at: Date.now() }));
   $("inAllPause").addEventListener("click", () => api.link.sendCommand({ to: "all", cmd: "pause" }));
   $("inAllRun").addEventListener("click", () => api.link.sendCommand({ to: "all", cmd: "run" }));
   $("inAllBack").addEventListener("click", () => {

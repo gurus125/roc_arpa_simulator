@@ -989,8 +989,8 @@ function setup(): void {
   if (STATION) $("whoChange").title = "Log out of the instructor station";
   // Instructor commands from the monitor.
   link.onCommand = (c) => {
-    // The instructor station takes no orders; it only hears the radio.
-    if (STATION && c.cmd !== "radio") return;
+    // The instructor station takes no orders; it only hears the radio (typed and voice).
+    if (STATION && c.cmd !== "radio" && c.cmd !== "voice") return;
     if (c.cmd === "startExercise") {
       exam = null;
       startExerciseById(c.id);

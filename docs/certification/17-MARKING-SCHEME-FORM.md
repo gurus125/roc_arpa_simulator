@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.6.0 |
+| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
 | Date | 30 Nov 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025) 2.2.1.5 (a scoring method can be set up); `PLAN.md`, open question 1 |

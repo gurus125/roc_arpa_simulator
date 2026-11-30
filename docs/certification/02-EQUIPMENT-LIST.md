@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.6.0 |
+| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
 | Date | 30 Nov 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 1.8.2.4 (instrument and equipment list) and the module list of 1.8.2.5 |
@@ -66,7 +66,7 @@ Notes on the units:
 
 | Item | Name and file | Version | How the version is identified | Source |
 |---|---|---|---|---|
-| Simulator page | ROC / ARPA radar training simulator, `dist/radar-simulator.html` (one self-contained HTML file, about 1.4 MB; no external scripts, fonts or images) | 0.6.0 (build stamp `0.6.0 (2026-11-30, 8fd87aa)`) | Build stamp in the page, see section 4 | `scripts/build.mjs`; `src/train/institute.ts` |
+| Simulator page | ROC / ARPA radar training simulator, `dist/radar-simulator.html` (one self-contained HTML file of 1 459 768 bytes in the 0.6.0 release; no external scripts, fonts or images) | 0.6.0 (build stamp `0.6.0 (2026-11-30, 8fd87aa)`) | Build stamp in the page, see section 4 | `scripts/build.mjs`; `src/train/institute.ts` |
 | Classroom server | `server/server.mjs` | 0.6.0 (release) | No version of its own in the code. Identified by the release it came in (`package.json` of the release folder) and its SHA-256 in `SHA256SUMS.txt` | `release/radar-sim-0.6.0/` |
 | Server module: record integrity | `server/integrity.mjs` (hash chain of the audit log, record digests) | 0.6.0 (release) | As above | as above |
 | Server module: licence | `server/licence.mjs` (Ed25519 licence check, offline) | 0.6.0 (release) | As above | as above |

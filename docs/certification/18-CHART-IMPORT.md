@@ -1,7 +1,7 @@
 # 18. Importing an exercise area from chart data
 
 **ROC / ARPA radar simulator**
-Version 0.6.0, 30 Nov 2026
+Version 0.7.0 (drafted on 0.6.0), 30 Nov 2026
 **DRAFT FOR REVIEW**
 Training simulator, not type approved, not for navigation.
 

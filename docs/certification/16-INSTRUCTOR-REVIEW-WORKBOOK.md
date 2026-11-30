@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.6.0 |
+| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
 | Date | 30 Nov 2026 |
 | Status | DRAFT FOR REVIEW |
 | Built from | `docs/PHASE1-INSTRUCTOR-CHECK.md`, `docs/PHASE2-INSTRUCTOR-CHECK.md`, `docs/PHASE3-INSTRUCTOR-CHECK.md`, `docs/PHASE4-INSTRUCTOR-CHECK.md`, `docs/PHASE5-8-INSTRUCTOR-CHECK.md`, `docs/SYLLABUS-MATRIX.md`, `docs/EXERCISE-COVERAGE.md` |

@@ -4,7 +4,7 @@
 |---|---|
 | Product | ROC / ARPA radar simulator |
 | Document | 15, Own-ship models |
-| Version | 0.6.0 |
+| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
 | Date | 30 Nov 2026 |
 | Status | **DRAFT FOR REVIEW** |
 | Note | **Training simulator, not type approved, not for navigation.** |

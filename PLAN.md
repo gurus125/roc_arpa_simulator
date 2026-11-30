@@ -44,6 +44,17 @@ after each for testing.
 | 9d | Installation: Windows install script for the classroom server as a service, kiosk shortcuts for displays, update procedure | **Built, not tried on Windows.** `npm run package`, `install/windows/`, `docs/INSTALL.md` |
 | 9e | Remaining standard items: acquisition test at 100 kn relative speed; A.823 3.8.2 scenario 2 (one-minute relative speed); own-ship models from a real manoeuvring booklet (needs the booklet) | **Partly.** 100 kn: done and tested. Scenario 2: left as the known deviation (about 0.75 kn against 0.6 kn): the compliance matrix explains that with the glint of appendix 3 and one plot per scan a one-minute fit cannot do better, and changing the tracker to chase one figure risks the other eleven; to be raised with whoever certifies. Booklet models: waiting for a real ship's manoeuvring booklet from the academy |
 
+### Phase 10: toward a DNV-ST-0033 Class S statement (30 Nov 2026)
+
+| # | Item | Status |
+|---|------|--------|
+| 10a | Document set of Table 1-6 and the test programme | **Drafted** (`docs/certification/`), for review |
+| 10b | Instructor facilities: move own ship, practice from a replay moment, voice messages | **Done**, version 0.7.0 |
+| 10c | Own-ship models to Appendix A: data sheets, trials, booklet and poster | **Framework done**; needs a real ship's manoeuvring booklet to verify a model |
+| 10d | Charted exercise areas: importer for licensed ENC data | **Done**; needs licensed chart data, or DNV's agreement to the case for invented areas |
+| 10e | A.823(19) scenario 2 | **Investigated**: at the theoretical limit, note for DNV |
+| 10f | Letters to DNV and DG Shipping | **Drafted**; to be signed and sent by the institute |
+
 Not code, and needed before a sale (see the gap analysis): the DG Shipping answer on what approval it accepts,
 instructor sign-off of the checkpoint sheets, the institute's marking scheme, a trial on separate PCs, and the
 rights to sell (ownership of the code, the plotting-trainer form, quoted textbook material).

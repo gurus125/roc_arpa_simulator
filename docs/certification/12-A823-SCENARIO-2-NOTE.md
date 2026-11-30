@@ -2,7 +2,7 @@
 
 **Note 12: IMO A.823(19) 3.8.2, scenario 2, relative speed after one minute**
 
-Version 0.6.0, 30 Nov 2026. **DRAFT FOR REVIEW.**
+Version 0.7.0 (drafted on 0.6.0), 30 Nov 2026. **DRAFT FOR REVIEW.**
 
 Training simulator, not type approved, not for navigation.
 

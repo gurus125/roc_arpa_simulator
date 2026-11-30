@@ -599,6 +599,14 @@ let publicKeyFile = process.env.RADAR_SIM_LICENCE_KEY || join(here, "licence-pub
 export function setPublicKeyFile(file) {
   publicKeyFile = file;
 }
+/** The version of this server: from the package.json beside it (the repository's, or the release's). */
+export const SERVER_VERSION = (() => {
+  try {
+    return String(JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")).version || "unknown");
+  } catch {
+    return "unknown";
+  }
+})();
 /** Displays that have sent their status, by station id, with when they last did. */
 const seenStations = new Map();
 /** The licence state now, as the pages are told it. */
@@ -640,7 +648,7 @@ export function handle(req, res) {
     }
   }
   if (req.method === "POST" && (url.pathname === "/api/login" || url.pathname === "/api/logout")) return handleLogin(req, res, url);
-  if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, currentLicence());
+  if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, { ...currentLicence(), serverVersion: SERVER_VERSION });
   if (req.method === "GET" && url.pathname === "/api/poll") {
     const since = Number(url.searchParams.get("since") || 0);
     const out = messages.filter((m) => m.seq > since).map((m) => m.msg);
@@ -680,7 +688,7 @@ export function handle(req, res) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   createServer(handle).listen(PORT, () => {
-    console.log(`Radar simulator classroom server running.`);
+    console.log(`Radar simulator classroom server ${SERVER_VERSION} running.`);
     console.log(`  This computer:   http://localhost:${PORT}/`);
     for (const list of Object.values(networkInterfaces())) {
       for (const n of list || []) if (n.family === "IPv4" && !n.internal) console.log(`  Other computers: http://${n.address}:${PORT}/`);

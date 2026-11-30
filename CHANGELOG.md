@@ -3,6 +3,25 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.7.0 (30 Nov 2026): Phase 10, toward DNV-ST-0033 Class S
+
+- Instructor station: move own ship by a distance on a bearing, with a new heading and speed (2.2.1.2 a);
+  start a display from any moment of a recorded exercise's replay, as unmarked practice (2.2.1.6).
+- Voice messages on the simulated VHF: "Hold to talk", heard on every station including the instructor's
+  (2.2.1.2 c, d). The display shortcuts use their own browser profile that allows the microphone.
+- Fix: acknowledged trial, anchor-watch and poor-ground-reference warnings came back unacknowledged at the
+  next update; they now stay acknowledged until the cause has gone (MSC.302(87) 7.4). The event log names
+  warnings WARNING, not ALARM.
+- Fix: the instructor station judged a display gone by the display's own clock; it now uses its own.
+- Own-ship models: Appendix A data sheets with sources, simulated manoeuvring trials, printable manoeuvring
+  booklet and wheelhouse poster (`scripts/ship-booklet.mjs`), comparison with a real booklet.
+- Chart importer for licensed ENC data converted to GeoJSON (`scripts/import-chart-area.mjs`); refuses to run
+  without the source, edition and licence. No chart data is included.
+- A.823(19) scenario 2: shown to be at the theoretical limit (about 0.76 kn); note for DNV.
+- The classroom server reports its version. Windows scripts stop the server process on update and removal.
+- Certification document set, drafts for review: `docs/certification/README.md`. Compliance matrix, gap
+  analysis and manuals brought in line with the code.
+
 ## 0.6.0 (30 Nov 2026): Phase 9e, remaining standard items
 
 - A.823(19) 3.2.1: tests that a target at 100 kn relative speed is acquired (by hand and by a guard zone) and
