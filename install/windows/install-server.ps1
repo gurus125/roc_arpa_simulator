@@ -41,6 +41,11 @@ $source = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if (-not (Test-Path (Join-Path $source "server\server.mjs"))) { throw "Run this from the unpacked release folder: server\server.mjs was not found in $source." }
 $existing = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
 if ($existing) { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+# Stopping the task may leave node running: stop the classroom server, so that the files can be replaced and the
+# port is free.
+Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -like "*server\server.mjs*" } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 if ($source -ne (Resolve-Path $InstallDir).Path) {
   Get-ChildItem -Path $source -Force | Where-Object { $_.Name -ne "data" } | ForEach-Object {
@@ -73,7 +78,8 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Se
 
 # 4. Firewall: private networks only.
 $rule = "Radar Simulator Server (TCP $Port)"
-Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+# Any rule of an earlier install, whatever its port, goes first.
+Get-NetFirewallRule -DisplayName "Radar Simulator Server (TCP *)" -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName $rule -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Private | Out-Null
 
 # 5. Start it and say where it is.

@@ -61,7 +61,7 @@ Status words: **Yes** = simulated and tested. **Partly** = simulated with the li
 | 3.11.1 | Sea and ground stabilisation | Yes | |
 | 3.11.3 | Ground input from log, EPFS or tracked stationary targets | Yes | Bottom-track log, EPFS (GNSS), reference target |
 | 3.11.4 | Input and stabilisation in use displayed | Yes | For example "GND STAB (REF TGT 3)" |
-| App. 1 | PAD, predicted points of collision, map lines | No | Optional facilities in the resolution |
+| App. 1 | PAD, predicted points of collision, map lines | Yes | Optional facilities in the resolution. PPC and PAD keys (since 11 Nov 2026; the PAD is a simplified hexagon, makers' shapes differ); navigation lines and maps |
 
 ## 2. MSC.192(79): radar
 
