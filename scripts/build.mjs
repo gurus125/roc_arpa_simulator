@@ -15,7 +15,7 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 let commit = "";
 try {
   commit = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-  if (execSync("git status --porcelain --untracked-files=no", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()) commit += "+changes";
+  if (execSync("git status --porcelain --untracked-files=no -- . :!dist", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim()) commit += "+changes";
 } catch {
   commit = "";
 }
