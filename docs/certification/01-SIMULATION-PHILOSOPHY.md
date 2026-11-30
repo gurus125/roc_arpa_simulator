@@ -20,7 +20,7 @@ operational capabilities, limitations and possible errors of a ship's radar and 
 trainee learns them in a controlled setting before meeting them at sea (`docs/COMPLIANCE-MATRIX.md`,
 section 4a, A-I/12 1.1 to 1.4).
 
-It is a radar and ARPA trainer only. It has no ECDIS, no outside view, no voice radio, no GMDSS
+It is a radar and ARPA trainer only. It has no ECDIS, no outside view, no live voice radio (recorded voice messages only, since version 0.7.0), no GMDSS
 equipment and no magnetic compass with deviation. These are out of scope by decision
 (`docs/STANDARD-GAP-ANALYSIS.md`, DNV section; `docs/INSTRUCTOR-MANUAL.md`, section 13).
 

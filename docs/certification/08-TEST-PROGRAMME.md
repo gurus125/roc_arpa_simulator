@@ -235,14 +235,14 @@ as the simulator gives them (`docs/USER-MANUAL.md` section 8).
 
 - **Requirement.** DNV-ST-0033 2.1.1.6 b) to f) (no other applications, hot keys disabled, closing
   disabled or under a password, window controls disabled, no easy access to configuration files).
-- **Procedure.** Carry out `19-WINDOWS-TEST-SHEET.md` part E on one display, with and without a
+- **Procedure.** Carry out `19-WINDOWS-TEST-SHEET.md` part F on one display, with and without a
   Windows assigned-access account. Bring the completed sheet to the witnessed test and repeat the
-  key presses of part E on one display in front of the auditor.
+  key presses of part F on one display in front of the auditor.
 - **Observe.** What each key press does.
 - **Acceptance criterion.** With the kiosk shortcut alone, the documents already say Alt+F4 and
   Alt+Tab still work (`docs/INSTALL.md`, `docs/INSTRUCTOR-MANUAL.md` section 12): **2.1.1.6 c) and
   d) are not met by the shortcut alone.** With an assigned-access account, every key press of part
-  E must leave the simulator on screen.
+  F must leave the simulator on screen.
 - **Justification.** DNV-ST-0033 2.1.1.6 itself. The simulator's documents name assigned access as
   the way to block these keys but give no set-up steps.
 - **Automated evidence.** None. Kiosk mode has not been tried on a Windows PC.

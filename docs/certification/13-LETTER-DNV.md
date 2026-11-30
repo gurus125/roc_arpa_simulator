@@ -184,10 +184,11 @@ class and these competences?
 
 **(b) Communication, 2.2.1.2 c and d.** Today the learners and the instructor exchange typed radio
 messages between all stations, and the instructor can send them as any vessel or shore station.
-There is no voice channel in version 0.6.0 (`docs/INSTRUCTOR-MANUAL.md`, section 6). We are
-considering adding recorded voice messages from the instructor. Would typed radio messages plus
-recorded voice messages from the instructor meet 2.2.1.2 c (communicate with the learners) and d
-(follow their conversations) for a radar and ARPA Class S simulator? If not, what is required?
+Since version 0.7.0 every station, the instructor's included, can also send recorded voice messages
+("Hold to talk", up to 30 seconds each), heard on every other station, with the radio log listing each
+one (`src/ui/voice.ts`; `docs/INSTRUCTOR-MANUAL.md`, section 6). It is not a live radio channel. Would
+typed radio messages plus these recorded voice messages meet 2.2.1.2 c (communicate with the learners)
+and d (follow their conversations) for a radar and ARPA Class S simulator? If not, what is required?
 
 **(c) Exercise areas, 2.1.8, 3.1.20 and 3.1.21.** Our exercise areas are not taken from official
 charts. Four areas off the Indian coast have a real coastline, land heights, approximate depths

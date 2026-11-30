@@ -231,7 +231,7 @@ integrated bridge or anchor-handling training are left out.
 | 1.1.9 | Radar/ARPA unit; 10 cm and 3 cm; stabilised relative motion; sea and ground stabilised true motion | Met |
 | 1.1.11 | At least one VHF radio with DSC | NOT MET: typed messages only |
 | 1.1.13 | ECDIS with electronic charts and sensor inputs | OUT OF SCOPE by decision (21 Nov 2026): ECDIS is separate equipment with its own course (STCW A-II/1.4, IMO Model Course 1.27); a radar/ARPA has none |
-| 1.1.14 | GPS, echo sounder, speed log through the water (two-axis ground speed for ships over 50,000 GRT) | Partial: position readout, STW and SOG; no echo sounder, no two-axis speed |
+| 1.1.14 | GPS, echo sounder, speed log through the water (two-axis ground speed for ships over 50,000 GRT) | Partial: position readout, STW and SOG; an echo sounder in the four real areas (approximate depths, `src/engine/depth.ts`); no two-axis speed |
 | 1.1.15 | Relative wind direction and force | Met |
 | 1.1.16 | Sound panel to the rules of the road | Met (own-ship whistle and fog signals) |
 | 2.1.1 | Own ship on a mathematical model with 6 degrees of freedom | Partly: surge, sway and yaw from the manoeuvring model; roll, pitch, heave and wave yaw added 12 Nov 2026 as simple wave motions with estimated size. Not a coupled six-degree model |
