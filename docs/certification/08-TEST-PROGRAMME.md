@@ -879,8 +879,13 @@ as the simulator gives them (`docs/USER-MANUAL.md` section 8).
   "station removes a target on the display", "station sends random traffic". `scripts/link-test.mjs`:
   "pause all reaches every student display", "run all reaches every student display", "an exercise
   started from the station runs on every display".
-- **Gap.** 2.2.1.6: the station goes back 2, 5 or 10 minutes; it cannot start again from any point
-  chosen in the replay.
+- **Also test (since 0.7.0).** 2.2.1.6: Records, open a finished ARPA exercise, move the replay to a
+  moment, choose a display, "Start this display from this moment". Observe: the display shows the
+  exercise's scenario with own ship and the ships where the replay had them at that moment, the clock
+  at that time, the banner "practice from ...", ARPA empty. 2.2.1.2 a) "in place": CLASSROOM, "Move own
+  ship" (bearing, distance, heading, speed), "Move" on a card. Observe: own ship moved by that amount,
+  targets and clock unchanged, ARPA empty. Automated evidence: `tests/b56-start-from-frame.test.ts`,
+  `tests/b55-move-own.test.ts`.
 
 ### TP-33 Linked exercise: own ships see each other
 
@@ -904,7 +909,7 @@ as the simulator gives them (`docs/USER-MANUAL.md` section 8).
 - **Procedure.**
   1. Station: "Message to all displays".
   2. Station OWN RADAR, VHF/SIGNAL: type a message "as" a vessel name.
-  3. Display 1: VHF/SIGNAL, typed message.
+  3. Display 1: VHF/SIGNAL, typed message; then hold "Hold to talk", speak, release (since 0.7.0).
   4. Station: "Watch" display 1; "Observe"; the "Needs attention" list and the class table.
 - **Observe.** Messages on every station; the live picture (every 2 s); the attention flags.
 - **Acceptance criterion.** Documented behaviour (`docs/INSTRUCTOR-MANUAL.md` sections 6 and 6a).
@@ -916,9 +921,13 @@ as the simulator gives them (`docs/USER-MANUAL.md` section 8).
   table has a row for every display". `scripts/screen-test.mjs`: "live view: the trainee's radar
   picture and settings on the station", "attention list: the vessel about to pass too close is
   flagged and listed first". `tests/b42-attention.test.ts`.
-- **Gap.** 2.2.1.2 d): communication is typed; there is no voice channel, so spoken conversation
-  between learners cannot be followed. STCW A-I/12 4.3 "appropriate communication facilities" is
-  "Partly" in `docs/COMPLIANCE-MATRIX.md`.
+- **Voice (since 0.7.0).** The voice message is heard on every other station, the station's too, and
+  listed as "[voice, n s]" with a play key in each radio log. Automated evidence:
+  `tests/b57-voice.test.ts`. Needs a display opened with the `install-display.ps1` shortcut (microphone
+  on a secure page).
+- **Gap.** 2.2.1.2 d): voice messages are recorded clips, not a live channel, and the record keeps only
+  their length, not the sound; conversation spoken aloud in a cubicle is not captured. DNV to confirm
+  whether this is enough (letter, document 13, question b).
 
 ### TP-35 Exercise with automatic marking
 
@@ -1135,10 +1144,12 @@ piece of evidence.
    relief model; no chart (TP-30).
 5. **Echo sounder and two-axis log (Table 3-3 1.1.14).** Depth only in four areas; no fore-and-aft
    and athwartships ground speed readout found (TP-27).
-6. **Voice communication (2.2.1.2 d).** Typed messages only (TP-34).
+6. **Voice communication (2.2.1.2 d).** Typed and recorded voice messages (0.7.0); no live channel, the
+   sound is not kept in the record (TP-34).
 7. **Replay of the learner's picture (2.2.1.4).** Pictures stay on the recording display's
    browser; the station's replay of another PC's record has none (TP-37).
-8. **Restart from any replay point (2.2.1.6).** Back 2, 5 or 10 minutes only (TP-32).
+8. **Restart from any replay point (2.2.1.6).** Built in 0.7.0 as unmarked practice; weather and fault
+   changes, programmed tracks and ships added during the exercise are not restored (TP-32).
 9. **Known ARPA deviation.** A.823(19) 3.8.2 scenario 2, one-minute relative speed (TP-17a).
 10. **Placeholders.** Marking tolerances and pass mark, lost-target miss count, land size for
     automatic acquisition, warm-up time, account and backup rules, attention limits, wave and
