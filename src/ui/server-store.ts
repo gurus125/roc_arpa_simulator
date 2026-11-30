@@ -42,6 +42,14 @@ export interface ServerBackup {
   state: boolean;
 }
 
+/** What the server's check of its records says (server/integrity.mjs, verifyStore). */
+export interface VerifyReport {
+  ok: boolean;
+  checkedIso: string;
+  chain: { ok: boolean; chained: number; unchained: number; head: string; badLine: number | null; reason: string };
+  records: { checked: number; unsealed: number; problems: { id: string; problem: string }[] };
+}
+
 export interface AuditLine {
   t: string;
   who: string;
@@ -296,6 +304,10 @@ export class ServerStore {
   }
   audit(n = 100): Promise<{ ok: true; data: AuditLine[] } | { ok: false; error: string }> {
     return this.ask<AuditLine[]>("GET", `audit?n=${n}`);
+  }
+  /** The server's check of its log and records (server/integrity.mjs). */
+  verify(): Promise<{ ok: true; data: VerifyReport } | { ok: false; error: string }> {
+    return this.ask<VerifyReport>("GET", "verify");
   }
 
   async getState(): Promise<Record<string, unknown> | null> {

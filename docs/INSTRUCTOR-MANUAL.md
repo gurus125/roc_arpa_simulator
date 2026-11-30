@@ -421,6 +421,14 @@ and instructors' accounts on the classroom server"; shown while the station uses
 - **What was done** lists the newest entries of `data/audit.log`: logins and refused logins, records
   kept and deleted, settings saved, accounts made and removed, backups, restores, imports and exports,
   each with the time, the name and the computer's address (administrators only).
+- **Check the records** (since version 0.3.0). Every line of the log is chained to the line before it by a
+  SHA-256 hash, and every record is logged with a digest of what was saved. "Check the records" (or
+  `npm run verify` on the server's computer) finds a log line changed, removed or added afterwards, and a
+  record or replay changed outside the simulator. Restoring a backup first checks and logs the result, then
+  seals the restored records again; an import seals only the records it adds. Records saved before 0.3.0 are
+  counted apart and not checked. Limit: someone who can write to the data folder can rewrite the whole log
+  with a new chain. Write the **head of the chain** that the check shows into the institute's record
+  register at intervals (each week, say): a rewritten log no longer passes through a head written down.
 - **Backups.** The server backs itself up once a day (at its start and then every hour it checks
   whether today's is made), keeping the last 14 days, in `data/backups`; "Back up the server now"
   makes one at once. A backup holds the records with their replays, the list and the class settings,

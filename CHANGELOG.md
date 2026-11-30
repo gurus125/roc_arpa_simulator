@@ -3,6 +3,14 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.3.0 (30 Nov 2026): Phase 9b, records that can be trusted
+
+- The classroom server's audit log is a hash chain: each line carries the SHA-256 of the line before it.
+- Every record saved is logged with a digest of its list entry and its replay file; restores and imports
+  seal the records again (a restore checks and logs the state first).
+- "Check the records" on the instructor station and `npm run verify` on the server's computer check the
+  chain and every record, and show the head of the chain to write in the record register.
+
 ## 0.2.0 (30 Nov 2026): Phase 9a, ready for other institutes
 
 - Institute profile (`docs/INSTITUTE-PROFILE.md`): name, address, logo, report footer and the institute's own

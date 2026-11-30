@@ -319,6 +319,9 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
           <div class="btns"><button id="svKeyOnOff">Switch the station key off</button></div>
           <p class="small" style="margin-top:8px"><b>What was done on the server</b></p>
           <div class="log" id="svAudit" style="max-height:160px"></div>
+          <div class="btns"><button id="svVerify" title="Checks the chain of the log and every record against the digest it was saved with">Check the records</button></div>
+          <p class="small" id="svVerifyOut"></p>
+          <p class="hint">Every line of the log is chained to the one before it, and every record is saved with a digest of its contents, so a record or a line changed outside the simulator is found by this check. Someone who can write to the server's data folder could still rewrite the whole log: write the "head of the chain" shown here in the institute's record register at intervals (each week, say), and a rewritten log will no longer pass through it. The same check runs on the server's computer with "npm run verify".</p>
         </div>
         <div class="btns" id="svMyPassRow" hidden><input type="password" id="svMyPass" placeholder="My new password" autocomplete="new-password" style="flex:1"><button id="svSetMyPass">Change my password</button></div>
         <p class="hint">The server backs itself up once a day (the last 14 days are kept) and before every restore or import, in the "backups" folder of its data folder. "Put the server back to this backup" makes the server's records and settings what they were then; the stations then send again whatever they still hold that the server lacks. "Export everything" saves all the server holds in one file, to keep on another computer or a USB stick; "Import a server file" adds to this server the records it does not have, and never replaces or deletes. With accounts, each instructor logs in with his or her own name and password, and the server writes who did what. An administrator adds and removes the accounts, puts the server back, imports and reads the log. While there is no administrator, the station key can do all of it, so that the first administrator's account can be made. Once every instructor has an account, the station key can be switched off. Passwords are kept as salted hashes, not as typed, but they travel unencrypted on the network: use the classroom network only.</p>
@@ -1154,6 +1157,21 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
   if (server) {
     // Asked once at the start, key or no key: is there a classroom server at this address at all?
     void server.refresh().then(() => drawServer());
+    $("svVerify").addEventListener("click", () => {
+      void server.verify().then((r) => {
+        if (!r.ok) {
+          $("svVerifyOut").textContent = r.error;
+          return;
+        }
+        const v = r.data;
+        $("svVerifyOut").innerHTML =
+          `<b class="${v.ok ? "ok" : "no"}">${v.ok ? "Everything matches." : "FAILED: do not use these records as evidence until the cause is found."}</b><br>` +
+          (v.chain.ok ? `Log: chain unbroken, ${v.chain.chained} lines${v.chain.unchained ? ` (and ${v.chain.unchained} older lines from before the chain)` : ""}.` : `Log: chain BROKEN at line ${v.chain.badLine}: ${esc(v.chain.reason)}.`) +
+          `<br>Head of the chain: <code>${esc(v.chain.head)}</code><br>` +
+          `Records: ${v.records.checked} checked${v.records.unsealed ? `, ${v.records.unsealed} saved before digests were kept` : ""}.` +
+          v.records.problems.map((p) => `<br>Record ${esc(p.id)}: ${esc(p.problem)}`).join("");
+      });
+    });
     $("svLogin").addEventListener("click", () => {
       void server.logIn(inputValue("svUser"), inputValue("svPass")).then((err) => {
         ($("svPass") as HTMLInputElement).value = "";
