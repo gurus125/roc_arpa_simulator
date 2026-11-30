@@ -848,6 +848,9 @@ as the simulator gives them (`docs/USER-MANUAL.md` section 8).
   `tests/targets.test.ts`. `scripts/screen-test.mjs`: "100-ship scenario: 100 targets", "100-ship
   scenario: picture keeps moving (10 frames a second or more)", "track: three clicks give three
   waypoints", "the station gives a target on a display a programmed track, and takes it off".
+  Note: the first `tests/routes.test.ts` case also asserts a wall-clock time (an hour of 100 ships
+  in under 5 s). In a full `npm test` run on a loaded machine on 30 Nov 2026 it took 6.2 s and
+  failed; run alone it passed. Run it alone when it is witnessed.
 - **Gap.** 3.1.1: plain targets of older scenarios do not react to wind or waves
   (`docs/STANDARD-GAP-ANALYSIS.md`).
 
