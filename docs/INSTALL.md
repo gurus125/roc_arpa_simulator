@@ -26,8 +26,9 @@ procedure on one server PC and one display before a class, and report anything t
    It copies the program to the install folder, makes a start-up task "Radar Simulator Server" (starts with
    Windows, before anyone logs in, restarted if it stops), opens the port for private networks only, starts
    the server and prints the addresses of the displays and the instructor station.
-3. Copy the licence file to `C:\RadarSim\data\licence.json` and the institute profile
-   (`docs/INSTITUTE-PROFILE.md`) to `C:\RadarSim\data\institute.json`. No restart is needed: the pages read
+3. Copy the licence file to `C:\RadarSim\data\licence.json` and the institute's
+   profile, a JSON file made as `docs/INSTITUTE-PROFILE.md` describes (example: `docs/institute.example.json`),
+   to `C:\RadarSim\data\institute.json`. No restart is needed: the pages read
    both when they are opened.
 4. The station key is in `C:\RadarSim\data\station-key.txt`. At the instructor station make the first
    administrator's account with it (instructor's manual, section 8).

@@ -32,7 +32,7 @@ expected, Fail when not, and copy any error text exactly into section 11.
 - For part F, column "assigned access": a Windows account set up for assigned access (kiosk) by the
   PC's administrator. **The repository has no steps for this**; follow Microsoft's documentation for
   the Windows edition in use and write down the steps used in section 11.
-- The release zip `radar-sim-0.6.0.zip` from the supplier.
+- The release zip `radar-sim-0.7.0.zip` from the supplier.
 - The classroom network, and a second PC on it to test from.
 
 ## 3. The PCs tested
@@ -58,7 +58,7 @@ In each table, "Win 10" and "Win 11" take Pass, Fail or Not done.
 |----|----|----------|--------|--------|-------|
 | A-01 | `node --version` in PowerShell | v18 or later | | | |
 | A-02 | `Get-NetConnectionProfile`; if the classroom network is Public, set it to Private in Windows settings | NetworkCategory: Private | | | |
-| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.6.0` with 18 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, `scripts\verify-store.mjs`, three in `server\` | | | |
+| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.7.0` with 18 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, `scripts\verify-store.mjs`, three in `server\` | | | |
 | A-04 | In the unpacked folder, check the files against `SHA256SUMS.txt` (the one-line check is in `09-ANNUAL-TEST-PROCEDURE.md` section 4; not yet tried on Windows) | 17 lines "ok", none "DIFF". If the one-liner fails, use `Get-FileHash <file> -Algorithm SHA256` per file and record the failure | | | |
 | A-05 | Open PowerShell **not** as Administrator in the folder; run `powershell -ExecutionPolicy Bypass -File install\windows\install-server.ps1` | Stops with: "Run PowerShell as Administrator (right-click, Run as administrator), then run this again." `C:\RadarSim` is not made | | | |
 | A-06 | (Only on a PC without Node.js.) Run as Administrator | Stops with: "Node.js is not installed. Install the LTS version from https://nodejs.org, then run this again." | | | |
@@ -117,11 +117,11 @@ user can read. Open PowerShell **not** as Administrator in it.
 | D-02 | `... install-display.ps1 -Server 192.168.1.10:8080` (no `http://`) | Stops with: "Give the server's address as printed by it, e.g. http://192.168.1.10:8080". No shortcut made | | | |
 | D-03 | `... -Server http://<an address with no server>:8080` | Yellow "Warning: the server at http://...:8080 did not answer. The shortcut is made anyway." then "Made 'Radar Simulator' in <Desktop folder>". Delete that shortcut | | | |
 | D-04 | `... -Server http://<server>:8080` | "Made 'Radar Simulator' in <Desktop folder>". Record the folder (it may be under OneDrive) | | | |
-| D-05 | Right-click the shortcut, Properties | Target: Edge's `msedge.exe` (under `Program Files (x86)` or `Program Files`); arguments `--kiosk "http://<server>:8080/" --edge-kiosk-type=fullscreen --no-first-run`; comment "ROC / ARPA radar training simulator. Training use only, not for navigation." | | | |
+| D-05 | Right-click the shortcut, Properties | Target: Edge's `msedge.exe` (under `Program Files (x86)` or `Program Files`); arguments `--user-data-dir="%LOCALAPPDATA%\RadarSimBrowser" --unsafely-treat-insecure-origin-as-secure="http://<server>:8080" --no-first-run --kiosk "http://<server>:8080/" --edge-kiosk-type=fullscreen`; comment "ROC / ARPA radar training simulator. Training use only, not for navigation." | | | |
 | D-06 | Close every Edge window. Double-click the shortcut | Edge fills the screen with the simulator's start screen: no address bar, tabs or window buttons | | | |
-| D-07 | Repeat D-06 with an Edge window already open | Record whether kiosk mode is used (`docs/INSTALL.md` warns only for Chrome) | | | |
+| D-07 | Repeat D-06 with an Edge window already open | Kiosk mode is used: the shortcut opens its own browser profile, so an open Edge window does not prevent it (`docs/INSTALL.md`) | | | |
 | D-08 | Choose "Free practice without names"; at the station, CLASSROOM | The display is listed with its small picture | | | |
-| D-09 | Chrome: close all Chrome windows; run with `-Browser chrome`; open the shortcut. Then again with Chrome already open | First: kiosk, as D-06. Second: `docs/INSTALL.md` says Chrome ignores kiosk mode when already open; record | | | |
+| D-09 | Chrome: close all Chrome windows; run with `-Browser chrome`; open the shortcut. Then again with Chrome already open | First: kiosk, as D-06. Second: kiosk mode is used too, because the shortcut opens its own browser profile; record | | | |
 | D-10 | On a PC without Chrome: `-Browser chrome` | Stops with: "chrome was not found on this PC." | | | |
 | D-11 | Run with `-AtLogon` | Two lines: "Made 'Radar Simulator' in <Desktop>" and "... in <Startup folder>" | | | |
 | D-12 | Sign out; sign in as the trainees' user. Count every key press and click from power-on to the simulator's start screen | The simulator opens by itself after log-on (DNV-ST-0033 2.1.1.6 a): starts with minimal user action). Record the count | | | |
@@ -137,7 +137,7 @@ On the instructor's PC, as the instructor's Windows user.
 | ID | Do | Expected | Win 10 | Win 11 | Notes |
 |----|----|----------|--------|--------|-------|
 | E-01 | `... install-display.ps1 -Server http://<server>:8080 -Instructor` | "Made 'Radar Simulator - Instructor' in <Desktop>" | | | |
-| E-02 | Shortcut properties | Target `msedge.exe`; arguments `--new-window "http://<server>:8080/instructor"` (no kiosk) | | | |
+| E-02 | Shortcut properties | Target `msedge.exe`; arguments `--user-data-dir="%LOCALAPPDATA%\RadarSimBrowser" --unsafely-treat-insecure-origin-as-secure="http://<server>:8080" --no-first-run --new-window "http://<server>:8080/instructor"` (no kiosk) | | | |
 | E-03 | Open it | A normal Edge window with the address bar, at `/instructor`, showing the PIN screen | | | |
 | E-04 | RECORDS: open a record; "Report (print or save as PDF)" | The print dialog opens; "Save as PDF" makes a file with the letterhead and the version in the foot | | | |
 
