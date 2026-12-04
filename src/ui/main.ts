@@ -1,4 +1,5 @@
-import { showInstitute } from "./institute-boot";
+import { showInstitute, watchLicence } from "./institute-boot";
+import { ClipStore, PushToTalk, voiceClipOk, voiceLabel } from "./voice";
 import { ShipWindow, initShipWindow } from "./ship-window";
 import { StationUi, initStationUi } from "./station-ui";
 import { fromPolar, normalizeDeg, rotateVec, sub } from "../core/vec";
@@ -12,7 +13,7 @@ import { initInstructorUi } from "./instructor-ui";
 import { FAULT_IDS, Link } from "./link";
 import { byId, esc, mmss } from "./dom";
 import { ConsoleUi, initConsoleUi, radarKeyLabel } from "./console-ui";
-import { AppState, advance, createApp, resetCourseUp, resetTrueMotion, rewind, setDisplayMode, setRange } from "./app";
+import { AppState, advance, createApp, moveOwnShip, resetCourseUp, startFromFrame, resetTrueMotion, rewind, setDisplayMode, setRange } from "./app";
 import { initRocUi } from "./roc-ui";
 import { initArpaUi } from "./arpa-ui";
 import { initRobotUi } from "./robot-ui";
@@ -62,6 +63,7 @@ let stationUi: StationUi | null = null;
 const storage = browserStorage();
 const store = new Store(storage);
 showInstitute();
+watchLicence();
 const link = new Link();
 /** Other displays' own ships, by station, for linked exercises. */
 const remoteShips = new Map<string, RemoteShip>();
@@ -365,12 +367,18 @@ function startLinked(scenarioJson: string): void {
 }
 
 /** A radio message heard (or sent) on this display: shown in the log and written to the exercise record. */
-function heard(from: string, text: string): void {
+/** Voice clips heard on this display, for the play keys in the radio log (ui/voice.ts). */
+const clips = new ClipStore();
+function heard(from: string, text: string, clip?: string): void {
   const t = Math.round(app.world.time);
-  app.comms.push({ t, from, text });
+  app.comms.push(clip ? { t, from, text, clip } : { t, from, text });
   if (app.comms.length > 200) app.comms.shift();
   if (app.recorder) (app.recorder.rec.comms ??= []).push({ t, from, text });
-  $("commLog").innerHTML = app.comms.slice(-30).map((m) => `<div>${String(Math.floor(m.t / 60)).padStart(2, "0")}:${String(m.t % 60).padStart(2, "0")} <b>${esc(m.from)}</b>: ${esc(m.text)}</div>`).join("");
+  $("commLog").innerHTML = app.comms.slice(-30).map((m) => {
+    const id = m.clip;
+    const play = id && clips.has(id) ? ` <button class="mini" data-clip="${id}" title="Play this voice message again">&#9654;</button>` : "";
+    return `<div>${String(Math.floor(m.t / 60)).padStart(2, "0")}:${String(m.t % 60).padStart(2, "0")} <b>${esc(m.from)}</b>: ${esc(m.text)}${play}</div>`;
+  }).join("");
   $("commLog").scrollTop = $("commLog").scrollHeight;
 }
 
@@ -981,8 +989,8 @@ function setup(): void {
   if (STATION) $("whoChange").title = "Log out of the instructor station";
   // Instructor commands from the monitor.
   link.onCommand = (c) => {
-    // The instructor station takes no orders; it only hears the radio.
-    if (STATION && c.cmd !== "radio") return;
+    // The instructor station takes no orders; it only hears the radio (typed and voice).
+    if (STATION && c.cmd !== "radio" && c.cmd !== "voice") return;
     if (c.cmd === "startExercise") {
       exam = null;
       startExerciseById(c.id);
@@ -1025,6 +1033,13 @@ function setup(): void {
     if (c.cmd === "startLinked") startLinked(c.scenarioJson);
     if (c.cmd === "radio") {
       if (c.station !== link.station) heard(c.from, c.text);
+      return;
+    }
+    if (c.cmd === "voice") {
+      if (c.station === link.station || !voiceClipOk(c)) return;
+      const id = clips.add(c);
+      heard(c.from, voiceLabel(c.seconds), id);
+      void clips.play(id);
       return;
     }
     if (c.cmd === "weather") {
@@ -1075,6 +1090,18 @@ function setup(): void {
       // The same as on the station's own radar: ships, weather and faults as they were then; the ARPA starts empty.
       const t = rewind(app, c.seconds);
       if (t !== null) banner(`Instructor: the exercise has been taken back to ${mmss(t)}. The ARPA is empty: acquire the targets again.`);
+      return;
+    }
+    if (c.cmd === "startFrom") {
+      const ex = [...ARPA_EXERCISES, ...RADAR_EXERCISES, ...PLOTTING_EXERCISES].find((e) => e.id === c.exerciseId);
+      if (!ex) return;
+      loadScenario(ex.scenario);
+      startFromFrame(app, c.frame);
+      banner(`Instructor: practice from ${mmss(c.frame.t)} of "${c.title}". This is free practice, not marked. Acquire the targets again, then press RUN.`);
+      return;
+    }
+    if (c.cmd === "move") {
+      if (moveOwnShip(app, c)) banner("Instructor: own ship has been moved. The ARPA is empty: acquire the targets again.");
       return;
     }
     if (c.cmd === "restart") {
@@ -1130,6 +1157,37 @@ function setup(): void {
     ($("commText") as HTMLInputElement).value = "";
   };
   $("commSend").addEventListener("click", sendComm);
+  // Voice messages: hold the key to speak, release to send (ui/voice.ts).
+  const commFrom = (): string => {
+    const as = session.role === "instructor" ? ($("commAs") as HTMLInputElement).value.trim() : "";
+    return as || (session.students.length > 0 ? `OS ${session.students.join("/")}` : `Station ${link.station}`);
+  };
+  const ptt = new PushToTalk((clip) => {
+    const from = commFrom();
+    link.sendCommand({ to: "all", cmd: "voice", station: link.station, from, ...clip });
+    heard(from, voiceLabel(clip.seconds), clips.add(clip));
+    $("commTalk").classList.remove("on");
+  }, (text) => {
+    $("commVoiceNote").textContent = text;
+    $("commTalk").classList.remove("on");
+  });
+  const talkDown = (ev: Event): void => {
+    ev.preventDefault();
+    $("commVoiceNote").textContent = "";
+    $("commTalk").classList.add("on");
+    void ptt.start();
+  };
+  const talkUp = (): void => {
+    ptt.stop();
+    $("commTalk").classList.remove("on");
+  };
+  $("commTalk").addEventListener("pointerdown", talkDown);
+  $("commTalk").addEventListener("pointerup", talkUp);
+  $("commTalk").addEventListener("pointerleave", talkUp);
+  $("commLog").addEventListener("click", (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-clip]");
+    if (b) void clips.play(b.dataset["clip"]!);
+  });
   $("commText").addEventListener("keydown", (ev) => {
     if ((ev as KeyboardEvent).key === "Enter") sendComm();
   });

@@ -1,6 +1,6 @@
 import { hoursFromNearestHw } from "../core/tide";
 import { formatLatLon, latLonOf } from "../core/nav";
-import { AREA_TIDES, AREA_TIDE_NOTE, World, tideClockH } from "../engine/index";
+import { AREA_TIDE_NOTE, World, areaTideOf, tideClockH } from "../engine/index";
 import { esc } from "./dom";
 
 /** The tide's clock as a navigator says it: "HW-2.5 h", "HW", "HW+1.0 h" (from the nearest high water). */
@@ -18,7 +18,7 @@ const pad3 = (x: number): string => String(Math.round(((x % 360) + 360) % 360) %
  * the tide is on. Below it, the heights of the tide. Empty text when there is no table.
  */
 export function tideTableHtml(w: World): string {
-  const area = w.area ? AREA_TIDES[w.area] : undefined;
+  const area = areaTideOf(w.area);
   const diamonds = w.env.tide?.diamonds ?? area?.diamonds ?? [];
   const heights = w.env.tide?.heights ?? area?.heights ?? null;
   if (diamonds.length === 0 && !heights) return "<p>No tidal stream table for this scenario.</p>";
@@ -50,6 +50,6 @@ export function tideTableHtml(w: World): string {
         `<table class="tideTable"><thead><tr><th>Hour</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table>`
       : "") +
     hts +
-    (invented ? `<p><strong>${esc(AREA_TIDE_NOTE)}</strong></p>` : "<p>Training simulator: not for navigation.</p>")
+    (invented ? `<p><strong>${esc(area?.note ?? AREA_TIDE_NOTE)}</strong></p>` : "<p>Training simulator: not for navigation.</p>")
   );
 }

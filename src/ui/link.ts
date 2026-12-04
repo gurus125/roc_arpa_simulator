@@ -1,4 +1,4 @@
-import type { AttemptRow, AttentionFlag, Batch, ProgressReport, ScoringConfig, SessionRecord } from "../train/index";
+import type { AttemptRow, AttentionFlag, Batch, Frame, ProgressReport, ScoringConfig, SessionRecord } from "../train/index";
 import type { ShipBehaviour } from "../engine/index";
 
 /**
@@ -91,6 +91,8 @@ export type Command =
   | { to: string; cmd: "pause" | "run" }
   | { to: string; cmd: "message"; text: string }
   | { to: string; cmd: "radio"; station: string; from: string; text: string }
+  /** A voice message on the simulated VHF (ui/voice.ts): a short recorded clip, base64. */
+  | { to: string; cmd: "voice"; station: string; from: string; mime: string; audio: string; seconds: number }
   | { to: string; cmd: "weather"; seaState: number; rain: boolean; ducting: boolean; interference: boolean; rainPct?: number; windFrom?: number; windKn?: number; curSet?: number; curDrift?: number; /** Visibility, NM; null: good again; left out: no change. */ visNm?: number | null; /** Swell: from (degrees) and height (m, 0 none). */ swellFrom?: number; swellM?: number; /** Tide: off, streams and height, or height only; hours from HW at the start; neaps 0 to springs 100. */ tide?: "off" | "on" | "height"; tideHw?: number; springsPct?: number }
   /** A vessel of a catalogue type put on the display's picture, at a true bearing and range from its own ship. */
   | { to: string; cmd: "addTarget"; name: string; typeId: string; bearing: number; rangeNm: number; course: number; speed: number }
@@ -114,6 +116,10 @@ export type Command =
   | { to: string; cmd: "rewind"; seconds: number }
   /** Start the display's exercise (or its free scenario) again from the beginning. */
   | { to: string; cmd: "restart" }
+  /** Practise from a moment of a recorded exercise (ui/app.ts startFromFrame): the exercise's scenario, then the recorded positions. */
+  | { to: string; cmd: "startFrom"; exerciseId: string; title: string; frame: Frame }
+  /** Move own ship (ui/app.ts moveOwnShip): a distance on a bearing, and a new heading and speed if given. */
+  | { to: string; cmd: "move"; bearing: number; rangeNm: number; heading: number | null; speed: number | null }
   /** A track for one of the display's targets: points as true bearing and range from its own ship now, in order. No points: taken off its track. */
   | { to: string; cmd: "track"; id: number; points: { bearing: number; rangeNm: number }[] };
 

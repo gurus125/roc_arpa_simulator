@@ -1,0 +1,40 @@
+{
+ "type": "FeatureCollection",
+ "name": "LNDARE",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "OBJNAM": "Invented Island"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -29.96,
+       60.02
+      ],
+      [
+       -29.92,
+       60.02
+      ],
+      [
+       -29.92,
+       60.04
+      ],
+      [
+       -29.96,
+       60.04
+      ],
+      [
+       -29.96,
+       60.02
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

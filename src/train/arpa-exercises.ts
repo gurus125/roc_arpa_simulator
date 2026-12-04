@@ -15,7 +15,7 @@ import {
  * vectors, history, zones, alarms, trial manoeuvre, stabilisation, errors and limitations,
  * collision avoidance in restricted visibility). The academy's own exercise sheets were not
  * available when these were written: titles, traffic and questions are to be checked against them
- * (see docs/PHASE5-INSTRUCTOR-CHECK.md). Passing distances and tolerances are placeholders.
+ * (see docs/PHASE5-8-INSTRUCTOR-CHECK.md). Passing distances and tolerances are placeholders.
  */
 
 type Tgt = Scenario["targets"][number];

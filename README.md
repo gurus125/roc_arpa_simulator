@@ -43,7 +43,7 @@ borders #24466F, cyan #00BFFF for what is selected or on, teal #00D6C9, amber ec
 green #20D98A normal, orange #FF9F1C warning, red #FF3B4E alarm, text #EAF2FF / #91A8C5. The IMO symbols are kept.
 PPC / PAD keys in the VRM / ARPA panel draw potential points of collision or predicted areas of danger for
 steady tracks (the PAD is a simplified hexagon; makers' shapes differ). ARPA > Speed log input
-has "Manual speed". Own ship has a manoeuvring model (`src/core/shipmodel.ts`): four ship types, autopilot or hand
+has "Manual speed". Own ship has a manoeuvring model (`src/core/shipmodel.ts`): six ship types, autopilot or hand
 steering with a rudder that moves at a limited rate, engine telegraph, turning circle, speed loss
 in a turn, long run-on with the engine stopped, wind (leeway and relative wind readout). The
 coefficients are placeholders chosen to meet the IMO manoeuvrability criteria, not trial data.
@@ -242,7 +242,7 @@ See `PLAN.md` for the full build plan.
 ## Added in phases 5 to 8
 
 - **Exercises** (EXERCISE tab, ARPA EX, or the ship control window): 33 exercises with automatic checking and
-  debrief questions: ten ARPA, eleven radar (four of them in the real areas) and ten manual plotting.
+  debrief questions: eleven ARPA, twelve radar (exercises 23 to 26 in the real areas) and ten manual plotting.
 - **Instructor station** (`radar-simulator.html#instructor`, or `/instructor` from the classroom server; PIN 0000
   at first; `src/ui/station-ui.ts`): CLASSROOM (every display reporting, with pause and run, an exercise to start,
   faults, weather, linked exercise and messages sent to one display or all), RECORDS (each display sends its record

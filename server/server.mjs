@@ -20,6 +20,8 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { chainEntry, chainHead, checkRecords, sha256, verifyChain } from "./integrity.mjs";
+import { ACTIVE_WINDOW_MS, licenceState } from "./licence.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -90,14 +92,51 @@ export function resetLogins() {
 }
 const nameOk = (n) => typeof n === "string" && /^[A-Za-z0-9][A-Za-z0-9 .'-]{0,39}$/.test(n.trim());
 const passwordOk = (p) => typeof p === "string" && p.length >= ACCOUNT_RULES.minPassword && p.length <= 200;
-/** One line in the audit log: when, who, what, from where. */
-function audit(who, action, detail, req) {
+/** The hash the next line of the log must follow, kept while the file is not changed by anything else. */
+let headCache = { file: "", size: -1, head: "" };
+/**
+ * One line in the audit log: when, who, what, from where, and `extra` fields (the digests of a record). Each line is
+ * chained to the one before it (server/integrity.mjs).
+ */
+function audit(who, action, detail, req, extra = {}) {
   try {
     mkdirSync(dataDir, { recursive: true });
-    appendFileSync(auditFile(), `${JSON.stringify({ t: new Date().toISOString(), who, action, detail, from: req?.socket?.remoteAddress ?? "" })}\n`);
+    const file = auditFile();
+    const size = existsSync(file) ? statSync(file).size : 0;
+    const head = headCache.file === file && headCache.size === size ? headCache.head : chainHead(size > 0 ? readFileSync(file, "utf8") : "");
+    const entry = chainEntry(head, { t: new Date().toISOString(), who, action, detail, from: req?.socket?.remoteAddress ?? "", ...extra });
+    const line = `${JSON.stringify(entry)}\n`;
+    appendFileSync(file, line);
+    headCache = { file, size: size + Buffer.byteLength(line), head: entry.h };
   } catch {
     // The log is a help, not a condition of the work.
   }
+}
+/** The digests of a record as it is now on disk: its entry in the list, and its replay file if it has one. */
+function recordDigest(light) {
+  const file = recordFile(light.id);
+  return { light: sha256(JSON.stringify(light)), full: existsSync(file) ? sha256(readFileSync(file, "utf8")) : null };
+}
+/** Seal every record in the list as it is now: after a restore or an import, which change records as a whole. */
+function sealAll(who, why, req) {
+  const list = readJson(historyFile(), []);
+  for (const e of Array.isArray(list) ? list : []) if (typeof e?.light?.id === "string") audit(who, "seal record", e.light.id, req, { why, digest: recordDigest(e.light) });
+}
+/**
+ * Check the audit log's chain and every record against its digests. Also used by "npm run verify" (scripts/verify-store.mjs).
+ */
+export function verifyStore() {
+  const text = existsSync(auditFile()) ? readFileSync(auditFile(), "utf8") : "";
+  const chain = verifyChain(text);
+  const entries = text.split("\n").filter(Boolean).flatMap((l) => {
+    try {
+      return [JSON.parse(l)];
+    } catch {
+      return [];
+    }
+  });
+  const records = checkRecords(readJson(historyFile(), []), entries, (id) => (existsSync(recordFile(id)) ? readFileSync(recordFile(id), "utf8") : null));
+  return { ok: chain.ok && records.problems.length === 0, checkedIso: new Date().toISOString(), chain, records };
 }
 /** Who is asking: a logged-in instructor, the station key, or nobody. */
 function whoIs(req) {
@@ -224,6 +263,11 @@ function handleStore(req, res, url) {
   if (path === "users" || path === "users/password" || path === "key" || path === "audit") return handleAccounts(req, res, url, who, path);
   if (path === "backups" || path === "backups/restore" || path === "export" || path === "import") return handleBackups(req, res, url, who, path);
   if (req.method === "GET" && path === "history") return json(res, 200, readJson(historyFile(), []));
+  if (req.method === "GET" && path === "verify") {
+    const report = verifyStore();
+    audit(who.name, "verify", report.ok ? "passed" : "FAILED", req);
+    return json(res, 200, report);
+  }
   if (req.method === "GET" && path === "state") return existsSync(stateFile()) ? json(res, 200, readJson(stateFile(), {})) : json(res, 404, { error: "No settings have been saved." });
   if (path === "record" && (req.method === "GET" || req.method === "DELETE")) {
     const id = url.searchParams.get("id") || "";
@@ -262,7 +306,7 @@ function handleStore(req, res, url) {
       rest.push({ light, sig: typeof msg.sig === "string" ? msg.sig : "", replay: existsSync(recordFile(light.id)) });
       rest.sort((a, b) => String(b.light.startedIso).localeCompare(String(a.light.startedIso)));
       writeJson(historyFile(), rest);
-      audit(who.name, "save record", light.id, req);
+      audit(who.name, "save record", light.id, req, { digest: recordDigest(light) });
       return json(res, 200, { ok: true, records: rest.length });
     });
     return;
@@ -475,8 +519,11 @@ function handleBackups(req, res, url, who, path) {
         id = "";
       }
       if (!listBackups().some((b) => b.id === id)) return json(res, 404, { error: "No such backup." });
+      // Checked first and the result logged: a restore seals the records again, so anything wrong before must show now.
+      const before = verifyStore();
       restoreBackup(id);
-      audit(who.name, "restore backup", id, req);
+      audit(who.name, "restore backup", id, req, { checkBefore: before.ok ? "passed" : "FAILED" });
+      sealAll(who.name, `restore of ${id}`, req);
       const list = readJson(historyFile(), []);
       return json(res, 200, { ok: true, records: Array.isArray(list) ? list.length : 0 });
     });
@@ -498,6 +545,7 @@ function handleBackups(req, res, url, who, path) {
       const have = new Set((Array.isArray(list) ? list : []).map((e) => e?.light?.id));
       const rest = Array.isArray(list) ? [...list] : [];
       let added = 0;
+      const addedIds = [];
       for (const e of x.history) {
         const id = e?.light?.id;
         if (typeof id !== "string" || id === "" || typeof e.light.startedIso !== "string" || have.has(id)) continue;
@@ -505,6 +553,7 @@ function handleBackups(req, res, url, who, path) {
         const withReplay = !!full && full.id === id;
         if (withReplay) writeJson(recordFile(id), full);
         rest.push({ light: e.light, sig: typeof e.sig === "string" ? e.sig : "", replay: withReplay || existsSync(recordFile(id)) });
+        addedIds.push(e.light);
         have.add(id);
         added++;
       }
@@ -513,6 +562,8 @@ function handleBackups(req, res, url, who, path) {
       const tookState = !existsSync(stateFile()) && !!x.state && typeof x.state === "object" && !Array.isArray(x.state);
       if (tookState) writeJson(stateFile(), x.state);
       audit(who.name, "import", `${added} added${tookState ? ", with the class settings" : ""}`, req);
+      // Only the records added are sealed: the ones already here keep their own digests.
+      for (const light of addedIds) audit(who.name, "seal record", light.id, req, { why: "import", digest: recordDigest(light) });
       return json(res, 200, { ok: true, added, skipped: x.history.length - added, state: tookState });
     });
     return;
@@ -542,6 +593,35 @@ export function withInstitute(html) {
   return html.replace(/(<script id="institute-profile" type="application\/json">)[\s\S]*?(<\/script>)/, (_m, a, b) => a + safe + b);
 }
 
+// ---------------------------------------------------------------- the licence (server/licence.mjs)
+/** The seller's public key shipped with this build; without it licensing is off. For the tests: another file. */
+let publicKeyFile = process.env.RADAR_SIM_LICENCE_KEY || join(here, "licence-public.pem");
+export function setPublicKeyFile(file) {
+  publicKeyFile = file;
+}
+/** The version of this server: from the package.json beside it (the repository's, or the release's). */
+export const SERVER_VERSION = (() => {
+  try {
+    return String(JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")).version || "unknown");
+  } catch {
+    return "unknown";
+  }
+})();
+/** Displays that have sent their status, by station id, with when they last did. */
+const seenStations = new Map();
+/** The licence state now, as the pages are told it. */
+export function currentLicence(now = Date.now()) {
+  for (const [id, t] of seenStations) if (now - t > ACTIVE_WINDOW_MS) seenStations.delete(id);
+  const publicPem = existsSync(publicKeyFile) ? readFileSync(publicKeyFile, "utf8") : null;
+  const licenceFile = readJson(join(dataDir, "licence.json"), null);
+  const profile = readJson(join(dataDir, "institute.json"), null);
+  return licenceState({ publicPem, licenceFile, today: localDay(new Date(now)), active: seenStations.size, profileName: typeof profile?.name === "string" ? profile.name : undefined });
+}
+/** For the tests: forget the displays seen. */
+export function resetStations() {
+  seenStations.clear();
+}
+
 let messages = [];
 let keptBytes = 0;
 
@@ -568,6 +648,7 @@ export function handle(req, res) {
     }
   }
   if (req.method === "POST" && (url.pathname === "/api/login" || url.pathname === "/api/logout")) return handleLogin(req, res, url);
+  if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, { ...currentLicence(), serverVersion: SERVER_VERSION });
   if (req.method === "GET" && url.pathname === "/api/poll") {
     const since = Number(url.searchParams.get("since") || 0);
     const out = messages.filter((m) => m.seq > since).map((m) => m.msg);
@@ -589,6 +670,7 @@ export function handle(req, res) {
       }
       try {
         const msg = JSON.parse(body);
+        if (msg?.kind === "status" && typeof msg.status?.station === "string") seenStations.set(msg.status.station.slice(0, 40), Date.now());
         messages.push({ seq: ++seq, msg, bytes: body.length });
         keptBytes += body.length;
         while (messages.length > MAX_MESSAGES || (keptBytes > MAX_KEPT_BYTES && messages.length > 1)) keptBytes -= messages.shift().bytes;
@@ -606,7 +688,7 @@ export function handle(req, res) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   createServer(handle).listen(PORT, () => {
-    console.log(`Radar simulator classroom server running.`);
+    console.log(`Radar simulator classroom server ${SERVER_VERSION} running.`);
     console.log(`  This computer:   http://localhost:${PORT}/`);
     for (const list of Object.values(networkInterfaces())) {
       for (const n of list || []) if (n.family === "IPv4" && !n.internal) console.log(`  Other computers: http://${n.address}:${PORT}/`);
@@ -617,6 +699,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     else console.log("The station key is switched off: instructors log in with their own accounts.");
     if (u.users.length) console.log(`Instructors' accounts: ${u.users.length}.`);
     console.log(`A backup is made every day in ${backupsDir()} (the last ${ACCOUNT_RULES.keepDailyBackups} days are kept).`);
+    const lic = currentLicence();
+    console.log(
+      lic.state === "off" ? "Licensing: off (this build has no licence key)." :
+      lic.state === "ok" ? `Licensed to ${lic.institute} for ${lic.stations} displays, until ${lic.expires}.` :
+      `Licence: ${lic.text}${lic.reason ? ` (${lic.reason})` : ""}. Put the licence file from the supplier in ${join(dataDir, "licence.json")}.`,
+    );
     console.log("Training use only. Press Ctrl+C to stop.");
     const backup = () => {
       try {

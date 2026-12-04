@@ -1,0 +1,26 @@
+{
+ "type": "FeatureCollection",
+ "name": "DEPCNT",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "VALDCO": 20.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -30.0,
+      59.9
+     ],
+     [
+      -30.0,
+      60.1
+     ]
+    ]
+   }
+  }
+ ]
+}

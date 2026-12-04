@@ -693,3 +693,27 @@ describe("instructor fault injection", () => {
     expect(t.est!.cpa.cpa).toBeCloseTo(A_CPA, 3);
   });
 });
+
+describe("ARPA warnings acknowledged stay acknowledged until the cause goes (MSC.302(87) 7.4)", () => {
+  it("an acknowledged TRIAL warning is not raised again, unacknowledged, at the next update", () => {
+    const { w, a, rng } = setup(scenario(ownA, [shipA()]));
+    a.step(w, rng);
+    a.acquire(w, fromPolar(45, 6));
+    runTo(w, a, rng, 240);
+    a.settings.cpaLimitNm = 5;
+    a.settings.tcpaLimitMin = 60;
+    a.settings.trial = { on: true, course: 60, speed: 12, delayMinutes: 3 };
+    runTo(w, a, rng, 250);
+    const trial = a.alarms.find((x) => x.kind === "trial");
+    expect(trial).toBeTruthy();
+    a.ack(w, trial!.key);
+    runTo(w, a, rng, 260);
+    const after = a.alarms.filter((x) => x.kind === "trial");
+    expect(after.length).toBe(1);
+    expect(after[0]!.acked).toBe(true);
+    // The cause goes when the trial is switched off: so does the warning.
+    a.settings.trial = { ...a.settings.trial, on: false };
+    runTo(w, a, rng, 270);
+    expect(a.alarms.some((x) => x.kind === "trial")).toBe(false);
+  });
+});

@@ -231,7 +231,7 @@ integrated bridge or anchor-handling training are left out.
 | 1.1.9 | Radar/ARPA unit; 10 cm and 3 cm; stabilised relative motion; sea and ground stabilised true motion | Met |
 | 1.1.11 | At least one VHF radio with DSC | NOT MET: typed messages only |
 | 1.1.13 | ECDIS with electronic charts and sensor inputs | OUT OF SCOPE by decision (21 Nov 2026): ECDIS is separate equipment with its own course (STCW A-II/1.4, IMO Model Course 1.27); a radar/ARPA has none |
-| 1.1.14 | GPS, echo sounder, speed log through the water (two-axis ground speed for ships over 50,000 GRT) | Partial: position readout, STW and SOG; no echo sounder, no two-axis speed |
+| 1.1.14 | GPS, echo sounder, speed log through the water (two-axis ground speed for ships over 50,000 GRT) | Partial: position readout, STW and SOG; an echo sounder in the four real areas (approximate depths, `src/engine/depth.ts`); no two-axis speed |
 | 1.1.15 | Relative wind direction and force | Met |
 | 1.1.16 | Sound panel to the rules of the road | Met (own-ship whistle and fog signals) |
 | 2.1.1 | Own ship on a mathematical model with 6 degrees of freedom | Partly: surge, sway and yaw from the manoeuvring model; roll, pitch, heave and wave yaw added 12 Nov 2026 as simple wave motions with estimated size. Not a coupled six-degree model |
@@ -241,7 +241,7 @@ integrated bridge or anchor-handling training are left out.
 | 2.1.10 | ARPA: manual and automatic acquisition, past track, exclusion areas, vector/graphic time scale and data, trial manoeuvre | Met |
 | 2.1.11 | ECDIS functions | OUT OF SCOPE by decision (see 1.1.13) |
 | 3.1.1 | Several types of target ship, each with a model that reacts to current, wind or wave | Met for the 28 catalogue types (placeholder figures): since 21 Nov 2026 ships of 50 m and more also slow in waves and all are pushed by a beam sea; the plain targets of older scenarios do not react |
-| 3.1.4 | 100 target ships at the same time; the instructor can programme 20 voyage routes for each | BUILT 12 Nov 2026: 100 ships run together (scenario "Traffic: 100 ships on programmed tracks"; 60 frames a second in the headless test browser); the instructor can programme a track of up to 20 waypoints for every target. The standard's wording ("20 voyage routes for each target") is unclear and DNV's reading must be confirmed. The ARPA tracks 20 targets |
+| 3.1.4 | 100 target ships at the same time; the instructor can programme 20 voyage routes for each | BUILT 12 Nov 2026: 100 ships run together (scenario "Traffic: 100 ships on programmed tracks"; 60 frames a second in the headless test browser); the instructor can programme a track of up to 20 waypoints for every target. The standard's wording ("20 voyage routes for each target") is unclear and DNV's reading must be confirmed. The ARPA tracks 40 targets (since 16 Nov 2026) |
 | 3.1.8 | Outside view on a display or projection; accurate visual bearings; magnified view | OUT OF SCOPE by decision (21 Nov 2026): a radar/ARPA has no outside view, and the ROC and ARPA courses are taught on the radar. Visibility is given in words and a look-out reports vessels in sight |
 | 3.1.10 | Learner can operate the human-machine interfaces | Met (mouse and keyboard) |
 | 3.1.20 | Current pattern changing in time according to the charts; tides | Met in form (21 Nov 2026): tidal streams from tidal diamonds, by the hour from high water, between springs and neaps and between the diamonds. The real areas' tables are INVENTED (no chart or tide table may be copied); a scenario can carry the academy's own |

@@ -1,8 +1,8 @@
 import { RocSession } from "../roc/index";
 import { ArpaSystem } from "../arpa/index";
-import { ArpaExSession, PictureFrame, Recorder } from "../train/index";
+import { ArpaExSession, Frame, PictureFrame, Recorder } from "../train/index";
 import { AisSystem } from "../ais/index";
-import { Vec2 } from "../core/vec";
+import { Vec2, fromPolar, normalizeDeg } from "../core/vec";
 import { advanceLeg } from "../core/route";
 import {
   DisplayState, Hit, Scenario, TrailStore, World, createWorld, newDisplayState, scanWedge,
@@ -54,7 +54,8 @@ export interface AppState {
   /** World states kept every minute so the instructor can take the exercise back in time. */
   snapshots: { time: number; world: World }[];
   /** Radio messages heard on this display. */
-  comms: { t: number; from: string; text: string }[];
+  /** The radio log; `clip`: the voice clip of a voice message heard here (ui/voice.ts). */
+  comms: { t: number; from: string; text: string; clip?: string }[];
   /** Radar map symbols placed by the user, fixed to the ground (NM). */
   navMarks: Vec2[];
   /** Own ship's planned route on the radar: waypoints fixed to the ground (NM), and the leg being sailed (0 = waypoint 1 to 2). */
@@ -143,9 +144,16 @@ export function rewind(app: AppState, seconds: number): number | null {
   const want = app.world.time - seconds;
   const snap = [...app.snapshots].reverse().find((s) => s.time <= want) ?? app.snapshots[0];
   if (!snap || snap.time >= app.world.time) return null;
-  const settings = app.arpa.settings;
   app.world = structuredClone(snap.world);
   app.snapshots = app.snapshots.filter((s) => s.time <= snap.time);
+  emptyTrackers(app);
+  app.arpaEx?.rewindTo(snap.time);
+  app.recorder?.note(app.world, `INSTRUCTOR: exercise taken back to ${Math.floor(snap.time / 60)} min ${Math.round(snap.time % 60)} s.`, true);
+  return snap.time;
+}
+/** After the world has jumped (back in time, or own ship moved): the ARPA and the AIS start empty, keeping their settings; trails and echoes go. */
+function emptyTrackers(app: AppState): void {
+  const settings = app.arpa.settings;
   app.arpa = new ArpaSystem(app.world, app.arpa.cfg, settings);
   // The AIS starts empty too, keeping its settings and the instructor's shore-station setting.
   const oldAis = app.ais;
@@ -157,10 +165,85 @@ export function rewind(app: AppState, seconds: number): number | null {
   app.hits = [];
   app.trails.clear();
   resetTrueMotionAhead(app.world, app.display);
-  app.arpaEx?.rewindTo(snap.time);
-  app.recorder?.note(app.world, `INSTRUCTOR: exercise taken back to ${Math.floor(snap.time / 60)} min ${Math.round(snap.time % 60)} s.`, true);
-  return snap.time;
 }
+
+/** Where the instructor moves own ship to: a distance on a bearing from where she is, and, if given, a new heading and speed. */
+export interface OwnShipMove {
+  /** Bearing of the new position from the present one, degrees true. */
+  bearing: number;
+  rangeNm: number;
+  /** New heading (and course ordered), degrees true; null or left out: unchanged. */
+  heading?: number | null;
+  /** New speed through the water (and engine order), knots; null or left out: unchanged. */
+  speed?: number | null;
+}
+
+/**
+ * The instructor moves own ship (DNV-ST-0033 2.2.1.2 a, "reset ... in place"): the targets, the land and the time stay
+ * as they are; own ship jumps, and may take a new heading and speed at once. As after going back in time, the ARPA
+ * and the AIS start empty. Not in an ROC exercise, whose answers depend on the plot. Returns false when refused.
+ */
+export function moveOwnShip(app: AppState, m: OwnShipMove): boolean {
+  if (app.roc) return false;
+  if (![m.bearing, m.rangeNm].every(Number.isFinite) || m.rangeNm < 0) return false;
+  const own = app.world.own;
+  const d = fromPolar(normalizeDeg(m.bearing), m.rangeNm);
+  own.pos = { e: own.pos.e + d.e, n: own.pos.n + d.n };
+  if (own.anchor) own.anchor.pos = { e: own.anchor.pos.e + d.e, n: own.anchor.pos.n + d.n };
+  if (m.heading !== null && m.heading !== undefined && Number.isFinite(m.heading)) {
+    own.heading = normalizeDeg(m.heading);
+    own.ordered.course = own.heading;
+    if (own.model) own.model.motion = { ...own.model.motion, r: 0, rudder: 0, v: 0 };
+  }
+  if (m.speed !== null && m.speed !== undefined && Number.isFinite(m.speed)) {
+    own.speedThroughWater = m.speed;
+    own.ordered.speed = m.speed;
+    if (own.model) own.model.motion = { ...own.model.motion, u: m.speed, v: 0, engine: m.speed };
+  }
+  emptyTrackers(app);
+  const parts = [`${m.rangeNm.toFixed(2)} NM on ${String(Math.round(normalizeDeg(m.bearing))).padStart(3, "0")}°`];
+  if (m.heading !== null && m.heading !== undefined) parts.push(`heading ${String(Math.round(own.heading)).padStart(3, "0")}°`);
+  if (m.speed !== null && m.speed !== undefined) parts.push(`speed ${m.speed.toFixed(1)} kn`);
+  app.recorder?.note(app.world, `INSTRUCTOR: own ship moved ${parts.join(", ")}.`, true);
+  return true;
+}
+
+/**
+ * Start practice from a moment of a recorded exercise (DNV-ST-0033 2.2.1.6): the app has just been loaded with the
+ * exercise's scenario; own ship and every recorded target are put where the record had them, with the course and
+ * speed they had, and the clock is set to that moment. What a record does not hold is not restored: the weather
+ * and faults are the scenario's, programmed tracks are not resumed (the ships hold their course and speed), and ships
+ * added during the exercise are not brought back. Ships of the scenario that the record no longer had are removed.
+ * The ARPA and the AIS start empty. Returns the number of targets placed.
+ */
+export function startFromFrame(app: AppState, f: Frame): number {
+  const w = app.world;
+  w.time = f.t;
+  const own = w.own;
+  own.pos = { e: f.own.e, n: f.own.n };
+  own.heading = normalizeDeg(f.own.hdg);
+  own.speedThroughWater = f.own.spd;
+  own.ordered = { course: normalizeDeg(f.own.ordC), speed: f.own.ordS };
+  if (own.model) own.model.motion = { ...own.model.motion, u: f.own.spd, v: 0, r: 0, rudder: 0, engine: f.own.ordS };
+  const byId = new Map(f.tg.map((t) => [t.id, t]));
+  // A vessel the record no longer had was removed during the exercise; fixed marks (buoys, beacons) always stay.
+  w.targets = w.targets.filter((t) => byId.has(t.id) || t.kind === "buoy" || t.kind === "beacon");
+  let placed = 0;
+  for (const t of w.targets) {
+    const r = byId.get(t.id);
+    if (!r) continue;
+    t.pos = { e: r.e, n: r.n };
+    t.course = normalizeDeg(r.c);
+    t.speed = r.s;
+    delete t.route;
+    if (t.motion) t.motion = { ...t.motion, heading: t.course, stw: r.s, orderedCourse: t.course, orderedSpeed: r.s };
+    placed++;
+  }
+  app.snapshots = [];
+  emptyTrackers(app);
+  return placed;
+}
+
 const MAX_HITS = 14000;
 
 export function createApp(scenario: Scenario = SCENARIOS[0]!, tuningOptimum?: number): AppState {

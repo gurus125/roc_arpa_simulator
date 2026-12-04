@@ -1,5 +1,5 @@
 import { CourseSpeed, Vec2, add, angleDiffDeg, courseSpeedOf, length, rotateVec, scale, sub, velocityOf } from "../core/vec";
-import { capacityCautionAt } from "./alerts";
+import { alertPriority, capacityCautionAt } from "./alerts";
 import { CpaResult, computeCpa } from "../core/cpa";
 import { relativeVelocity } from "../core/motion";
 import { TrialResult, trialManoeuvre } from "../core/trial";
@@ -336,8 +336,10 @@ export class ArpaSystem {
       this.tracks = this.tracks.filter((x) => x.id !== a.trackId);
       this.alarms = this.alarms.filter((x) => x !== a);
       this.event(w, `Lost target ${a.trackId} acknowledged and removed.`, false);
-    } else if (a.kind === "capacity" || a.kind === "malfunction") {
-      // Stays (acknowledged) until the cause is cleared: a target dropped, or the fault removed.
+    } else if (a.kind === "capacity" || a.kind === "malfunction" || a.kind === "trial" || a.kind === "anchor" || a.kind === "groundref") {
+      // Stays (acknowledged, steady) until the cause is cleared (MSC.302(87) 7.4): a target dropped, the fault removed,
+      // the trial or the anchor watch ended or within its limits, the ground reference restored. Deleting it here would
+      // only have it raised again, unacknowledged and sounding, at the next update.
     } else if (a.kind === "course" && a.trackId !== undefined) {
       const t = this.tracks.find((x) => x.id === a.trackId);
       if (t) {
@@ -859,6 +861,9 @@ export class ArpaSystem {
     const moved = this.anchorWatchMovedNm();
     if (moved !== null && moved > aw.limitNm) {
       this.raise(w, "anchor", "anchor", `ANCHOR WATCH: target ${aw.trackId} has moved ${moved.toFixed(2)} NM from its marked position. Own ship or the target may be dragging.`, aw.trackId);
+    } else if (moved !== null) {
+      // Back within the limit (and tracked): the cause has gone, so the warning goes.
+      this.alarms = this.alarms.filter((a) => a.kind !== "anchor");
     }
   }
 
@@ -920,7 +925,10 @@ export class ArpaSystem {
     }
   }
 
-  /** Poor ground reference alarm; ground stabilisation is cancelled if the alarm is not acknowledged in time. */
+  /**
+   * Poor ground reference warning; ground stabilisation is cancelled if the reference is not restored within
+   * poorRefCancelSec, whether or not the warning has been acknowledged (acknowledging does not restore it).
+   */
   private checkGroundRef(w: World): void {
     if (this.groundRefId === null) return;
     const t = this.tracks.find((x) => x.id === this.groundRefId);
@@ -992,7 +1000,7 @@ export class ArpaSystem {
     const alarm: ArpaAlarm = { key, kind, text, raisedAt: w.time, acked: false };
     if (trackId !== undefined) alarm.trackId = trackId;
     this.alarms.push(alarm);
-    this.event(w, `${kind === "capacity-near" ? "CAUTION" : "ALARM"}: ${text}`, false);
+    this.event(w, `${alertPriority(kind).toUpperCase()}: ${text}`, false);
   }
 
   private say(w: World, text: string): void {

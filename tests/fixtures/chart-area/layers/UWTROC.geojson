@@ -1,0 +1,21 @@
+{
+ "type": "FeatureCollection",
+ "name": "UWTROC",
+ "note": "INVENTED test fixture for scripts/import-chart-area.mjs: not from any chart, not a real place, not for navigation.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "WATLEV": 4,
+    "VALSOU": 1.5
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -30.12,
+     60.05
+    ]
+   }
+  }
+ ]
+}

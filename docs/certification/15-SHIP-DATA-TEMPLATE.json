@@ -1,0 +1,664 @@
+{
+  "$comment": "Ship data sheet template (src/core/ship-data.ts, ShipDataSheet). DNV-ST-0033 (April 2025) Appendix A. Fill in from the ship's manoeuvring booklet, wheelhouse poster, pilot card and trial reports. Every value is an object {value, source, note}. value: the figure (null = not known; leave it null rather than guess). source: one of \"measured\" (surveyed or measured on the ship), \"trial\" (full-scale sea trial, e.g. the manoeuvring booklet), \"model test\", \"published\", \"estimate\", \"placeholder\". note: where the figure comes from (document, page, date, loading condition). Units: metres, tonnes, knots, seconds, degrees, kW. $comment fields are ignored by the program and may be deleted. Only type and name are required. Compare with the simulator: node scripts/ship-booklet.mjs --compare <this file> (modelId must name the simulator ship type to compare with). Training simulator, not for navigation.",
+  "type": "",
+  "name": "",
+  "modelId": "",
+  "documentSource": "",
+  "$comment_ids": "type: vessel type (e.g. Container ship). name: ship name. modelId: simulator ship type to compare with: container, bulk, tanker, coaster, vlcc or yukun. documentSource: the document the figures come from (title, edition, date).",
+  "general": {
+    "$comment": "A.2 general data. Give the loading condition the manoeuvring figures were taken in.",
+    "loadingCondition": {
+      "$comment": "Loading condition of the figures, e.g. 'Full load, even keel' (value is text).",
+      "value": null,
+      "source": "measured"
+    },
+    "callSign": {
+      "$comment": "Call sign (text).",
+      "value": null,
+      "source": "measured"
+    },
+    "yearBuilt": {
+      "$comment": "Year built.",
+      "value": null,
+      "source": "measured"
+    },
+    "displacementT": {
+      "$comment": "Displacement moulded in the loading condition, t.",
+      "value": null,
+      "source": "measured"
+    },
+    "deadweightT": {
+      "$comment": "Deadweight, t.",
+      "value": null,
+      "source": "measured"
+    },
+    "loaM": {
+      "$comment": "Length overall, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "lwlM": {
+      "$comment": "Length on the waterline, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "lbpM": {
+      "$comment": "Length between perpendiculars, m. Compared with the model's length: more than 1% different means the model is not this ship.",
+      "value": null,
+      "source": "measured"
+    },
+    "breadthM": {
+      "$comment": "Breadth moulded, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "draughtFwdM": {
+      "$comment": "Draught forward, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "draughtAftM": {
+      "$comment": "Draught aft, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "blockCoefficient": {
+      "$comment": "Block coefficient.",
+      "value": null,
+      "source": "measured"
+    },
+    "waterplaneCoefficient": {
+      "$comment": "Water plane fineness coefficient.",
+      "value": null,
+      "source": "measured"
+    },
+    "lcfFwdOfMidshipsM": {
+      "$comment": "Centre of flotation forward of amidships, m (aft negative).",
+      "value": null,
+      "source": "measured"
+    },
+    "lcgFwdOfMidshipsM": {
+      "$comment": "Centre of gravity forward of amidships, m (aft negative).",
+      "value": null,
+      "source": "measured"
+    },
+    "kgM": {
+      "$comment": "Centre of gravity above base line, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "gmTransverseM": {
+      "$comment": "Transverse metacentric height, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "gmLongitudinalM": {
+      "$comment": "Longitudinal metacentric height, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "radarAntennaFwdOfMidshipsM": {
+      "$comment": "Longitudinal position of the radar antenna, forward of amidships, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "radarAntennaAboveWaterlineM": {
+      "$comment": "Height of the radar antenna above the waterline, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "windageLateralM2": {
+      "$comment": "Over-water area of the centre plane section (side windage), m2.",
+      "value": null,
+      "source": "measured"
+    },
+    "windageFrontalM2": {
+      "$comment": "Over-water area of the amidships section (front windage), m2.",
+      "value": null,
+      "source": "measured"
+    },
+    "rollPeriodS": {
+      "$comment": "Heel (roll) period even-starboard-even-port-even, s.",
+      "value": null,
+      "source": "trial"
+    },
+    "pitchPeriodS": {
+      "$comment": "Pitch period, s.",
+      "value": null,
+      "source": "trial"
+    }
+  },
+  "speed": {
+    "$comment": "A.3 speed data, from the booklet or speed trials.",
+    "fullAheadKn": {
+      "$comment": "Full sea speed ahead, kn.",
+      "value": null,
+      "source": "trial"
+    },
+    "fullAsternKn": {
+      "$comment": "Full speed astern, kn (a positive number).",
+      "value": null,
+      "source": "trial"
+    },
+    "telegraph": {
+      "$comment": "Telegraph table: one row per setting. label as written on the telegraph ('Full ahead', 'Half astern', 'Dead slow ahead', 'Navigation full' ...); speedKn in the loading condition above; rpm if known. Rows whose speedKn is null are skipped.",
+      "value": [
+        {
+          "label": "Navigation full",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Full ahead",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Half ahead",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Slow ahead",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Dead slow ahead",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Stop",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Dead slow astern",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Slow astern",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Half astern",
+          "speedKn": null,
+          "engineRpm": null
+        },
+        {
+          "label": "Full astern",
+          "speedKn": null,
+          "engineRpm": null
+        }
+      ],
+      "source": "trial"
+    },
+    "tacticalDiameterM": {
+      "$comment": "Tactical diameter at maximum rudder in sea mode (usually 35 deg), full speed, m.",
+      "value": null,
+      "source": "trial"
+    },
+    "crashStopDistanceM": {
+      "$comment": "Crash stop full ahead to full astern: distance along the track until stopped in the water (track reach), m.",
+      "value": null,
+      "source": "trial"
+    }
+  },
+  "engine": {
+    "$comment": "A.4 engine data.",
+    "numberOfEngines": {
+      "$comment": "Number of engines.",
+      "value": null,
+      "source": "measured"
+    },
+    "engineType": {
+      "$comment": "Engine type, e.g. 'Slow-speed two-stroke diesel' (text).",
+      "value": null,
+      "source": "measured"
+    },
+    "reversible": {
+      "$comment": "Reversible engine (true/false).",
+      "value": null,
+      "source": "measured"
+    },
+    "powerEachKw": {
+      "$comment": "Power of each engine (MCR), kW.",
+      "value": null,
+      "source": "measured"
+    },
+    "asternTurbinePowerKw": {
+      "$comment": "Power of the astern turbine, kW (turbine ships).",
+      "value": null,
+      "source": "measured"
+    },
+    "fullSeaRpmAhead": {
+      "$comment": "Full sea engine rpm ahead.",
+      "value": null,
+      "source": "measured"
+    },
+    "lowLimitRpmAhead": {
+      "$comment": "Lowest engine rpm ahead.",
+      "value": null,
+      "source": "measured"
+    },
+    "fullRpmAstern": {
+      "$comment": "Full engine rpm astern.",
+      "value": null,
+      "source": "measured"
+    },
+    "lowLimitRpmAstern": {
+      "$comment": "Lowest engine rpm astern.",
+      "value": null,
+      "source": "measured"
+    },
+    "stopToFullS": {
+      "$comment": "Time for the engine from stop to full ahead, s (not an Appendix A field; sets the simulator's engine time).",
+      "value": null,
+      "source": "trial"
+    }
+  },
+  "propeller": {
+    "$comment": "A.5 propeller data, as relevant.",
+    "numberOfPropellers": {
+      "$comment": "Number of propellers.",
+      "value": null,
+      "source": "measured"
+    },
+    "propellerType": {
+      "$comment": "Propeller type (text).",
+      "value": null,
+      "source": "measured"
+    },
+    "controllablePitch": {
+      "$comment": "Controllable pitch (true/false).",
+      "value": null,
+      "source": "measured"
+    },
+    "inNozzle": {
+      "$comment": "Propeller in a nozzle (true/false).",
+      "value": null,
+      "source": "measured"
+    },
+    "diameterM": {
+      "$comment": "Diameter, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "bladeAreaRatio": {
+      "$comment": "Blade area ratio.",
+      "value": null,
+      "source": "measured"
+    },
+    "numberOfBlades": {
+      "$comment": "Number of blades.",
+      "value": null,
+      "source": "measured"
+    },
+    "fullSeaRpm": {
+      "$comment": "Full sea propeller rpm.",
+      "value": null,
+      "source": "measured"
+    },
+    "rotation": {
+      "$comment": "Rotation: right, left, inwards or outwards (text).",
+      "value": null,
+      "source": "measured"
+    },
+    "pitchM": {
+      "$comment": "Pitch, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "cppAheadToAsternS": {
+      "$comment": "Controllable pitch: time from full ahead to full astern pitch, s.",
+      "value": null,
+      "source": "measured"
+    },
+    "propToEngineRatioAhead": {
+      "$comment": "Propeller to engine rpm ratio, ahead.",
+      "value": null,
+      "source": "measured"
+    },
+    "propToEngineRatioAstern": {
+      "$comment": "Propeller to engine rpm ratio, astern.",
+      "value": null,
+      "source": "measured"
+    },
+    "distanceFromAmidshipsM": {
+      "$comment": "Distance of the propeller(s) from amidships, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "distanceBetweenPropellersM": {
+      "$comment": "Distance between propellers, m (twin screw).",
+      "value": null,
+      "source": "measured"
+    },
+    "nozzleFactor": {
+      "$comment": "Nozzle or jet divergence/convergence factor.",
+      "value": null,
+      "source": "measured"
+    }
+  },
+  "rudder": {
+    "$comment": "A.6 rudder data, as relevant.",
+    "numberOfRudders": {
+      "$comment": "Number of rudders.",
+      "value": null,
+      "source": "measured"
+    },
+    "rudderType": {
+      "$comment": "Rudder type, e.g. 'Semi-balanced spade' (text).",
+      "value": null,
+      "source": "measured"
+    },
+    "areaM2": {
+      "$comment": "Rudder area, m2.",
+      "value": null,
+      "source": "measured"
+    },
+    "areaInSlipstreamM2": {
+      "$comment": "Rudder area in the propeller slipstream, m2.",
+      "value": null,
+      "source": "measured"
+    },
+    "heightM": {
+      "$comment": "Rudder height, m.",
+      "value": null,
+      "source": "measured"
+    },
+    "maxAngleDeg": {
+      "$comment": "Maximum rudder angle, deg.",
+      "value": null,
+      "source": "measured"
+    },
+    "hardOverS": {
+      "$comment": "Time from full starboard to full port, one steering gear power unit, s.",
+      "value": null,
+      "source": "trial"
+    },
+    "hardOverTwoUnitsS": {
+      "$comment": "The same with two power units, s.",
+      "value": null,
+      "source": "trial"
+    },
+    "rateDegPerS": {
+      "$comment": "Rudder rate, deg/s (one unit).",
+      "value": null,
+      "source": "trial"
+    },
+    "maxAccelerationDegPerS2": {
+      "$comment": "Maximum rudder acceleration, deg/s2.",
+      "value": null,
+      "source": "trial"
+    }
+  },
+  "autopilot": {
+    "$comment": "A.7 autopilot data, from the autopilot settings, as relevant.",
+    "rudderGain": {
+      "$comment": "Rudder gain, deg of rudder per deg of heading error.",
+      "value": null,
+      "source": "measured"
+    },
+    "counterRudderTimeS": {
+      "$comment": "Counter rudder time, s.",
+      "value": null,
+      "source": "measured"
+    },
+    "counterRudderGain": {
+      "$comment": "Counter rudder gain, deg/deg.",
+      "value": null,
+      "source": "measured"
+    },
+    "helmTimeS": {
+      "$comment": "Helm time, s.",
+      "value": null,
+      "source": "measured"
+    },
+    "courseRampRateDegPerMin": {
+      "$comment": "Course ramp rate (rate of turn on a course change), deg/min.",
+      "value": null,
+      "source": "measured"
+    },
+    "maxRudderDeg": {
+      "$comment": "Maximum rudder angle ordered by the autopilot, deg.",
+      "value": null,
+      "source": "measured"
+    }
+  },
+  "manoeuvring": {
+    "$comment": "Manoeuvring figures of the booklet / wheelhouse poster (IMO A.601(15)): these are what the model's simulated trials are compared with. Figures for deep water, calm weather. Delete blocks the booklet does not give.",
+    "turning": [
+      {
+        "$comment": "Turning circle to starboard from the booklet. side: starboard, port or unspecified. Distances in metres from the moment the rudder is ordered; advance and transfer at 90 deg change of heading, tactical diameter = transfer at 180 deg. Approach speed and rudder angle are used to run the model's trial the same way; left null, the model's full speed and maximum rudder are used.",
+        "side": "starboard",
+        "approachSpeedKn": {
+          "$comment": "Approach speed, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "rudderDeg": {
+          "$comment": "Rudder angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "advanceM": {
+          "$comment": "Advance, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "transferM": {
+          "$comment": "Transfer, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "tacticalDiameterM": {
+          "$comment": "Tactical diameter, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "steadyDiameterM": {
+          "$comment": "Steady turning diameter, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "steadySpeedKn": {
+          "$comment": "Speed in the steady turn, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "timeTo90S": {
+          "$comment": "Time to 90 deg change of heading, s.",
+          "value": null,
+          "source": "trial"
+        },
+        "timeTo180S": {
+          "$comment": "Time to 180 deg change of heading, s.",
+          "value": null,
+          "source": "trial"
+        }
+      },
+      {
+        "$comment": "Turning circle to port from the booklet. side: starboard, port or unspecified. Distances in metres from the moment the rudder is ordered; advance and transfer at 90 deg change of heading, tactical diameter = transfer at 180 deg. Approach speed and rudder angle are used to run the model's trial the same way; left null, the model's full speed and maximum rudder are used.",
+        "side": "port",
+        "approachSpeedKn": {
+          "$comment": "Approach speed, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "rudderDeg": {
+          "$comment": "Rudder angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "advanceM": {
+          "$comment": "Advance, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "transferM": {
+          "$comment": "Transfer, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "tacticalDiameterM": {
+          "$comment": "Tactical diameter, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "steadyDiameterM": {
+          "$comment": "Steady turning diameter, m.",
+          "value": null,
+          "source": "trial"
+        },
+        "steadySpeedKn": {
+          "$comment": "Speed in the steady turn, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "timeTo90S": {
+          "$comment": "Time to 90 deg change of heading, s.",
+          "value": null,
+          "source": "trial"
+        },
+        "timeTo180S": {
+          "$comment": "Time to 180 deg change of heading, s.",
+          "value": null,
+          "source": "trial"
+        }
+      }
+    ],
+    "crashStop": {
+      "$comment": "Full ahead to full astern, rudder amidships, until stopped in the water. A range may be given instead of value: \"range\": [low, high].",
+      "approachSpeedKn": {
+        "$comment": "Approach speed, kn.",
+        "value": null,
+        "source": "trial"
+      },
+      "trackReachM": {
+        "$comment": "Track reach (distance along the track), m.",
+        "value": null,
+        "source": "trial"
+      },
+      "headReachM": {
+        "$comment": "Head reach (along the first heading), m.",
+        "value": null,
+        "source": "trial"
+      },
+      "lateralDeviationM": {
+        "$comment": "Lateral deviation, m, positive to starboard.",
+        "value": null,
+        "source": "trial"
+      },
+      "timeS": {
+        "$comment": "Time to stop in the water, s.",
+        "value": null,
+        "source": "trial"
+      }
+    },
+    "zigZag": [
+      {
+        "$comment": "10/10 zig-zag: rudder 10 deg, reversed at 10 deg change of heading, first rudder to starboard.",
+        "rudderDeg": 10,
+        "headingChangeDeg": 10,
+        "approachSpeedKn": {
+          "$comment": "Approach speed, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "firstOvershootDeg": {
+          "$comment": "First overshoot angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "secondOvershootDeg": {
+          "$comment": "Second overshoot angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "initialTurningM": {
+          "$comment": "Distance run to the first heading check, m.",
+          "value": null,
+          "source": "trial"
+        }
+      },
+      {
+        "$comment": "20/20 zig-zag: rudder 20 deg, reversed at 20 deg change of heading, first rudder to starboard.",
+        "rudderDeg": 20,
+        "headingChangeDeg": 20,
+        "approachSpeedKn": {
+          "$comment": "Approach speed, kn.",
+          "value": null,
+          "source": "trial"
+        },
+        "firstOvershootDeg": {
+          "$comment": "First overshoot angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "secondOvershootDeg": {
+          "$comment": "Second overshoot angle, deg.",
+          "value": null,
+          "source": "trial"
+        },
+        "initialTurningM": {
+          "$comment": "Distance run to the first heading check, m.",
+          "value": null,
+          "source": "trial"
+        }
+      }
+    ],
+    "coasting": {
+      "$comment": "Engine stopped from the approach speed: time and distance until the speed falls to toSpeedKn.",
+      "approachSpeedKn": {
+        "$comment": "Approach speed, kn.",
+        "value": null,
+        "source": "trial"
+      },
+      "points": [
+        {
+          "toSpeedKn": 8,
+          "timeS": {
+            "$comment": "Time to fall to 8 kn, s.",
+            "value": null,
+            "source": "trial"
+          },
+          "distanceM": {
+            "$comment": "Distance run until 8 kn, m.",
+            "value": null,
+            "source": "trial"
+          }
+        },
+        {
+          "toSpeedKn": 4,
+          "timeS": {
+            "$comment": "Time to fall to 4 kn, s.",
+            "value": null,
+            "source": "trial"
+          },
+          "distanceM": {
+            "$comment": "Distance run until 4 kn, m.",
+            "value": null,
+            "source": "trial"
+          }
+        },
+        {
+          "toSpeedKn": 2,
+          "timeS": {
+            "$comment": "Time to fall to 2 kn, s.",
+            "value": null,
+            "source": "trial"
+          },
+          "distanceM": {
+            "$comment": "Distance run until 2 kn, m.",
+            "value": null,
+            "source": "trial"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -48,6 +48,7 @@
   button { background:var(--btn); color:var(--text); border:1px solid var(--btnline); border-radius:6px; padding:5px 12px; font:inherit; cursor:pointer; }
   button:hover { background:var(--btnhover); }
   button.on { background:var(--btnon); border-color:var(--accent); }
+  #commLog button.mini { padding:0 5px; font-size:11px; margin-left:4px; }
   .check { display:flex; align-items:center; gap:8px; margin:5px 0; color:var(--muted); font-size:13px; }
   .meter { height:8px; background:var(--box); border:1px solid var(--line); border-radius:4px; overflow:hidden; }
   .meter i { display:block; height:100%; width:50%; background:var(--accent); }
@@ -391,6 +392,7 @@
   #brand b { display:block; font:700 17px/1.15 "Segoe UI", system-ui, sans-serif; letter-spacing:.01em; }
   #brand .sub { display:block; font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
   #brand .sub #who { color:var(--muted); margin-left:6px; }
+  #brand .sub #hdrLicence { color:#fff; background:var(--alarmbg); border-radius:3px; padding:0 4px; font-weight:600; }
   #topTabs { display:flex; align-self:stretch; margin:0 auto; gap:2px; }
   #topTabs button { background:none; border:0; border-bottom:3px solid transparent; border-radius:0; padding:0 22px; font:600 14px "Segoe UI", system-ui, sans-serif; letter-spacing:.06em; color:var(--muted); }
   #topTabs button:hover { color:var(--text); background:rgba(0,191,255,.06); }
@@ -734,7 +736,7 @@
   <p class="hint">Instructors: the instructor station is this same page opened with #instructor after its address (with the classroom server: its address followed by /instructor).</p>
 </div></div>
 <header>
-  <div id="brand"><span class="logo" id="hdrLogo"></span><div><b>ROC / ARPA Radar Simulator</b><span class="sub">Training &amp; Study Mode <span id="hdrInst"></span><span id="who"></span></span></div></div>
+  <div id="brand"><span class="logo" id="hdrLogo"></span><div><b>ROC / ARPA Radar Simulator</b><span class="sub">Training &amp; Study Mode <span id="hdrInst"></span><b id="hdrLicence" hidden></b><span id="who"></span></span></div></div>
   <nav id="topTabs"><button data-top="radar" class="on" title="The radar screen; opens the radar's menu">RADAR</button><button data-top="arpa" title="The ARPA's menu">ARPA</button><button data-top="exercise" title="Choose and run an exercise">EXERCISE</button></nav>
   <button id="shipWinKey" title="Open the ship control window (steering, engine, anchor and the exercise) for a second screen">SHIP CONTROL</button>
   <div id="hdrRight">
@@ -830,9 +832,10 @@
       <p class="hint">The fixed data and the draught, cargo, destination and ETA are typed in, as on a ship's AIS, and are kept on this computer. Position, COG, SOG, heading, ROT and UTC come from the simulation. In the real areas the depth is the approximate depth of water below mean sea level where the ship is (a world relief model with cells of about 450 m, no tide; not reliable near the coast), and under the keel when the draught is known: a guide only, and the ship never touches bottom. The position is counted from a made-up starting point (the scenarios are not tied to a real chart). The starting values are placeholders, not a real ship.</p>
     </section>
     <section>
-      <h2>Communications (VHF, typed)</h2>
+      <h2>Communications (VHF, typed and voice)</h2>
       <div class="log" id="commLog" style="max-height:96px"></div>
-      <div class="btns"><input type="text" id="commAs" class="instr-only" placeholder="Speak as (e.g. Ship A, VTS)" style="flex:1 1 40%"><input type="text" id="commText" placeholder="Message to all stations" style="flex:1 1 55%"><button id="commSend">Send</button></div>
+      <div class="btns"><input type="text" id="commAs" class="instr-only" placeholder="Speak as (e.g. Ship A, VTS)" style="flex:1 1 40%"><input type="text" id="commText" placeholder="Message to all stations" style="flex:1 1 55%"><button id="commSend">Send</button><button id="commTalk" title="Hold down to speak (up to 30 s); release to send. The message goes to every station, the instructor's too.">Hold to talk</button></div>
+      <p class="small" id="commVoiceNote"></p>
     </section>
     <section>
       <h2>Sound signals</h2>
@@ -1039,7 +1042,7 @@
         <div class="btns"><span class="small">Anchor watch</span><input type="number" id="anchorLim" min="0.02" max="1" step="0.01" value="0.1" style="width:70px" title="Distance the marked target may move before the warning, NM"><span class="small">NM</span><button id="anchorSet">On, selected target</button><button id="anchorOff">Off</button></div>
         <p class="small" id="anchorInfo"></p>
         <p class="hint">Anchor watch: at anchor, select a tracked target that you know is stationary (a small isolated mark) and press "On, selected target". A warning is given when it has moved more than the distance set from where it was: own ship, or the target, is dragging.</p>
-        <p class="hint">An ALARM (a dangerous target) sounds until it is acknowledged, flashes until then, and stays shown until the danger has gone. A WARNING gives one short signal, flashes until acknowledged, and is announced again every 5 minutes if it is left. Alerts are acknowledged one at a time: "Acknowledge next" (and the ALARM ACK key) takes alarms first, then the oldest warning. "Silence" stops the sound for 30 seconds without acknowledging anything.</p>
+        <p class="hint">An ALARM (a dangerous target) sounds until it is acknowledged, flashes until then, and stays shown until the danger has gone. A WARNING gives two short signals, flashes until acknowledged, and is announced again every 5 minutes if it is left. Alerts are acknowledged one at a time: "Acknowledge next" (and the ALARM ACK key) takes alarms first, then the oldest warning. "Silence" stops the sound for 30 seconds without acknowledging anything.</p>
         <ul class="alarms" id="arpaAlarms"></ul>
         <details id="arpaHistBox"><summary>Alert history</summary><p class="hint">Every alert of this exercise, newest first: when it was raised, acknowledged and cleared (exercise time). It starts again with each new exercise.</p><ul class="alarms" id="arpaAlertHist"></ul></details>
       </section>
