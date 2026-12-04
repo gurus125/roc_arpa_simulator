@@ -4,7 +4,7 @@
 |---|---|
 | Title | Instructor and assessor training course on the ROC / ARPA radar simulator |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-TT-07 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute |
@@ -87,10 +87,10 @@ The project does not set entry requirements. The institute sets them. Proposed h
 | Course director | [Name, position] |
 | Course instructor(s) | [Names]. At least one should already be experienced on this simulator |
 | Experienced assessor for section 15 | [Name] |
-| Candidates per course | [number]. Proposed: no more than two candidates per display, so that each has the controls for most of the time |
+| Candidates per course | 4 (proposed: two displays, two candidates each). Proposed: no more than two candidates per display, so that each has the controls for most of the time |
 | Place | The simulator room [room no.] with the classroom server, the instructor station and at least two displays |
 | Equipment | As `docs/course/06-ROOM-LAYOUT.md`: displays with control panel, ship control screen, speakers and headset; instructor station with printer |
-| Documents for each candidate | This course; `docs/USER-MANUAL.md`; `docs/INSTRUCTOR-MANUAL.md`; `docs/course/08-SIMULATOR-OPERATING-PROCEDURES.md`; `docs/INSTITUTE-PROFILE.md`; the institute's marking scheme [ref]; the exercise sheets printed from the station (IM 8a) |
+| Documents for each candidate | This course; `docs/USER-MANUAL.md`; `docs/INSTRUCTOR-MANUAL.md`; `docs/course/08-SIMULATOR-OPERATING-PROCEDURES.md`; `docs/INSTITUTE-PROFILE.md`; the institute's marking scheme RSIM-EC-13 (proposed); the exercise sheets printed from the station (IM 8a) |
 | Records | Attendance per session; the hands-on task record (section 13); the final assessment (section 14); the record of training (section 16) |
 
 Before the course the course instructor sets up a **training batch** on the station (IM 2, BATCHES)
@@ -99,7 +99,7 @@ real trainees. Records made on the course are records like any other: keep them 
 
 ## 5. Duration and timetable (proposed)
 
-All hours are **proposed**. The institute fixes them. One day is taken as [6] teaching hours.
+All hours are **proposed**. The institute fixes them. One day is taken as 6 teaching hours (proposed).
 
 | Module | Title | Hours (proposed) | Day (proposed) |
 |--------|-------|------------------|----------------|
@@ -408,7 +408,7 @@ a file; the editor does not draw one.
 institute's own marking scheme, and check the exercises after a change.
 
 **Rule for this module.** Do not invent pass marks or tolerances. The values in the simulator are
-placeholders. Only the institute's approved marking scheme [ref] may replace them. If the institute
+placeholders. Only the institute's approved marking scheme (RSIM-EC-13 (proposed), once approved) may replace them. If the institute
 has none yet, leave the pass mark blank: scores are then reported without pass or fail (IM 9).
 
 **Session 6.1 (1 hour): the exercises.** IM 9a, IM 9b, UM 8, UM 9.
@@ -425,7 +425,7 @@ has none yet, leave the pass mark blank: scores are then reported without pass o
 | # | Task | Keys / path | What to see |
 |---|------|-------------|-------------|
 | 6.5 | Read the scoring settings and say which are placeholders | Station, EXERCISES, "Scoring settings (placeholders)" | All of them (IM 9) |
-| 6.6 | Enter the institute's values (on the training station; use the institute's approved scheme [ref], or practice values that are then reset) | Same place; pass mark blank if none approved | IM 9 |
+| 6.6 | Enter the institute's values (on the training station; use the institute's approved scheme RSIM-EC-13 (proposed), or practice values that are then reset) | Same place; pass mark blank if none approved | IM 9 |
 | 6.7 | Set and remove a time limit | EXERCISES, Scoring settings, "Time limit for the exercise", "Set this time limit"; blank to remove | One more marked item (IM 9c) |
 | 6.8 | Print marking sheets | EXERCISES, "Marking sheets" | Boxes for the institute's own limits (IM 9) |
 | 6.9 | Run the self-test of the exercises | EXERCISES, "Self-test of the exercises", "Run self-test" | "ALL 33 EXERCISES PASSED" (`docs/certification/09-ANNUAL-TEST-PROCEDURE.md` section 7). Run after any change of scoring settings (IM 10) |
@@ -458,7 +458,7 @@ A-I/12, paragraph 8; IM 8).
 
 | # | Task | Keys / path | What to see |
 |---|------|-------------|-------------|
-| 7.1 | Choose the parts of the ROC and ARPA examinations | Station, EXERCISES, Examinations: choose parts (hold Ctrl or Cmd and click); "Save the parts" | The parts proposed are a proposal only (IM 9c). Use the institute's own [ref] |
+| 7.1 | Choose the parts of the ROC and ARPA examinations | Station, EXERCISES, Examinations: choose parts (hold Ctrl or Cmd and click); "Save the parts" | The parts proposed are a proposal only (IM 9c). Use the institute's own (RSIM-EC-13 (proposed), rows M149 and M150) |
 | 7.2 | Start an examination on a display | Choose the display; "Start the ROC examination" or "Start the ARPA examination" | Part 1 starts; Finish offers the next part; target names off; "Why" shown to the assessor only (UM 9) |
 | 7.3 | Print the results | "Examination results" | One page per examination, room for the decision |
 
@@ -496,7 +496,7 @@ A-I/12, paragraph 8; IM 8).
 - [ ] Explains in one sentence why the score is not the decision.
 - [ ] Writes a decision with remarks that a second assessor could follow.
 - [ ] Writes three checklist items with "Yes" and "No" standards from a briefing.
-- [ ] States the institute's examination parts and pass standard [ref], or that they are not yet set.
+- [ ] States the institute's examination parts and pass standard (RSIM-EC-13 (proposed)), or that they are not yet set.
 
 ---
 
@@ -573,7 +573,7 @@ accounts, make and restore backups, check the records, and keep records for at l
 - Assessment records are kept **at least twelve months** (DGS Order 05/2016 paragraph 4.10). The
   station's browser keeps only the newest 60 exercises in full and 300 more in short (IM 8, IM 13):
   the server store and the exports are what keep them for the year. The institute's retention period
-  is [period, not less than 12 months].
+  is at least 12 months (DGS Order 05/2016 4.10, as the project records it).
 - The `data` folder and the backups hold trainees' names and results. They are not encrypted, and the
   key and passwords travel in clear on the classroom network (IM 8). Keep them as the institute keeps
   its other records [institute's data protection procedure ref].
@@ -748,7 +748,7 @@ Record no.: [ref]
 
 This is to record that **[Full name]**, [CoC grade and number, if any], [INDoS no., if any],
 attended the institute's course "Instructor and assessor training course on the ROC / ARPA radar
-simulator" (document [ref], version [n]) from **[date]** to **[date]**, a total of **[hours]** hours,
+simulator" (document RSIM-TT-07 (proposed), version [n]) from **[date]** to **[date]**, a total of **[hours]** hours,
 on the ROC / ARPA radar simulator version **0.7.0** (a training simulator, not type approved; approval
 pending), installed at [room / location].
 
@@ -789,7 +789,7 @@ by DG Shipping.
 
 ## 18. Placeholders to fill in
 
-[Institute name], [ref] numbers, entry requirements (section 3), course director, instructors and
+[Institute name], document numbers (RSIM-TT-07 and the cross-references are proposals), entry requirements (section 3), course director, instructors and
 experienced assessor (section 4), number of candidates, teaching hours per day, all hours (section 5,
 proposed), the institute's marking scheme, examination parts and pass standards (M6, M7), retention
 period (M9), pass standard of the final assessment (section 14), number of supervised assessments

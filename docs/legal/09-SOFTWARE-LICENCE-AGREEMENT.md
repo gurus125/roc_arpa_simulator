@@ -10,7 +10,7 @@
 |---|---|
 | Title | Software Licence Agreement (end-user licence) for the ROC / ARPA radar simulator |
 | Institute | [Institute name] (the Supplier) |
-| Document no. | [ref] |
+| Document no. | RSIM-LA-09 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT |
@@ -301,7 +301,7 @@ the change log of each Release whether, in the Supplier's view, it alters simula
 body of a change to the Licensee's installation is the Licensee's responsibility unless Schedule B states
 otherwise.
 
-8.4 The Supplier is not obliged to support any Release other than the current Release and [the one before it],
+8.4 The Supplier is not obliged to support any Release other than the current Release and the Release immediately before it,
 or any installation modified by anyone other than the Supplier.
 
 ## 9. Limited warranty
@@ -553,7 +553,7 @@ Signed for and on behalf of **[Licensee name]** (Licensee)
 | Supplier's address for notices; e-mail | [Address]; [E-mail] |
 | Licensed Premises | [Full address of the simulator room] |
 | Other campuses or institutes covered | [None / list] |
-| Release delivered | [0.7.0 or later version] |
+| Release delivered | 0.7.0 (proposed; or the later Release current at delivery) |
 | Number of Displays working at the same time (trainee displays and instructor station) | [number] |
 | Classroom Servers | [1] main, [1] backup or test installation |
 | Licence File identifier | [id from the Licence File] |
@@ -576,7 +576,7 @@ Signed for and on behalf of **[Licensee name]** (Licensee)
 | Support hours | [days and hours, Indian Standard Time] |
 | How to report a fault | [e-mail / telephone], with the version shown at the foot of the screen and the steps to reproduce |
 | Response times by severity | [Severity 1, simulator cannot run a class: [time]] / [Severity 2, a function fails: [time]] / [Severity 3, other: [time]] |
-| Supported Releases | Current Release and [the one before] |
+| Supported Releases | Current Release and the Release immediately before it |
 | Remote access to the Licensee's computers | Only when the Licensee invites it, under clause 6.2 |
 | Annual test | [Supplier attends / Supplier supplies the procedure only]; the Licensee runs its own annual test procedure |
 | Change notifications | [Supplier states in the change log whether each Release alters performance; Licensee notifies any certifying body / Supplier assists] |

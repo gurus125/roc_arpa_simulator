@@ -4,7 +4,7 @@
 |---|---|
 | Title | Faculty and instructor list (template) for the ROC course and the ARPA course |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-FL-15 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT |

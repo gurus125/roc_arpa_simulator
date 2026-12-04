@@ -4,7 +4,7 @@
 |---|---|
 | Title | Course manual: Radar Observer Course (ROC) on the radar simulator |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-CM-01 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute; to be submitted to DG Shipping only after approval |
@@ -41,9 +41,9 @@ the simulator is a placeholder until the institute enters its own marking scheme
 | Course | Radar Observer Course (ROC); DG Shipping Training Circular 5 of 2004 calls the simulator course the radar observer simulator course (ROSC) |
 | Conducted by | [Institute name], [address] |
 | Course in charge | [name, CoC grade and number] |
-| Total duration | [hours per the DGS course guideline] |
+| Total duration | 34 hours proposed: 6 h lectures + 24 h simulator + 4 h review and assessment, to be confirmed against the DGS course guideline |
 | Split of hours | Proposed in section 6, **proposed, to be confirmed** against the DGS course guideline |
-| Class size | At most [24] per class, at most [3] per display (the figures Circular 5 of 2004 sets for the ARPA course; the institute confirms they apply to the ROC) |
+| Class size | At most 24 per class, at most 3 per display (the figures Circular 5 of 2004 sets for the ARPA course; the institute confirms they apply to the ROC) |
 | Certificate | [certificate format per the DGS course guideline; sample to be attached] |
 | Course approval | [DGS approval no. and date, when granted] |
 
@@ -127,34 +127,34 @@ are in the ARPA course.
 
 ## 6. Timetable
 
-The DGS course guideline sets the hours. They are not in the project. Lecture durations are left as
-"[minutes]", as in `docs/course/05-LESSON-PLANS.md`. The simulator and assessment times are
+The DGS course guideline sets the hours. They are not in the project. Lecture durations are
+60 minutes each (proposed), as in `docs/course/05-LESSON-PLANS.md`. The simulator and assessment times are
 **proposed, to be confirmed**: the institute fits the whole to [hours per the DGS course guideline]
 before the manual is submitted. "R" is a lecture, "RS" a simulator session.
 
 | Day | Session | Type | Title | Proposed time (to be confirmed) |
 |---|---|---|---|---|
 | 1 | — | Admin | Admission, documents, course briefing, simulator room safety | [ ] |
-| 1 | R1 | Lecture | Radar principles and controls (setting up for best picture) | [minutes] |
-| 1 | R2 | Lecture | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | [minutes] |
+| 1 | R1 | Lecture | Radar principles and controls (setting up for best picture) | 60 min (proposed) |
+| 1 | R2 | Lecture | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | 60 min (proposed) |
 | 1 | RS1 | Simulator | Switching on and setting up the radar | 2 h |
-| 2 | R5 | Lecture | Position fixing, parallel indexing, clearing ranges, blind pilotage | [minutes] |
+| 2 | R5 | Lecture | Position fixing, parallel indexing, clearing ranges, blind pilotage | 60 min (proposed) |
 | 2 | RS2 | Simulator | Range, bearing and position fixing | 2 h |
 | 2 | RS3 | Simulator | Parallel indexing and clearing ranges | 2 h |
 | 3 | RS4 | Simulator | Blind pilotage and a parallel index approach to an anchorage | 2 h |
-| 3 | R3 | Lecture | Relative motion and the plotting triangle | [minutes] |
+| 3 | R3 | Lecture | Relative motion and the plotting triangle | 60 min (proposed) |
 | 3 | RS5 | Simulator | Manual plotting I: the full plot of one target | 2 h |
-| 4 | R4 | Lecture | CPA/TCPA, true course and speed from the plot, set and drift | [minutes] |
+| 4 | R4 | Lecture | CPA/TCPA, true course and speed from the plot, set and drift | 60 min (proposed) |
 | 4 | RS6 | Simulator | Set and drift from radar fixes | 2 h |
 | 4 | RS7 | Simulator | Manual plotting II: vessels in sight | 2 h |
-| 5 | R6 | Lecture | Radar and the collision regulations in restricted visibility | [minutes] |
+| 5 | R6 | Lecture | Radar and the collision regulations in restricted visibility | 60 min (proposed) |
 | 5 | RS8 | Simulator | Manual plotting III: restricted visibility | 2 h |
 | 5 | RS9 | Simulator | Manual plotting IV: several targets | 2 h |
 | 6 | RS10 | Simulator | Collision avoidance in heavy traffic | 2 h |
 | 6 | RS11 | Simulator | Search and rescue: SART and racon | 2 h |
 | 6 | RS12 | Simulator | Consolidation and practice examination | 2 h |
 | 7 | — | Review and assessment | Review; tests and oral as the DGS course guideline requires; simulator assessment | 4 h |
-| | | | **Total of the proposal** | **[minutes] × 6 lectures + 24 h simulator + 4 h review and assessment + admin** (to be fitted to [hours per the DGS course guideline]) |
+| | | | **Total of the proposal** | **60 min (proposed) × 6 lectures + 24 h simulator + 4 h review and assessment + admin** (to be fitted to [hours per the DGS course guideline]) |
 
 The 24 hours of simulator time and 4 hours of review and assessment are a proposal only, made so
 that the sessions can be planned; they are not from any DGS document. The order puts R5 before the
@@ -165,24 +165,24 @@ lecture it uses.
 
 The lesson plans for both courses are in `docs/course/05-LESSON-PLANS.md`: the ROC lectures R1 to
 R6 and the ARPA lectures L1 to L7. The numbers and titles below match that document. Durations are
-"[minutes]" there and here: the institute fills them in. Every lecture uses the simulator on the
+60 minutes (proposed) there and here: the institute confirms or changes them. Every lecture uses the simulator on the
 classroom projector for short demonstrations; the trainees work the exercises in the sessions that
 follow.
 
 | No. | Title | Duration | Content outline (summary; the lesson plan is the full version) | MC 1.07 | STCW |
 |---|---|---|---|---|---|
-| R1 | Radar principles and controls (setting up for best picture) | [minutes] | Pulse radar: range by timing, bearing by aerial direction. The units of a set. X and S band; pulse length, PRF, beamwidth, aerial height. Safe distances; radiation hazards; performance standards in outline. Order of setting up: brilliance, gain, tuning, then clutter; performance monitor. Orientation and motion modes; stabilisation. VRM, EBL and accurate measurement | 1.1 to 1.4, 1.7, 2.1, 2.2, practical 2-1 | A1, A2, A4 |
-| R2 | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | [minutes] | External factors: sea, rain, propagation, the target. Shadow sectors; side-lobe, multiple, indirect and second-trace echoes; interference. Sea and rain clutter. Racons, ramarks and SARTs | 1.4 to 1.6, 3.2 | A1, A3 |
-| R3 | Relative motion and the plotting triangle | [minutes] | Relative motion line; the triangle of velocities; the target's true course and speed; aspect; steady bearing and closing range | 4.1 to 4.3, practical 4-1 | A4, A7 |
-| R4 | CPA/TCPA, true course and speed from the plot, set and drift | [minutes] | CPA and TCPA from the plot; a target that alters; effect of own alteration of course and speed; the action that gives a chosen CPA; the plotting report. Set and drift from two fixes | 4.2 to 4.5, practicals 4-1 to 4-4; 3.1 | A4, A5, A7 |
-| R5 | Position fixing, parallel indexing, clearing ranges, blind pilotage | [minutes] | Choosing and identifying marks; fixes by ranges, bearings, or both; angle of cut; running fix. Parallel index lines; course to steer in a current; clearing ranges; navigation lines; blind pilotage and cross-track error. (Chart overlay is not in this simulator) | 2.2, 3.1, 3.3, 3.4, practicals 3-1 to 3-3 | A4, A8 |
-| R6 | Radar and the collision regulations in restricted visibility | [minutes] | Rules 5 to 8 and 19 with radar: look-out, safe speed, risk of collision, scanty information, action in ample time and large enough; Rule 19(d) and (e); systematic observation; when to use radar; sound signals | 7.1 to 7.5, practical 7-1 | A5, A6 |
+| R1 | Radar principles and controls (setting up for best picture) | 60 (proposed) | Pulse radar: range by timing, bearing by aerial direction. The units of a set. X and S band; pulse length, PRF, beamwidth, aerial height. Safe distances; radiation hazards; performance standards in outline. Order of setting up: brilliance, gain, tuning, then clutter; performance monitor. Orientation and motion modes; stabilisation. VRM, EBL and accurate measurement | 1.1 to 1.4, 1.7, 2.1, 2.2, practical 2-1 | A1, A2, A4 |
+| R2 | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | 60 (proposed) | External factors: sea, rain, propagation, the target. Shadow sectors; side-lobe, multiple, indirect and second-trace echoes; interference. Sea and rain clutter. Racons, ramarks and SARTs | 1.4 to 1.6, 3.2 | A1, A3 |
+| R3 | Relative motion and the plotting triangle | 60 (proposed) | Relative motion line; the triangle of velocities; the target's true course and speed; aspect; steady bearing and closing range | 4.1 to 4.3, practical 4-1 | A4, A7 |
+| R4 | CPA/TCPA, true course and speed from the plot, set and drift | 60 (proposed) | CPA and TCPA from the plot; a target that alters; effect of own alteration of course and speed; the action that gives a chosen CPA; the plotting report. Set and drift from two fixes | 4.2 to 4.5, practicals 4-1 to 4-4; 3.1 | A4, A5, A7 |
+| R5 | Position fixing, parallel indexing, clearing ranges, blind pilotage | 60 (proposed) | Choosing and identifying marks; fixes by ranges, bearings, or both; angle of cut; running fix. Parallel index lines; course to steer in a current; clearing ranges; navigation lines; blind pilotage and cross-track error. (Chart overlay is not in this simulator) | 2.2, 3.1, 3.3, 3.4, practicals 3-1 to 3-3 | A4, A8 |
+| R6 | Radar and the collision regulations in restricted visibility | 60 (proposed) | Rules 5 to 8 and 19 with radar: look-out, safe speed, risk of collision, scanty information, action in ample time and large enough; Rule 19(d) and (e); systematic observation; when to use radar; sound signals | 7.1 to 7.5, practical 7-1 | A5, A6 |
 
 ## 8. Simulator sessions
 
 ### How every simulator session runs
 
-- **Displays.** One own ship per display, at most [3] trainees per display. One trainee is "At the
+- **Displays.** One own ship per display, at most 3 trainees per display. One trainee is "At the
   controls" (MENU, own ship keys). The institute may set a timed changeover so that each trainee gets
   a like share (station, BATCHES, "Change over at the controls every ... minutes"). Each trainee
   keeps his or her own plotting sheet and notes, whoever has the controls.
@@ -661,7 +661,7 @@ not encrypted.
 
 ## 14. Open points for the institute
 
-1. Course hours and their split: [hours per the DGS course guideline]. Section 6 is a proposal.
+1. Course hours and their split: 34 hours proposed: 6 h lectures + 24 h simulator + 4 h review and assessment, to be confirmed against the DGS course guideline. Section 6 is a proposal.
 2. Entry requirements (section 3).
 3. Whether the facility, class size and staffing figures of the ARPA course in Circular 5 of 2004
    apply to the ROC.

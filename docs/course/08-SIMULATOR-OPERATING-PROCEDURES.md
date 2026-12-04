@@ -4,7 +4,7 @@
 |---|---|
 | Title | Simulator operating procedures for the ROC / ARPA simulator room |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-OP-08 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute |
@@ -22,7 +22,7 @@ kind. It is not for navigation.**
 - Square brackets, such as [Simulator administrator], are for the institute to fill in.
 - The paths below assume the default installation: program in `C:\RadarSim`, records in
   `C:\RadarSim\data`, port 8080 (INSTALL). Write the institute's own here if different:
-  program [path], data [path], server address [http://address:port].
+  program `C:\RadarSim` (default), data `C:\RadarSim\data` (default), server address http://[server address]:8080 (8080 is the default port).
 - **The Windows scripts and the kiosk shortcuts have not yet been tried on a Windows PC** (INSTALL,
   first paragraph; WTS section 1). Linked displays have been proved with separate browsers on one
   computer, not yet on separate PCs (IM 7). Try every step of this document in the room before the
@@ -103,7 +103,7 @@ Before each class [or: each morning], on every display that will be used. Tick p
 | 4.7 | Sound | Click once on the page; MENU, VHF/SIGNAL, press 1 SHORT | The whistle is heard from the speakers. ARPA tab, ARPA key: "Audible alarms" is ticked | | | | |
 | 4.8 | Headset and microphone | VHF/SIGNAL, hold "Hold to talk", say the display number, release | The station hears it; the radio log shows "[voice, n s]" (IM 6) | | | | |
 | 4.9 | Messages | Station, CLASSROOM, "Message to all displays" | A box under the header on each display (UM 8) | | | | |
-| 4.10 | Clock of the PC | Windows clock on the task bar | Correct date and time [time zone] (see section 9, "display clock wrong") | | | | |
+| 4.10 | Clock of the PC | Windows clock on the task bar | Correct date and time, India Standard Time (IST, UTC+05:30) (see section 9, "display clock wrong") | | | | |
 
 Then choose the person icon at the top right to go back to the first screen for the trainees
 (UM 1).
@@ -144,7 +144,7 @@ The detail is in IM 1 to IM 9 and in `docs/course/07-INSTRUCTOR-TRAINING-COURSE.
 | 6.2 | Station, RECORDS, "Records, replay and reports": every exercise of the day is listed, from every display | One line per finished exercise. If one is missing, section 9 | IM 8 |
 | 6.3 | The records reached the server: no exercise of the day only in the browser. In "Keeping the records" the station uses the server key or an account | Records kept on the server | IM 8 |
 | 6.4 | RECORDS, "Keeping the records", "Check the records" | "Everything matches." If not: stop, section 9 | IM 8; ATP 5.3 |
-| 6.5 | Once a week [day]: write the head of the chain shown by the check, the date, the number of records and your name in the record register [register ref] | Written | IM 8; ATP 2, 5.1 |
+| 6.5 | Once a week (proposed: the last teaching day of the week): write the head of the chain shown by the check, the date, the number of records and your name in the record register [register ref] | Written | IM 8; ATP 2, 5.1 |
 | 6.6 | Print or save any reports needed (as PDF) | | IM 8 |
 | 6.7 | "Log out of the server"; log out of the station (person icon) | | IM 8; IM 1 |
 | 6.8 | Close the simulator on each display (Alt+F4 closes the kiosk browser: INSTALL) and shut the display PCs down | | |
@@ -158,12 +158,12 @@ The detail is in IM 1 to IM 9 and in `docs/course/07-INSTRUCTOR-TRAINING-COURSE.
 
 | Task | When | By | Source |
 |------|------|----|--------|
-| Head of the chain written in the register (6.5) | Weekly [day] | Duty instructor or administrator | IM 8 |
-| Server-side record check: as Administrator in PowerShell, `cd C:\RadarSim`, then `node scripts\verify-store.mjs C:\RadarSim\data`. Expected "Result: everything matches." | [Weekly / monthly] | Administrator | INSTALL "Updating"; ATP 5.1 |
-| External copy of the records (section 8.3) | Weekly [day] | Administrator | Section 8 |
-| ARPA self-test on every display | [frequency] | Duty instructor | ATP 6 |
-| Self-test of the exercises | After any change of scoring settings or institute profile, and [frequency] | Administrator | IM 10; ATP 7 |
-| Restore test on a test copy | [frequency, at least yearly] | Administrator | ATP 9.2 |
+| Head of the chain written in the register (6.5) | Weekly (proposed: the last teaching day of the week) | Duty instructor or administrator | IM 8 |
+| Server-side record check: as Administrator in PowerShell, `cd C:\RadarSim`, then `node scripts\verify-store.mjs C:\RadarSim\data`. Expected "Result: everything matches." | Weekly (proposed) | Administrator | INSTALL "Updating"; ATP 5.1 |
+| External copy of the records (section 8.3) | Weekly (proposed: the last teaching day of the week) | Administrator | Section 8 |
+| ARPA self-test on every display | At the start of each course (proposed) | Duty instructor | ATP 6 |
+| Self-test of the exercises | After any change of scoring settings or institute profile, and at the start of each course (proposed) | Administrator | IM 10; ATP 7 |
+| Restore test on a test copy | Every 6 months (proposed; at least yearly) | Administrator | ATP 9.2 |
 | Annual test procedure | Once a year at least, and after a new release | Administrator | ATP |
 
 ## 8. Backups
@@ -207,12 +207,12 @@ as the institute keeps its other records (IM 8) [institute's data protection pro
 ### 8.4 Retention
 
 Assessment records are kept **at least twelve months** (DGS Order 05/2016 paragraph 4.10, as recorded
-in `docs/STANDARD-GAP-ANALYSIS.md`). The institute keeps them for [period, not less than 12 months].
+in `docs/STANDARD-GAP-ANALYSIS.md`). The institute keeps them for at least 12 months (DGS Order 05/2016 4.10, as the project records it).
 
 - The server keeps every record until it is deleted at the station. Deleting a record at the station
   deletes it on the server too (IM 8). Do not delete records within the retention period.
 - The server's own backups cover only 14 days. The weekly external copies (8.3) are what cover the
-  year: keep them for [period]. Do not overwrite a copy that is still within the retention period.
+  year: keep them for at least 12 months (DGS Order 05/2016 4.10, as the project records it). Do not overwrite a copy that is still within the retention period.
 - The station's browser keeps only the newest 60 exercises in full and 300 more in short (IM 8): it
   is not the record.
 
@@ -230,7 +230,7 @@ during an assessment, the assessor decides whether the attempt stands, and write
 
 | Symptom | Likely cause | Action |
 |---------|--------------|--------|
-| **A display cannot connect**: the page does not load, or it says "server out of reach (trying again)" | Server PC off, asleep or still starting; network cable or switch; the classroom network set to Public in Windows (the firewall rule is for Private networks only); the shortcut points to a wrong address or port | Check another display. If all fail, see the next line. If one fails: check its cable; on its PC try `http://[server]:8080/api/licence` in a browser; if the address is wrong, make the shortcut again with `install-display.ps1 -Server http://[server]:[port]` (INSTALL). A display that was linked comes back by itself when the server is back (IM 7) |
+| **A display cannot connect**: the page does not load, or it says "server out of reach (trying again)" | Server PC off, asleep or still starting; network cable or switch; the classroom network set to Public in Windows (the firewall rule is for Private networks only); the shortcut points to a wrong address or port | Check another display. If all fail, see the next line. If one fails: check its cable; on its PC try `http://[server]:8080/api/licence` in a browser; if the address is wrong, make the shortcut again with `install-display.ps1 -Server http://[server]:8080` (INSTALL). A display that was linked comes back by itself when the server is back (IM 7) |
 | **The server is not answering** (every display "server out of reach", the station cannot reach the records) | Server PC off or asleep; the server stopped; the network | Check the server PC is on and not asleep (it must not sleep during classes: WTS B-03). Windows should restart the server within about a minute (INSTALL; not yet tried: WTS B-04). As Administrator: `Get-ScheduledTask -TaskName "Radar Simulator Server"`; if not Running, `Start-ScheduledTask -TaskName "Radar Simulator Server"`. Read the end of `C:\RadarSim\data\server-console.txt`. If still not answering, restart the server PC. Call the administrator. After it is back, check that the exercises finished meanwhile are in RECORDS (6.2) |
 | **Red text in the header about the licence** | No `licence.json`; licence changed or for another key; expired (by the server PC's date); `institute.json` names another institute; more displays working than licensed (`docs/LICENSING.md`) | Carry on with the class: nothing stops working. Hold the mouse over the text and write the reason in the logbook. Tell the administrator. Administrator: check `C:\RadarSim\data\licence.json` is there; check the server PC's date; check the name in `institute.json`; close displays not in use (a display counts while it has reported in the last 3 minutes). Otherwise contact the supplier (section 10) |
 | **INSTITUTE PROFILE NOT USED** in the header | An error in `institute.json`; the whole profile is refused and the placeholders are used | Hold the mouse over it to read the errors. Do not run marked assessments until fixed: the institute's marking scheme is not in use. Administrator corrects the file (`docs/INSTITUTE-PROFILE.md`) |
@@ -267,7 +267,7 @@ Faults found and repaired go in the institute's change log as well as the logboo
 
 ## 11. Logbook (template)
 
-One line per session. Keep the logbook in the room. Keep filled pages for [period].
+One line per session. Keep the logbook in the room. Keep filled pages for at least 12 months (proposed, the period DGS Order 05/2016 4.10 sets for assessment records).
 
 | Date | Session (am / pm, course, batch) | Stations used (S = station, D1–D[n]) | Version on screen | Checks done (sections 1, 3, 4) | Faults (time, display, symptom) | Actions taken | Records listed and "Check the records" result | Duty instructor (name, signature) |
 |------|----------------------------------|----------------------------------------|-------------------|--------------------------------|---------------------------------|---------------|-----------------------------------------------|-----------------------------------|
@@ -285,7 +285,7 @@ Weekly line (section 6.5 and 8.3):
 
 ## 12. Placeholders to fill in
 
-[Institute name], [ref], roles and contacts (section 0, 10), program and data paths and server
+[Institute name], document number (RSIM-OP-08 is a proposal), roles and contacts (section 0, 10), program and data paths and server
 address, UPS model and runtime, start-up time of the server, day of the weekly tasks, frequency of the
 server-side check, ARPA self-test, self-test of the exercises and restore test (section 7), external
 drive labels and places (8.3), retention period (8.4), time source (section 9), where the station PIN

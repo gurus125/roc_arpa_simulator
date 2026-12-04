@@ -4,7 +4,7 @@
 |---|---|
 | Title | Procedure for evaluation and criteria for passing: Radar Observer (ROC) and ARPA courses |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-EC-13 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute |
@@ -71,7 +71,7 @@ Program placeholder: none (the test is outside the simulator).
 
 ### 3.2 Part A2: manual plotting test
 
-Exercises 12 to 21 (the institute chooses [which]).
+Exercises 12 to 21 (the institute chooses which; `02-ARPA-COURSE-MANUAL.md` section 10 proposes one of 13, 15, 17, 19, 20, 21).
 
 | What is assessed | Criterion | Form row | Institute's value | Program placeholder, not a recommendation |
 |---|---|---|---|---|

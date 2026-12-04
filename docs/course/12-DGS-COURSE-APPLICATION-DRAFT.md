@@ -4,7 +4,7 @@
 |---|---|
 | Title | DGS course application (Annexure III): information for the ROC course and the ARPA course |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-AF-12 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT |
@@ -48,22 +48,22 @@ Fill in from the institute's own records. Use the item numbers of the actual for
 |---|---|---|
 | Name of the institute | [Institute name] | [Institute name] |
 | Address of the premises where the course is conducted | [Address] | [Address] |
-| Legal form, registration no. and date; trust deed / memorandum | [details; enclose copy] | [same] |
+| Legal form, registration no. and date; trust deed / memorandum | [details; enclose copy] | [details; enclose copy] |
 | DGS in-principle approval ref. and date | [ref] | [ref] |
 | DGS approval refs. of courses already conducted | [list] | [list] |
 | Principal: name, CoC, contact | [details] | [details] |
 | Course in-charge: name, CoC | [details] | [details] |
 | Faculty and instructors | See `docs/course/15-FACULTY-LIST-TEMPLATE.md` (enclose filled list and documents) | Same |
-| Premises: ownership or lease | [details; enclose deed] | [same] |
-| Simulator room: area (m²) and number of cubicles | [area]; [number] cubicles of at least 4 m² each | [same, or "shared with ROC course" — see item 17] |
-| Batch size requested | [number, not more than 24 per class and not more than 3 trainees per display] | [same] |
+| Premises: ownership or lease | [details; enclose deed] | [details; enclose deed] |
+| Simulator room: area (m²) and number of cubicles | [area]; [number] cubicles of at least 4 m² each | [area]; [number] cubicles of at least 4 m² each, or "shared with ROC course" (see item 17) |
+| Batch size requested | [number, not more than 24 per class and not more than 3 trainees per display] | [number, not more than 24 per class and not more than 3 trainees per display] |
 | Batches per year requested | [number] | [number] |
 | Course fee charged to trainees | [amount] | [amount] |
 | Processing fee paid to DGS | [amount, receipt no., date] | [amount, receipt no., date] |
 | Quality system (ISO standard and certification body) | [details, or "to be in place within six months of the first course" (1.8)]; procedures: `docs/course/16-QUALITY-PROCEDURES.md` | Same |
 | e-Samudra registration | [ID] | [ID] |
-| Alternate power for computers, UPS, simulators and their air-conditioning (2.12.3) | [generator / UPS details] | [same] |
-| Air-conditioning of the simulator room (2.8.2) | [details] | [same] |
+| Alternate power for computers, UPS, simulators and their air-conditioning (2.12.3) | [generator / UPS details] | [generator / UPS details] |
+| Air-conditioning of the simulator room (2.8.2) | [details] | [details] |
 
 ## 3. Item 16: list of equipment and publications
 
@@ -142,7 +142,7 @@ its library, with editions and numbers of copies.
 | STCW Convention and Code (including Table A-II/1, section A-I/12, section B-I/12) | 2017 consolidated edition | [ ] |
 | COLREG, International Regulations for Preventing Collisions at Sea, 1972, as amended | [edition] | [ ] |
 | IMO Model Course 1.07, Radar navigation at operational level | 2017 edition | [ ] |
-| IMO Model Course 1.08, Radar navigation at management level | [edition] | [ ] |
+| IMO Model Course 1.08, Radar navigation at management level | Draft HTW 5/3/11/Add.1 (`docs/COMPLIANCE-MATRIX.md`) | [ ] |
 | IMO Model Course 6.10, Train the simulator trainer and assessor | [edition] | [ ] |
 | IMO Resolution A.823(19), performance standards for ARPA | — | [ ] |
 | IMO Resolution MSC.192(79), performance standards for radar equipment | — | [ ] |
@@ -231,8 +231,8 @@ control panels and ship control units give hardware knobs, keys and a trackball.
 | Question | Answer at the date of this draft |
 |---|---|
 | Type approval of the simulator obtained? | **No — pending.** [Update if obtained: body, certificate no., date, scope, version covered.] |
-| Which approval DGS accepts | Not settled from the documents read. Circular 5 of 2004 says "approved or accepted by the DGS"; the order does not say who issues the type approval. Written guidance has been requested: `docs/certification/14-LETTER-DGS.md` [letter ref. and date]. |
-| Class society route | A DNV-ST-0033 Class S (NAV) statement of compliance for radar and ARPA is being prepared: `docs/certification/13-LETTER-DNV.md` [letter ref. and date]. |
+| Which approval DGS accepts | Not settled from the documents read. Circular 5 of 2004 says "approved or accepted by the DGS"; the order does not say who issues the type approval. Written guidance has been requested: `docs/certification/14-LETTER-DGS.md`, ref. RSIM-LT-14 (proposed), dated [date]. |
+| Class society route | A DNV-ST-0033 Class S (NAV) statement of compliance for radar and ARPA is being prepared: `docs/certification/13-LETTER-DNV.md`, ref. RSIM-LT-13 (proposed), dated [date]. |
 | Certification document set | `docs/certification/README.md` (documents 01 to 19, drafts for review) |
 
 **Do not submit the application as if approval were held.** Whether DGS will accept an application or
@@ -246,10 +246,10 @@ The course manual is a separate document. This section records what the project 
 |---|---|---|---|
 | Course guideline followed | [DGS guideline for the ROC (Radar Observer Simulator) course: state circular and date] | DGS Training Circular No. 5 of 2004 [or the later circular that replaces it] | The May 2020 draft circulars for ROC and ARPA have not been read by the project; check which applies |
 | Syllabus | STCW Table A-II/1, "use of radar and ARPA to maintain safety of navigation" (radar items); Model Course 1.07; [DGS ROC syllabus] | STCW Table A-II/1 (ARPA items); Circular 5/2004 ARPA topics | `docs/course/01-ROC-COURSE-MANUAL.md`; `docs/course/02-ARPA-COURSE-MANUAL.md`; `docs/course/05-LESSON-PLANS.md`; `docs/SYLLABUS-MATRIX.md` sections 1 to 3 |
-| Hours | [Total hours as per the DGS guideline] | 33 hours: 7 lecture, 23 simulator, 3 review and assessment, as recorded by the project from Circular 5/2004. The circular's two annexures do not add up the same way (about 41 hours in the topic list): **institute to confirm from DGS** | Order 05/2016 (4.4, 4.5): syllabus and hours "must be strictly adhered to" |
+| Hours | 34 hours proposed: 6 h lectures + 24 h simulator + 4 h review and assessment, to be confirmed against the DGS course guideline | 33 hours: 7 lecture, 23 simulator, 3 review and assessment, as recorded by the project from Circular 5/2004. The circular's two annexures do not add up the same way (about 41 hours in the topic list): **institute to confirm from DGS** | Order 05/2016 (4.4, 4.5): syllabus and hours "must be strictly adhered to" |
 | Timetable | Proposed day-by-day timetable, to be fitted to the DGS hours | Same | `docs/course/01-ROC-COURSE-MANUAL.md` section 6; `docs/course/02-ARPA-COURSE-MANUAL.md` |
 | Exercises used, mapped to the syllabus | Manual plotting exercises 12–21; radar exercises 10, 11, 22–25; ROC tab exercises | ARPA exercises 1–9 and others mapped in the matrix | `docs/SYLLABUS-MATRIX.md` section 5 |
-| Evaluation procedure | [Institute's procedure] | Per Circular 5/2004 as recorded: objective test; manual plotting test; simulator demonstration (display set-up, plotting own ship's position, parallel indexing, target information from the ARPA); oral on ARPA operation and the collision regulations | `docs/course/03-ASSESSMENT-PROCEDURE.md`; `docs/ASSESSMENT-CHECK.md` |
+| Evaluation procedure | `docs/course/03-ASSESSMENT-PROCEDURE.md` (RSIM-AP-03, proposed), section 3.2: practicals and an oral, as the project records Circular 5/2004 for the ROSC; objective test and manual plotting test if the institute confirms | Per Circular 5/2004 as recorded: objective test; manual plotting test; simulator demonstration (display set-up, plotting own ship's position, parallel indexing, target information from the ARPA); oral on ARPA operation and the collision regulations | `docs/course/03-ASSESSMENT-PROCEDURE.md`; `docs/ASSESSMENT-CHECK.md` |
 | Criteria for passing | [Institute's approved criteria] | [Institute's approved criteria] | `docs/course/13-EVALUATION-CRITERIA.md`; `docs/certification/17-MARKING-SCHEME-FORM.md`. **The project has no pass marks; the software's values are placeholders.** |
 | Assessor | The assessor's decision is the prime criterion (STCW Code A-I/12); scores are a guide | Same | `docs/INSTRUCTOR-MANUAL.md` |
 | Records | Assessment records kept at least twelve months (4.10) | Same | `docs/course/16-QUALITY-PROCEDURES.md`, procedure QP-03 |
