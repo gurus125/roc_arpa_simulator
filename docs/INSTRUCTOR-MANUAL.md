@@ -611,8 +611,14 @@ after any change of scoring settings.
 Open the simulator with `#demo` after its address (from the classroom server: its address followed by
 `/#demo`). The display opens with no login and a bar at the foot of the screen in place of the legend. Choose
 an exercise of the ARPA EX list (1 to 33, or all of them one after another), a level from 1 (Beginner) to 5
-(Excellent), a seed and how fast the clock runs while the robot waits (1x to 20x; its actions are always at
-normal speed), then press START.
+(Excellent), a seed and how fast the clock runs while the robot waits (1x to 20x, 10x unless changed; its actions
+are always at normal speed), then press START.
+
+**Teaching with it.** The WHY panel shows the reason for each thing the robot does: where it looks, the rule and the
+working with the numbers on the screen. Tick **TEACH: stop at each reason** and the robot stops after each reason
+(and each mistake), with the clock waiting, until you press **NEXT** (or Space, Enter or N). Click a WHY or MISTAKE
+line in the log to see it again. The robot works only the ARPA EX list (1 to 33), not the six exercises of the ROC
+tab.
 
 The robot works the exercise with this display's own controls: a yellow pointer marked ROBOT moves to each key,
 box, slider and target and presses it. It opens the exercise from the ARPA EX list, reads the briefing, presses
@@ -743,8 +749,8 @@ mode (which screen it opens on) has not been tried either.
 - Other ships that keep the collision regulations act on the true situation, as if their look-out
   were perfect, and only towards own ship, not towards each other.
 - Own ship's ahead, sideways and turning motion come from the manoeuvring model. Roll, pitch, heave
-  and the yaw a sea gives are added as simple wave motions whose size is an estimate; the sea does
-  not slow the ship or set her. Three ship types are fitted to published turning figures (SHIP menu, ? help);
+  and the yaw a sea gives are added as simple wave motions whose size is an estimate. Since 21 Nov 2026
+  waves also slow ships and a beam sea pushes them sideways (section 3), with placeholder coefficients. Three ship types are fitted to published turning figures (SHIP menu, ? help);
   the others are estimates.
 - Linked displays and the instructor station have been proved through the server with separate
   browsers on one computer, not yet on separate PCs. A copy hosted on a web site has no classroom

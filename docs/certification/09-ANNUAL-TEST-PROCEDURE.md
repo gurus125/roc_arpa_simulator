@@ -53,7 +53,7 @@ Windows PC; see `19-WINDOWS-TEST-SHEET.md`.
 
 | # | Do | Expected | Source |
 |---|----|----------|--------|
-| 4.1 | On the server PC: `Get-Content C:\RadarSim\package.json` | `"version": "0.6.0"` (or the version last recorded in the change log) | `scripts/package.mjs` |
+| 4.1 | On the server PC: `Get-Content C:\RadarSim\package.json` | `"version": "0.7.0"` (or the version last recorded in the change log) | `scripts/package.mjs` |
 | 4.2 | Read the top entry of `C:\RadarSim\CHANGELOG.md` | The same version | `CHANGELOG.md` |
 | 4.3 | On each display and on the station, read the foot of the page | `v` followed by the same version, the build date and commit; and "not type approved", "not for navigation" | `src/ui/institute-boot.ts`, `src/train/institute.ts` |
 | 4.4 | `node --version` on the server PC | v18 or later | `docs/INSTALL.md` |
