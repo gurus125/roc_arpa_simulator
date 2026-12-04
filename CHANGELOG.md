@@ -18,6 +18,11 @@ and printed report names the version that made it. Training and study use only; 
 - Chart importer for licensed ENC data converted to GeoJSON (`scripts/import-chart-area.mjs`); refuses to run
   without the source, edition and licence. No chart data is included.
 - A.823(19) scenario 2: shown to be at the theoretical limit (about 0.76 kn); note for DNV.
+- Screen: the data panels beside the picture are scaled to fill the window's height (no empty gaps, larger text)
+  and shrink until nothing is cut off at the side, whatever the computer's fonts (`src/ui/fit-columns.ts`).
+- Screen: the echoes of ships and buoys are drawn at least a display spot in size, and drawn again over the AIS
+  and ARPA symbols so that a symbol never hides its echo (A.823(19) 3.4.7). The radar physics are unchanged.
+- Screen: ALARM ACK is a plain key until an alert waits: amber and flashing for a warning, red for an alarm.
 - The classroom server reports its version. Windows scripts stop the server process on update and removal.
 - Certification document set, drafts for review: `docs/certification/README.md`. Compliance matrix, gap
   analysis and manuals brought in line with the code.
