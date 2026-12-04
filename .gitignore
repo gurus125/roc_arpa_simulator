@@ -17,3 +17,7 @@ release/
 
 # Helper working copies of Claude Code sessions.
 .claude/worktrees/
+
+# Confidential: the examination question bank is never published (the repository is public).
+docs/course/04-QUESTION-BANK.md
+docs/pdf/course/04-QUESTION-BANK.pdf

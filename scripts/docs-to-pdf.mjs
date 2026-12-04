@@ -29,6 +29,7 @@ h4 { font-size: 10pt; margin: 10pt 0 3pt; break-after: avoid; }
 p, li { orphans: 3; widows: 3; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.8pt; break-inside: auto; }
 tr { break-inside: avoid; }
+thead:not(:has(th:not(:empty))) { display: none; }
 th { background: #0a1d3a; color: #fff; text-align: left; font-weight: 600; }
 th, td { border: 1px solid #b8c7da; padding: 3.5pt 5pt; vertical-align: top; }
 tbody tr:nth-child(even) td { background: #eef3f9; }

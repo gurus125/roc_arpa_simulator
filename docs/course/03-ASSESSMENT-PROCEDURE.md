@@ -203,10 +203,10 @@ Exercise numbers are those of `docs/SYLLABUS-MATRIX.md`, section 3.
 | Demonstration item (Circular 5/2004) | Exercises that cover it | Marked by the simulator |
 |---|---|---|
 | Display set-up | 22 Switching on and setting up the radar | Actions, outcomes and questions: picture set up on the set range scale, light even speckle, tuning, brilliance, clutter controls |
-| Plotting own ship's position | 23 Mumbai: radar fix with the GNSS failed; ROC position fixing | Range, bearing, latitude and longitude; distance off the land (23). Fix error and angle of cut (ROC) |
+| Plotting own ship's position | 23 Mumbai: radar fix with the GNSS failed; ROC position fixing; also 27 (route) and 33 (tidal streams) | Range, bearing, latitude and longitude; distance off the land (23). Fix error and angle of cut (ROC). Track kept (27, 33) |
 | Parallel indexing | 10 Parallel index navigation and radar map; 24 Goa: parallel index approach, anchoring and anchor watch; ROC blind pilotage | Index line set; course to steer; track kept; anchor position; anchor watch (24). Cross-track and channel end (ROC) |
-| Target information from the ARPA | 1 Setting up and manual acquisition; 2 True and relative vectors; 5 CPA/TCPA limits, alarms, bow crossing; 26 Gulf of Kutch: tidal stream, ground stabilisation and a meeting ship | Questions on CPA, TCPA, course, speed, set and rate; actions (targets tracked, limits set, both vector modes used) |
-| (ARPA, further) Trial manoeuvre; sensor errors and limits; collision avoidance | 6, 8, 9, 25, 31 | As each exercise sheet says |
+| Target information from the ARPA | 1 Setting up and manual acquisition; 2 True and relative vectors; 5 CPA/TCPA limits, alarms, bow crossing; 26 Gulf of Kutch: tidal stream, ground stabilisation and a meeting ship; 31 Timed test: acquire, assess and report | Questions on CPA, TCPA, course, speed, set and rate; actions (targets tracked, limits set, both vector modes used); 31 is timed |
+| (ARPA, further) Trial manoeuvre; sensor errors and limits; collision avoidance | 6, 8, 9, 25, 32 | As each exercise sheet says |
 | (ROC, further) Set and drift; clearing range; heavy traffic | ROC set and drift; ROC clearing range; ROC heavy traffic | As the ROC exercise sheets say |
 
 ### 8.2 Using the simulator's examination feature

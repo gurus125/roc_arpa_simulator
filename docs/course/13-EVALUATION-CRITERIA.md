@@ -109,7 +109,9 @@ Circular 5/2004 item.
 | Sea and rain clutter at zero when not needed | At or below this counts as zero | M20 | [institute to set] | 5 |
 | Use of the controls in the right order; performance monitor | Assessor's judgement, with the observation checklist | M137 | Yes / No | — |
 
-#### Plotting own ship's position (exercise 23)
+#### Plotting own ship's position (exercise 23; ROC position fixing as in 4.3)
+
+The syllabus matrix also lists exercises 27 (route kept, M116: program placeholder 0.25 NM, not a recommendation) and 33 (tidal track kept, M125: program placeholder 0.4 NM, not a recommendation). Institute's values: [institute to set].
 
 | What is assessed | Criterion | Form row | Institute's value | Program placeholder, not a recommendation |
 |---|---|---|---|---|
@@ -130,7 +132,7 @@ Circular 5/2004 item.
 | Anchor position (24) | Let go within this of the planned position | M115 | [institute to set] NM | 0.3 NM |
 | Anchor watch set, its alarm acknowledged (24) | Action seen done | M12 | points: [institute to set] | 10 |
 
-#### Target information from the ARPA (exercises 1, 2, 5, 26)
+#### Target information from the ARPA (exercises 1, 2, 5, 26, 31)
 
 | What is assessed | Criterion | Form row | Institute's value | Program placeholder, not a recommendation |
 |---|---|---|---|---|
@@ -143,6 +145,7 @@ Circular 5/2004 item.
 | Set and rate of the stream (26) | Within tolerance | M9, M8 | [institute to set] ° / kn | 15° / 0.7 kn |
 | Targets tracked; both vector modes used; ground reference chosen (1, 2, 26) | Action seen done | M12 | points: [institute to set] | 10 |
 | Every vessel passed at a safe distance (26) | At this or more | M97 | [institute to set] NM | 1 NM |
+| All six ships tracked, CPA, TCPA, bearing and range reported within the time (31) | As above, and finished within the time allowed | M2, M3, M6, M51 | as above; time [institute to set] min | as above; 8 min |
 
 #### Further ARPA parts, if the institute includes them
 
@@ -154,7 +157,6 @@ Circular 5/2004 item.
 | Every ship passed at a safe distance | 6; 9; 25 | M87; M90; M96 | [institute to set] NM each | 2 NM; 2 NM; 1 NM |
 | Smallest alteration that clears every ship (trial manoeuvre) | 6 | M106 | [institute to set] ° | ±10° |
 | Gyro error found; wrong input named | 8 | M7; M107 | [institute to set] °; [institute to set] ° / kn | 1°; 0.5° / 0.3 kn |
-| Time allowed for the timed test | 31 | M51 | [institute to set] min | 8 min |
 
 Assessed by the assessor, not by the simulator: the timing of avoiding action (outside the plotting
 exercises), resuming course and speed after the danger has passed, communication, manoeuvring
