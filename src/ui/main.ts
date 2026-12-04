@@ -1,4 +1,5 @@
 import { showInstitute, watchLicence } from "./institute-boot";
+import { initFitColumns } from "./fit-columns";
 import { ClipStore, PushToTalk, voiceClipOk, voiceLabel } from "./voice";
 import { ShipWindow, initShipWindow } from "./ship-window";
 import { StationUi, initStationUi } from "./station-ui";
@@ -2063,3 +2064,5 @@ window.addEventListener("beforeunload", () => store.save());
   },
 };
 requestAnimationFrame(frame);
+// The data panels beside the picture are fitted to the window once the console has been built (ui/fit-columns.ts).
+initFitColumns();

@@ -477,7 +477,8 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
     const pending = rows.filter((x) => !x.acked && x.priority !== "caution");
     const caution = rows.find((x) => x.priority === "caution");
     const nextAlert = nextToAcknowledge(rows);
-    $("ackKey").classList.toggle("alarm", pending.length > 0);
+    $("ackKey").classList.toggle("alarm", nextAlert?.priority === "alarm");
+    $("ackKey").classList.toggle("warn", nextAlert !== null && nextAlert.priority !== "alarm");
     put("cTopAlarm", nextAlert ? `<span class="${nextAlert.priority === "alarm" ? "no" : "wn"}">${pending.length > 1 ? `${pending.length} ALERTS: ` : ""}${nextAlert.priority.toUpperCase()}: ${nextAlert.text.replace(/</g, "&lt;")}</span>` : `${caution ? `<span class="cau">CAUTION: ${caution.text.replace(/</g, "&lt;")}</span>` : `<span class="cl">NO ALARM</span>`}`);
     // The alert box is filled red for an alarm and orange for a warning; a caution is yellow, steady and silent.
     const alertClass = nextAlert ? nextAlert.priority : caution ? "caution" : "";

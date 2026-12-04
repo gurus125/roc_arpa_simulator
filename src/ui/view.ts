@@ -190,12 +190,16 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
 
   // Echoes
   const named = new Map<number, { x: number; y: number }>();
-  for (const lh of app.hits) {
+  // The display's spot: the smallest mark an echo of a vessel, buoy or other solid target makes on the screen, however
+  // small the target is at this range (as a real display's dot makes it visible). Clutter and noise keep their true
+  // size, so their grain stays fine. Display only: the radar picture's physics (beamwidth, pulse length) are unchanged.
+  const spot = Math.max(4.5, R * 0.012);
+  const paintEcho = (lh: (typeof app.hits)[number]): { x: number; y: number } | null => {
     const age = app.wall - lh.born;
     // Land is painted dimmer than other echoes, so that the coast does not glare (the institute's choice).
     const land = lh.hit.kind === "coast";
     const a = Math.min(land ? 0.8 : 1, lh.hit.strength * brill * Math.exp(-age / (ECHO_LIFETIME_S * 0.38)));
-    if (a < 0.03) continue;
+    if (a < 0.03) return null;
     const p = px(worldToDisplayNm(w, ds, lh.hit.pos));
     const s = lh.hit.size;
     ctx.globalAlpha = a;
@@ -206,8 +210,9 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
       const dx = p.x - own.x;
       const dy = p.y - own.y;
       const r = Math.hypot(dx, dy);
-      const depth = Math.max(2, h.depthNm * k);
-      const half = Math.max((h.arcDeg * Math.PI) / 360, 1.2 / Math.max(r, 1));
+      const solid = h.kind === "target";
+      const depth = Math.max(solid ? spot : 2, h.depthNm * k);
+      const half = Math.max((h.arcDeg * Math.PI) / 360, (solid ? spot / 2 : 1.2) / Math.max(r, 1));
       const ang = Math.atan2(dy, dx);
       const rMid = Math.max(h.outward ? r + depth / 2 : r, depth / 2);
       ctx.strokeStyle = colour;
@@ -219,7 +224,11 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
       ctx.fillStyle = colour;
       ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
     }
-    if (lh.hit.kind === "target" && lh.hit.targetId !== undefined) named.set(lh.hit.targetId, p);
+    return p;
+  };
+  for (const lh of app.hits) {
+    const p = paintEcho(lh);
+    if (p && lh.hit.kind === "target" && lh.hit.targetId !== undefined) named.set(lh.hit.targetId, p);
   }
   ctx.globalAlpha = 1;
 
@@ -594,6 +603,12 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
 
   // ARPA symbols, vectors and zones
   drawArpa(ctx, app, px, ownNm, k, size);
+  // The echoes of solid targets once more, over the ARPA and AIS symbols: a symbol must not hide the echo it marks
+  // (IMO A.823(19) 3.4.7, IEC 62288: radar video is not to be obscured by graphics).
+  if (app.arpa.settings.showData !== false) {
+    for (const lh of app.hits) if (lh.hit.kind === "target") paintEcho(lh);
+    ctx.globalAlpha = 1;
+  }
 
   // Own ship, as on a radar display (IEC 62288 Annex A, symbols 1.1a, 1.1c and 1.4): the minimised symbol, which
   // is the heading line with a beam line across it through the reference point; and, when the range scale is
