@@ -132,13 +132,20 @@ the course outline; the model course text is not reproduced.
 
 | Part | Subject (summarised) | Circular 5/2004 | MC 1.07 | STCW | Lecture | Simulator |
 |---|---|---|---|---|---|---|
-| 1 | ARPA systems, display, performance standards; AIS on the display | D1 | 5.1 to 5.4 | A9 | L1 | S1, S2 |
+| 1 | ARPA principles, display and performance standards | D1, D7 | 5.1, 5.4 | A9 | L1 | S1, S2 |
 | 2 | Acquisition, tracking, limits and delays | D1, D2 | 5.5 to 5.7, 6.1 | A10, A12 | L2 | S1, S3, S9 |
-| 3 | Vectors, stabilisation, history, PPC and PAD | D1 to D4 | 6.3, 6.4 | A13 | L3 | S2, S4 |
-| 4 | Alarms, CPA/TCPA limits, trial manoeuvre | D3, D8 | 6.3, 4.4 | A11, A14 | L4 | S3, S6 |
-| 5 | Errors, system tests, checks by manual plotting, over-reliance | D4 to D7 | 6.5 to 6.7 | A9, A11 | L5 | S5 |
-| 6 | Collision avoidance with the ARPA | D8, D9 | 7.1 to 7.4, 7-1 | A5, A6, A14 | L6 | S6 to S9 |
-| 7 | ARPA in navigation: set-up, own ship's position, parallel indexing, tidal streams | X1 to X3 | 2.1, 3.1, 3.3, 3.4 | A2, A4, A8 | L7 | S1, S10 to S12 |
+| 3 | Vectors, past positions, PPC and PAD, stabilisation | D1 to D4 | 6.3, 6.4 | A13 | L3 | S2, S4 |
+| 4 | Trial manoeuvre; operational alarms, CPA/TCPA limits | D3, D8 | 6.3, 4.4 | A11, A14 | L4 | S3, S6 |
+| 5 | Errors of interpretation and of displayed data; over-reliance | D4, D5, D7 | 6.4, 6.5, 6.7 | A9 | L5 | S5 |
+| 6 | AIS on the radar display; system tests and malfunctions; checks by manual plotting | D6 | 5.2, 5.3, 6.2, 6.6 | A11 | L6 | S5 |
+| 7 | Collision avoidance with the ARPA; resuming course and speed | D8, D9 | 7.1 to 7.4, 7-1 | A5, A6, A14 | L7 | S6 to S9 |
+| 8 | ARPA in navigation: set-up, own ship's position, parallel indexing, tidal streams | X1 to X3 | 2.1, 3.1, 3.3, 3.4 | A2, A4, A8 | None in the ARPA course (see note) | S1, S10 to S12 |
+
+Note on part 8. None of the seven ARPA lectures covers radar navigation (parallel indexing, position
+fixing, routes, tidal streams), although three of the four demonstration items of the assessment
+are navigation items. They are taught in the ROC lectures (R1 and R5 of
+`docs/course/05-LESSON-PLANS.md`) and revised at the briefing of S10 to S12. The institute confirms
+that this is acceptable [institute decision], or adds the topic to a lecture.
 
 ## 6. Timetable
 
@@ -149,22 +156,22 @@ the course outline; the model course text is not reproduced.
 | Day | No. | Type | Title | Hours |
 |---|---|---|---|---|
 | 1 | — | Admin | Admission, documents, course briefing, simulator room safety | [outside the 33 h, institute to confirm] |
-| 1 | L1 | Lecture | ARPA systems, display and performance standards | 1 |
-| 1 | L2 | Lecture | Acquisition and tracking: capabilities, limits and delays | 1 |
+| 1 | L1 | Lecture | ARPA principles and performance standards | 1 |
+| 1 | L2 | Lecture | Acquisition and tracking, capabilities and limitations | 1 |
 | 1 | S1 | Simulator | Setting up the radar and the ARPA; manual acquisition | 2 |
 | 1 | S2 | Simulator | Vectors, vector time and past positions | 2 |
-| 2 | L3 | Lecture | Vectors, stabilisation, history and graphics | 1 |
+| 2 | L3 | Lecture | Display of ARPA information: vectors, past positions, PPC/PAD, stabilisation | 1 |
+| 2 | L4 | Lecture | Trial manoeuvre and operational alarms | 1 |
 | 2 | S3 | Simulator | Automatic acquisition, exclusion areas and alarms | 2 |
 | 2 | S4 | Simulator | Sea and ground stabilisation | 2 |
-| 2 | L4 | Lecture | Alarms, CPA/TCPA limits and the trial manoeuvre | 1 |
-| 3 | L5 | Lecture | Errors, system tests and over-reliance | 1 |
+| 3 | L5 | Lecture | Errors of interpretation and of displayed data; over-reliance on ARPA | 1 |
+| 3 | L6 | Lecture | AIS on the radar display; system tests and malfunctions | 1 |
 | 3 | S5 | Simulator | Sensor errors, system tests and checks by manual plotting | 2 |
 | 3 | S6 | Simulator | The trial manoeuvre and a check by manual plotting | 2 |
-| 3 | L6 | Lecture | ARPA and the collision regulations | 1 |
+| 4 | L7 | Lecture | ARPA and the collision regulations: close-quarters situations, avoiding action, resuming course and speed | 1 |
 | 4 | S7 | Simulator | Collision avoidance in restricted visibility | 2 |
 | 4 | S8 | Simulator | Safe speed and a traffic separation scheme | 2 |
 | 4 | S9 | Simulator | A ship that keeps coming; timed acquisition | 2 |
-| 5 | L7 | Lecture | ARPA in navigation: parallel indexing, maps, routes and position checks | 1 |
 | 5 | S10 | Simulator | Parallel indexing, anchoring and anchor watch | 2 |
 | 5 | S11 | Simulator | Own ship's position: GNSS failure and route monitoring | 2 |
 | 5 | S12 | Simulator | Tidal streams and the ground reference | 1 |
@@ -173,30 +180,31 @@ the course outline; the model course text is not reproduced.
 
 ## 7. Lectures
 
-The lesson plans are in `docs/course/05-LESSON-PLANS.md` (written separately). **The numbers and
-titles below are fixed so that the two documents match.**
+The lesson plans for both courses are in `docs/course/05-LESSON-PLANS.md` (written separately): the
+ARPA lectures L1 to L7 and the ROC lectures R1 to R6. **The numbers and titles below are fixed so
+that the two documents match.**
 
 | No. | Title | Hours |
 |---|---|---|
-| L1 | ARPA systems, display and performance standards | 1 |
-| L2 | Acquisition and tracking: capabilities, limits and delays | 1 |
-| L3 | Vectors, stabilisation, history and graphics | 1 |
-| L4 | Alarms, CPA/TCPA limits and the trial manoeuvre | 1 |
-| L5 | Errors, system tests and over-reliance | 1 |
-| L6 | ARPA and the collision regulations | 1 |
-| L7 | ARPA in navigation: parallel indexing, maps, routes and position checks | 1 |
+| L1 | ARPA principles and performance standards | 1 |
+| L2 | Acquisition and tracking, capabilities and limitations | 1 |
+| L3 | Display of ARPA information: vectors, past positions, PPC/PAD, stabilisation | 1 |
+| L4 | Trial manoeuvre and operational alarms | 1 |
+| L5 | Errors of interpretation and of displayed data; over-reliance on ARPA | 1 |
+| L6 | AIS on the radar display; system tests and malfunctions | 1 |
+| L7 | ARPA and the collision regulations: close-quarters situations, avoiding action, resuming course and speed | 1 |
 
-### Content outline
+### Content outline (summary; the lesson plan is the full version)
 
 | No. | Content outline | Circular 5/2004 | MC 1.07 | STCW |
 |---|---|---|---|---|
-| L1 | Why ARPA: plotting by machine. Types of system and the parts of an ARPA (tracker, sensors: gyro, log, position). The display: target symbols, data, vectors, graphics. The IMO performance standards in outline (acquisition, tracking accuracy, time to steady data). AIS targets on the radar: sleeping, activated, associated with a radar track. The danger of over-reliance, first mention | D1, D7 | 5.1 to 5.4 | A9 |
-| L2 | Manual and automatic acquisition; guard zones; what the tracker leaves out (land, large echoes); acquisition in clutter. Tracking: preliminary and steady data, time to settle, processing delay after a target manoeuvres. Fading and lost targets; target swap; memory full. Limits of tracking | D1, D2 | 5.5 to 5.7, 6.1 | A10, A12 |
-| L3 | True and relative vectors and what each shows (risk of collision; aspect). Vector time. Past positions, true and relative. Sea and ground stabilisation; echo-referencing with a fixed target; set and drift from the reference. Stabilised relative and true motion; true motion reset. PPC and PAD graphics. Errors of interpretation (a vector read in the wrong mode) | D1 to D4 | 6.3, 6.4 | A13 |
-| L4 | CPA and TCPA limits and how to choose them; the dangerous-target alarm; why both limits must be broken; bow crossing range and time. New-target, lost-target and other operational warnings; acknowledging alerts. The trial manoeuvre: what it assumes (other ships hold course and speed; own ship's turn and delay) and how to use it | D3, D8 | 6.3, 4.4 | A11, A14 |
-| L5 | Errors in displayed data: wrong gyro, wrong log or speed input, installation and ship's motion. Which data stay right with a steady gyro error (CPA and TCPA) and which do not (true course). Faults the ARPA detects and faults only the operator finds. System self-test against known solutions. Checking the ARPA by manual plotting. Over-reliance | D4 to D7 | 6.5 to 6.7 | A9, A11 |
-| L6 | Rules 5 to 8 and 19 with the ARPA: risk of collision from ARPA data, action in ample time and large enough, Rule 19(d). Systematic observation; keeping watch after the action; a ship that does not do what is expected; the doubt signal. Resuming course and speed when past and clear. Rule 10 in a traffic separation scheme. Safe speed (Rule 6) and what the radar cannot show | D8, D9 | 7.1 to 7.4, 7-1 | A5, A6, A14 |
-| L7 | Using the radar and ARPA in navigation: the display set-up order; own ship's position by radar when the GNSS fails; parallel index lines and navigation lines; routes and cross-track distance; anchoring by VRM and the anchor watch; tidal streams found with a fixed target. These are the demonstration items of the assessment (display set-up, own ship's position, parallel indexing) | X1 to X3 | 2.1, 3.1, 3.3, 3.4 | A2, A4, A8 |
+| L1 | Why ARPA: plotting by machine. The parts of an ARPA and its sensors (gyro, log, position). The display: symbols, data, vectors, graphics. The IMO performance standards in outline (acquisition, tracking accuracy, time to steady data). The danger of over-reliance, first mention | D1, D7 | 5.1, 5.4 | A9 |
+| L2 | Manual and automatic acquisition; guard zones; what the tracker leaves out (land, large echoes); acquisition in clutter. Preliminary and steady data, time to settle, processing delay after a manoeuvre. Fading, lost targets, target swap, memory full. Limits of tracking | D1, D2 | 5.5 to 5.7, 6.1 | A10, A12 |
+| L3 | True and relative vectors and what each shows (risk of collision; aspect). Vector time. Past positions, true and relative. PPC and PAD. Sea and ground stabilisation; echo-referencing with a fixed target; set and drift from the reference; stabilised relative and true motion | D1 to D4 | 6.3, 6.4 | A13 |
+| L4 | The trial manoeuvre: what it assumes (other ships hold course and speed; own ship's turn and delay) and how to use it. CPA and TCPA limits and the dangerous-target alarm; why both limits must be broken; BCR and BCT. New-target, lost-target and other operational alarms; acknowledging alerts | D3, D8 | 4.4, 6.3 | A11, A14 |
+| L5 | Errors of interpretation (a vector read in the wrong mode; sea against ground stabilisation). Errors in displayed data: wrong gyro, wrong log or speed input, installation and ship's motion. Which data stay right with a steady gyro error and which do not. Faults only the operator finds. Over-reliance on ARPA | D4, D5, D7 | 6.4, 6.5, 6.7 | A9 |
+| L6 | AIS targets on the radar display: sleeping, activated, associated with a radar track; limits of AIS data. System self-test against known solutions; checks by manual plotting; what to do on a malfunction | D6 | 5.2, 5.3, 6.2, 6.6 | A11 |
+| L7 | Rules 5 to 8 and 19 with the ARPA: risk of collision from ARPA data, close-quarters situations, action in ample time and large enough, Rule 19(d). Keeping watch after the action; a ship that does not do what is expected; the doubt signal. Resuming course and speed when past and clear. Rule 10 in a separation scheme; safe speed (Rule 6) | D8, D9 | 7.1 to 7.4, 7-1 | A5, A6, A14 |
 
 ## 8. Simulator sessions
 
@@ -266,7 +274,7 @@ the ARPA at all. What happens to a target that is never acquired when automatic 
 
 | Exercises | 2 True and relative vectors, vector time; 3 Past positions and a target's manoeuvre |
 |---|---|
-| Lecture before | L2 (L3 follows and builds on it) |
+| Lecture before | L1, L2 (L3 follows and builds on it) |
 
 **Objectives.** Use both vector modes and the vector time; use past positions; see the processing
 delay after a target manoeuvres. See the PPC and PAD graphics (instructor demonstration: no
@@ -292,7 +300,7 @@ could be trusted in that time. True and relative past positions compared.
 
 | Exercises | 4 Automatic acquisition, guard zones and exclusion areas; 5 CPA/TCPA limits, alarms and bow crossing |
 |---|---|
-| Lecture before | L2, L3; introduces L4 |
+| Lecture before | L2, L3, L4 |
 
 **Objectives.** Use guard zones and automatic acquisition in coastal waters; keep false targets out
 with exclusion areas; set CPA/TCPA limits, respond to the dangerous-target alarm, use BCR and BCT.
@@ -343,7 +351,7 @@ ideal reference for long. Which rule applied to the meeting ship.
 
 | Exercises | 8 Sensor errors and ARPA limitations; then one of 12, 13 or 14 (manual plotting) as a refresher in plotting by hand |
 |---|---|
-| Lecture before | L5 |
+| Lecture before | L5, L6 |
 
 **Objectives.** Recognise wrong gyro and log inputs, a lost target and what the ARPA cannot tell you;
 run the self-test; check ARPA data by a manual plot.
@@ -368,7 +376,7 @@ itself and which only the operator finds.
 
 | Exercises | 6 Trial manoeuvre; then 16 or 18 (manual plotting, three targets) |
 |---|---|
-| Lecture before | L4, L6 |
+| Lecture before | L4 (L7 follows) |
 
 **Objectives.** Use the trial manoeuvre to find an alteration that clears every target; carry it out
 and resume course when clear; then find an action by hand for comparison.
@@ -391,7 +399,7 @@ never be left on by mistake. How the manual plot compared with what the trial sh
 
 | Exercises | 9 Collision avoidance in restricted visibility; 25 Kochi: collision avoidance in restricted visibility off a low coast |
 |---|---|
-| Lecture before | L6 |
+| Lecture before | L7 |
 
 **Objectives.** Make a full appraisal of several ships by ARPA and take action in line with Rule 19,
 in time and large enough; deal with rain clutter and a low coast.
@@ -416,7 +424,7 @@ been enough. How rain affected the picture.
 
 | Exercises | 30 Safe speed in restricted visibility; 28 Traffic separation scheme with dense traffic |
 |---|---|
-| Lecture before | L6 |
+| Lecture before | L7 |
 
 **Objectives.** Judge a safe speed when visibility closes, using what the radar can and cannot show.
 Take the ship through a separation scheme in dense traffic under Rule 10 with Rules 13 and 15.
@@ -441,7 +449,7 @@ placeholder to mark against; on board it is the master's judgement.)
 
 | Exercises | 32 A ship that keeps coming; 31 Timed test: acquire, assess and report |
 |---|---|
-| Lecture before | L6 |
+| Lecture before | L7 |
 
 **Objectives.** Give way in good time and keep watching after the action; recognise a ship that keeps
 coming, sound the doubt signal and act again boldly. Acquire, assess and report under time pressure.
@@ -465,7 +473,7 @@ and why it must not delay action. In 31: which target was acquired first and why
 
 | Exercises | 10 Parallel index navigation and radar map; 24 Goa: parallel index approach, anchoring and anchor watch |
 |---|---|
-| Lecture before | L7 |
+| Lecture before | L4 (anchor watch alarm); ROC lecture R5 revised at the briefing |
 
 **Objectives.** Keep a planned track by parallel indexing in a cross current; draw a navigation line;
 approach an anchorage by parallel index, anchor by VRM, and keep an anchor watch with the ARPA.
@@ -489,7 +497,7 @@ to the index line and to anchoring by VRM. What to do on board when the anchor d
 
 | Exercises | 23 Mumbai: radar fix with the GNSS failed; 27 Monitoring a planned route on the radar |
 |---|---|
-| Lecture before | L5, L7 |
+| Lecture before | L5, L6; ROC lecture R5 revised at the briefing |
 
 **Objectives.** Fix the position by radar when the GNSS fails close to the coast; keep a planned route
 of three legs with the route on the radar, the cross-track distance and the course to steer.
@@ -513,7 +521,7 @@ as the position and the stabilisation. How early each turn was started.
 
 | Exercises | 33 Tidal streams: course to steer from the tidal diamonds |
 |---|---|
-| Lecture before | L7 |
+| Lecture before | L3 (ground reference); ROC lecture R4 (set and drift) revised at the briefing |
 
 **Objectives.** Work the tidal stream and height of tide; steer the course to make good the track
 across the stream; find the stream on the radar later in the passage from own ship's data or a ship
@@ -559,7 +567,7 @@ records them). Where each is practised:
 ## 10. Review and assessment (3 h)
 
 The full procedure is in `docs/course/03-ASSESSMENT-PROCEDURE.md`, and the criteria in
-`13-EVALUATION-CRITERIA.md` (both being drafted by other writers). This section lists what is
+`docs/course/13-EVALUATION-CRITERIA.md`. This section lists what is
 assessed.
 
 Circular 5 of 2004 sets four components:
@@ -567,7 +575,7 @@ Circular 5 of 2004 sets four components:
 | Component | What | How in the simulator | Proposed time within the 3 h (to be confirmed) |
 |---|---|---|---|
 | Review | Points from the debriefs; questions | — | [ ] |
-| Objective test | Theory of L1 to L7 | Outside the simulator | [ ] |
+| Objective test | Theory of L1 to L7 (questions: `docs/course/04-QUESTION-BANK.md`, if the institute uses it) | Outside the simulator | [ ] |
 | Manual plotting test | One manual plotting exercise held back from the sessions (one of 13, 15, 17, 19, 20, 21) | Marked items; ARPA and AIS locked off | [ ] |
 | Simulator demonstration | X1 display set-up; X2 plotting own ship's position; X3 parallel indexing; X4 target information from the ARPA | Suggested exercises: X1: 22; X2: 23; X3: 10 or 24; X4: 1, 5 or 31. Set as the ARPA examination at the station (EXERCISES, Examinations) | [ ] |
 | Oral | ARPA operation and the collision regulations | Outside the simulator; assessor's record | [ ] |
@@ -626,6 +634,11 @@ All instructors and assessors: TOTA within 6 months of joining (3.4.2); guidance
 techniques with simulators and practical experience of this simulator (3.2.1.3); at least half of
 lectures and practicals by full-time faculty (3.1.1); at most 26 teaching hours a week on simulator
 courses (3.6.4).
+
+Before the first course every instructor works each exercise of the timetable. The robot student
+(`radar-simulator.html#demo`) can show any exercise of the ARPA EX list (1 to 33) worked step by step,
+and the self-test of the exercises (station, EXERCISES) checks that they all run and mark. Neither
+covers the six ROC-tab exercises.
 
 ## 13. Course records
 

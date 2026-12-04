@@ -91,14 +91,14 @@ the Code's text.
 
 | Code | Item (summarised) | Taught in |
 |---|---|---|
-| A1 | Radar performance: factors affecting performance and accuracy | RL1, RL2; RS1, RS10 |
-| A2 | Setting up and maintaining displays | RL3; RS1 |
-| A3 | Detecting misleading information: false echoes, sea return, racons and SARTs | RL2, RL4; RS1, RS11 |
-| A4 | Range and bearing; course and speed of other ships; CPA and TCPA of crossing, meeting and overtaking ships | RL3, RL6; RS2, RS6 to RS9 |
-| A5 | Critical echoes; other ships' changes of course and speed; effect of own changes | RL7; RS7 to RS10 |
-| A6 | Applying the collision regulations | RL8; RS7 to RS10 |
-| A7 | Plotting techniques; relative and true motion | RL6, RL7; RS6 to RS9 |
-| A8 | Parallel indexing | RL5; RS4, RS5 |
+| A1 | Radar performance: factors affecting performance and accuracy | R1, R2; RS1, RS10 |
+| A2 | Setting up and maintaining displays | R1; RS1 |
+| A3 | Detecting misleading information: false echoes, sea return, racons and SARTs | R2; RS1, RS11 |
+| A4 | Range and bearing; course and speed of other ships; CPA and TCPA of crossing, meeting and overtaking ships | R1, R3, R4, R5; RS2, RS5 to RS9 |
+| A5 | Critical echoes; other ships' changes of course and speed; effect of own changes | R4; RS7 to RS10 |
+| A6 | Applying the collision regulations | R6; RS7 to RS10 |
+| A7 | Plotting techniques; relative and true motion | R3, R4; RS5, RS7 to RS9 |
+| A8 | Parallel indexing | R5; RS3, RS4 |
 | A9 to A14 | ARPA items | ARPA course |
 
 Column 4 of the table (criteria for evaluating competence) is used in the assessment: see section 9.
@@ -114,69 +114,69 @@ are in the ARPA course.
 
 | Part | Subject (summarised) | MC 1.07 | STCW | Lecture | Simulator |
 |---|---|---|---|---|---|
-| 1 | Principles of radar; the set on board; safe distances; radiation hazards; performance standards | 1.1 to 1.3, 1.7, practical 1-1 | A1 | RL1 | RS1 (demonstration) |
-| 2 | Factors affecting detection (equipment and external) and observation (shadow sectors, false echoes) | 1.4 to 1.6 | A1, A3 | RL2 | RS1, RS10 |
-| 3 | Setting up and maintaining the picture; accurate range and bearing | 2.1, 2.2, practical 2-1 | A2, A4 | RL3 | RS1, RS2 |
-| 4 | Radar position fixing; set and drift | 3.1, practical 3-1 | A4 | RL4, RL5 | RS2, RS3 |
-| 5 | Racons and SARTs | 3.2 | A3 | RL4 | RS11 |
-| 6 | Parallel indexing, clearing ranges, navigation lines and blind pilotage | 3.3, 3.4, practicals 3-2, 3-3 | A8 | RL5 | RS4, RS5 |
-| 7 | Relative motion; the plotting triangle; course, speed, aspect, CPA and TCPA | 4.1 to 4.3, practical 4-1 | A4, A7 | RL6 | RS6 to RS9 |
-| 8 | Effect of own alteration of course and speed; the plotting report | 4.4, 4.5, practicals 4-2 to 4-4 | A5, A7 | RL7 | RS7 to RS9 |
-| 9 | Radar and the collision regulations; safe speed; systematic observation; when to use radar | 7.1 to 7.5 | A5, A6 | RL8 | RS7 to RS10 |
-| — | Electronic chart overlay | 3.5 | — | RL5 (mention only) | Not in the simulator (no ECDIS) |
+| 1 | Principles of radar; the set on board; safe distances; radiation hazards; performance standards | 1.1 to 1.3, 1.7 | A1 | R1 | RS1 (demonstration) |
+| 2 | Factors affecting detection (equipment and external) and observation (shadow sectors, false echoes) | 1.4 to 1.6 | A1, A3 | R1, R2 | RS1, RS10 |
+| 3 | Setting up and maintaining the picture; accurate range and bearing | 2.1, 2.2, practical 2-1 | A2, A4 | R1 | RS1, RS2 |
+| 4 | Radar position fixing | 2.2, 3.1, practical 3-1 | A4 | R5 | RS2 |
+| 5 | Racons and SARTs | 3.2 | A3 | R2 | RS11 |
+| 6 | Parallel indexing, clearing ranges, navigation lines and blind pilotage | 3.3, 3.4, practicals 3-2, 3-3 | A8 | R5 | RS3, RS4 |
+| 7 | Relative motion; the plotting triangle; course, speed, aspect | 4.1 to 4.3, practical 4-1 | A4, A7 | R3 | RS5 |
+| 8 | CPA and TCPA; true course and speed from the plot; effect of own alteration; the plotting report; set and drift from fixes | 4.2 to 4.5, practicals 4-1 to 4-4; 3.1 | A4, A5, A7 | R4 | RS5 to RS9 |
+| 9 | Radar and the collision regulations in restricted visibility; safe speed; systematic observation; when to use radar | 7.1 to 7.5, practical 7-1 | A5, A6 | R6 | RS7 to RS10 |
+| — | Electronic chart overlay | 3.5 | — | — | Not in the simulator (no ECDIS) |
 
 ## 6. Timetable
 
-The DGS course guideline sets the hours. They are not in the project. The split below is
-**proposed, to be confirmed**: the institute fits it to [hours per the DGS course guideline] before
-the manual is submitted. "RL" is a lecture, "RS" a simulator session.
+The DGS course guideline sets the hours. They are not in the project. Lecture durations are left as
+"[minutes]", as in `docs/course/05-LESSON-PLANS.md`. The simulator and assessment times are
+**proposed, to be confirmed**: the institute fits the whole to [hours per the DGS course guideline]
+before the manual is submitted. "R" is a lecture, "RS" a simulator session.
 
 | Day | Session | Type | Title | Proposed time (to be confirmed) |
 |---|---|---|---|---|
 | 1 | — | Admin | Admission, documents, course briefing, simulator room safety | [ ] |
-| 1 | RL1 | Lecture | Principles of radar and the radar set | 1 h |
-| 1 | RL2 | Lecture | Detection, observation and misleading echoes | 1 h |
+| 1 | R1 | Lecture | Radar principles and controls (setting up for best picture) | [minutes] |
+| 1 | R2 | Lecture | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | [minutes] |
 | 1 | RS1 | Simulator | Switching on and setting up the radar | 2 h |
-| 2 | RL3 | Lecture | The display: set-up, presentation and accurate measurement | 1 h |
+| 2 | R5 | Lecture | Position fixing, parallel indexing, clearing ranges, blind pilotage | [minutes] |
 | 2 | RS2 | Simulator | Range, bearing and position fixing | 2 h |
-| 2 | RL4 | Lecture | Radar position fixing; racons and SARTs | 1 h |
-| 2 | RS3 | Simulator | Set and drift from radar fixes | 2 h |
-| 3 | RL5 | Lecture | Parallel indexing, clearing ranges and blind pilotage | 1 h |
-| 3 | RS4 | Simulator | Parallel indexing and clearing ranges | 2 h |
-| 3 | RS5 | Simulator | Blind pilotage and a parallel index approach to an anchorage | 2 h |
-| 4 | RL6 | Lecture | Relative motion and the plotting triangle | 1 h |
-| 4 | RS6 | Simulator | Manual plotting I: the full plot of one target | 2 h |
-| 4 | RL7 | Lecture | Own ship's manoeuvre and the plotting report | 1 h |
+| 2 | RS3 | Simulator | Parallel indexing and clearing ranges | 2 h |
+| 3 | RS4 | Simulator | Blind pilotage and a parallel index approach to an anchorage | 2 h |
+| 3 | R3 | Lecture | Relative motion and the plotting triangle | [minutes] |
+| 3 | RS5 | Simulator | Manual plotting I: the full plot of one target | 2 h |
+| 4 | R4 | Lecture | CPA/TCPA, true course and speed from the plot, set and drift | [minutes] |
+| 4 | RS6 | Simulator | Set and drift from radar fixes | 2 h |
 | 4 | RS7 | Simulator | Manual plotting II: vessels in sight | 2 h |
-| 5 | RL8 | Lecture | Radar and the collision regulations | 1 h |
+| 5 | R6 | Lecture | Radar and the collision regulations in restricted visibility | [minutes] |
 | 5 | RS8 | Simulator | Manual plotting III: restricted visibility | 2 h |
 | 5 | RS9 | Simulator | Manual plotting IV: several targets | 2 h |
 | 6 | RS10 | Simulator | Collision avoidance in heavy traffic | 2 h |
 | 6 | RS11 | Simulator | Search and rescue: SART and racon | 2 h |
 | 6 | RS12 | Simulator | Consolidation and practice examination | 2 h |
-| 7 | — | Review and assessment | Review; objective test; manual plotting test; simulator assessment; oral | 4 h |
-| | | | **Total of the proposal** | **36 h + admin** (to be fitted to [hours per the DGS course guideline]) |
+| 7 | — | Review and assessment | Review; tests and oral as the DGS course guideline requires; simulator assessment | 4 h |
+| | | | **Total of the proposal** | **[minutes] × 6 lectures + 24 h simulator + 4 h review and assessment + admin** (to be fitted to [hours per the DGS course guideline]) |
 
-Proposed lecture time 8 h, simulator time 24 h, review and assessment 4 h. These figures are a
-proposal only, made so that the sessions can be planned; they are not from any DGS document.
+The 24 hours of simulator time and 4 hours of review and assessment are a proposal only, made so
+that the sessions can be planned; they are not from any DGS document. The order puts R5 before the
+navigation sessions and R3, R4 before the plotting sessions, so that every session follows the
+lecture it uses.
 
 ## 7. Lectures
 
-Lecture plans for RL1 to RL8 are [to be written by the institute]. (The lesson plans in
-`docs/course/05-LESSON-PLANS.md` are for the ARPA lectures L1 to L7; if that document does not cover
-the ROC lectures, the institute adds them.) Every lecture uses the simulator on the classroom
-projector to show what is described.
+The lesson plans for both courses are in `docs/course/05-LESSON-PLANS.md`: the ROC lectures R1 to
+R6 and the ARPA lectures L1 to L7. The numbers and titles below match that document. Durations are
+"[minutes]" there and here: the institute fills them in. Every lecture uses the simulator on the
+classroom projector for short demonstrations; the trainees work the exercises in the sessions that
+follow.
 
-| No. | Title | Content outline | MC 1.07 | STCW |
-|---|---|---|---|---|
-| RL1 | Principles of radar and the radar set | Pulse radar: range by timing, bearing by aerial direction. The units of a set and how they are linked. X and S band. Siting of the aerial; shadow sectors. Safe distances of magnetic compasses; radiation hazards. The performance standards for radar in outline | 1.1 to 1.3, 1.7 | A1 |
-| RL2 | Detection, observation and misleading echoes | Equipment factors: band, pulse length, beamwidth, aerial height, PRF. External factors: sea, rain, propagation (sub-refraction, ducting), the target's size, shape, material and aspect. Shadow sectors, side lobes, multiple, indirect and second-trace echoes, interference. Sea and rain clutter | 1.4 to 1.6 | A1, A3 |
-| RL3 | The display: set-up, presentation and accurate measurement | Order of setting up: brilliance, gain, tuning, then clutter. Performance monitor. Orientation (north-up, head-up, course-up) and motion (relative, true); sea and ground stabilisation. Range rings, VRM, EBL, heading line; sources of error in range and bearing | 2.1, 2.2 | A2, A4 |
-| RL4 | Radar position fixing; racons and SARTs | Choosing and identifying fixing marks. Fix by ranges, by bearings, by range and bearing; angle of cut; running fix. Why ranges are usually better than bearings. Racons and their Morse letters. The SART: dots, arcs and rings; settings that hide it | 3.1, 3.2 | A3, A4 |
-| RL5 | Parallel indexing, clearing ranges and blind pilotage | Parallel index lines on a stabilised picture; course to steer in a current; wheel-over. Clearing ranges and bearings. Navigation lines and radar maps. Blind pilotage: planning, monitoring, cross-track error. Set and drift from two fixes. (Chart overlay: mention only) | 3.3 to 3.5 | A8 |
-| RL6 | Relative motion and the plotting triangle | Relative motion and the relative motion line. The triangle of velocities (own ship, target, relative). Finding CPA, TCPA, the target's true course and speed, and aspect. Steady bearing and closing range | 4.1 to 4.3 | A4, A7 |
-| RL7 | Own ship's manoeuvre and the plotting report | Effect of an alteration of course, of speed, and of both, on the relative motion line. Finding the action that gives a chosen CPA. The time to act and the time of the ship's turn. A target that alters. The plotting report | 4.4, 4.5 | A5, A7 |
-| RL8 | Radar and the collision regulations | Rules 5 to 8 and 19 as they apply to radar: look-out, safe speed, risk of collision from radar information, scanty information, action in ample time and large enough. Rule 19(d). Systematic observation. When to use radar. Sound signals in restricted visibility | 7.1 to 7.5 | A5, A6 |
+| No. | Title | Duration | Content outline (summary; the lesson plan is the full version) | MC 1.07 | STCW |
+|---|---|---|---|---|---|
+| R1 | Radar principles and controls (setting up for best picture) | [minutes] | Pulse radar: range by timing, bearing by aerial direction. The units of a set. X and S band; pulse length, PRF, beamwidth, aerial height. Safe distances; radiation hazards; performance standards in outline. Order of setting up: brilliance, gain, tuning, then clutter; performance monitor. Orientation and motion modes; stabilisation. VRM, EBL and accurate measurement | 1.1 to 1.4, 1.7, 2.1, 2.2, practical 2-1 | A1, A2, A4 |
+| R2 | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | [minutes] | External factors: sea, rain, propagation, the target. Shadow sectors; side-lobe, multiple, indirect and second-trace echoes; interference. Sea and rain clutter. Racons, ramarks and SARTs | 1.4 to 1.6, 3.2 | A1, A3 |
+| R3 | Relative motion and the plotting triangle | [minutes] | Relative motion line; the triangle of velocities; the target's true course and speed; aspect; steady bearing and closing range | 4.1 to 4.3, practical 4-1 | A4, A7 |
+| R4 | CPA/TCPA, true course and speed from the plot, set and drift | [minutes] | CPA and TCPA from the plot; a target that alters; effect of own alteration of course and speed; the action that gives a chosen CPA; the plotting report. Set and drift from two fixes | 4.2 to 4.5, practicals 4-1 to 4-4; 3.1 | A4, A5, A7 |
+| R5 | Position fixing, parallel indexing, clearing ranges, blind pilotage | [minutes] | Choosing and identifying marks; fixes by ranges, bearings, or both; angle of cut; running fix. Parallel index lines; course to steer in a current; clearing ranges; navigation lines; blind pilotage and cross-track error. (Chart overlay is not in this simulator) | 2.2, 3.1, 3.3, 3.4, practicals 3-1 to 3-3 | A4, A8 |
+| R6 | Radar and the collision regulations in restricted visibility | [minutes] | Rules 5 to 8 and 19 with radar: look-out, safe speed, risk of collision, scanty information, action in ample time and large enough; Rule 19(d) and (e); systematic observation; when to use radar; sound signals | 7.1 to 7.5, practical 7-1 | A5, A6 |
 
 ## 8. Simulator sessions
 
@@ -207,7 +207,7 @@ projector to show what is described.
 | | |
 |---|---|
 | Exercise(s) | 22 Switching on and setting up the radar. Free practice: the "False echoes" scenario |
-| After | RL1, RL2 |
+| After | R1, R2 |
 | MC 1.07 / STCW | 1.4 to 1.6, 2.1, practical 2-1 / A1, A2, A3 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -237,7 +237,7 @@ echo was recognised, and which ones could be taken for a ship.
 | | |
 |---|---|
 | Exercise(s) | ROC: Position fixing by radar ranges and bearings. 23 Mumbai: radar fix with the GNSS failed |
-| After | RL3, RL4 |
+| After | R1, R5 |
 | MC 1.07 / STCW | 2.2, 3.1, practical 3-1 / A4 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -263,41 +263,12 @@ a second position line used as a check; course altered before the land is too cl
 mistaken for Malabar Point. What else was lost with the GNSS (course and speed over the ground, AIS
 position). The ROC fix is marked as it stands when first completed: choose the marks before starting.
 
-### RS3. Set and drift from radar fixes
-
-| | |
-|---|---|
-| Exercise(s) | ROC: Set and drift from radar fixes. Optional if time allows: 33 Tidal streams (see note) |
-| After | RL5 |
-| MC 1.07 / STCW | 3.1, practical 3-1 / A4 |
-| Proposed time | 2 h (to be confirmed) |
-
-**Objectives.** Find the set and drift of a current from two radar fixes and the dead-reckoned
-position.
-
-**Simulator set-up.** ROC set and drift: 6 NM range, own ship 000° at 8 kn through the water, the
-same charted objects as RS2, a current the trainees are not told. About 15 minutes between fixes.
-
-**What the trainee does.** Takes fix 1, presses "Start next fix", runs the simulation about 15
-minutes, takes fix 2. Works out the set and drift from the DR position and fix 2. Enters the answer
-and checks. Then repeats with a different pair of marks to compare.
-
-**What the instructor watches for.** Good marks and angle of cut in both fixes. A correct DR from
-course and speed through the water. The vector drawn the right way (from DR to fix).
-
-**Debrief points.** How an error in either fix, or in the log, appears as a false current. How long
-an interval gives a useful answer. Only the first check counts for points: the report then shows
-the real values.
-
-Note: exercise 33 is outside the exercise range 10 to 24 named for this course plan. It is offered
-as an optional extension only, if the institute wishes.
-
-### RS4. Parallel indexing and clearing ranges
+### RS3. Parallel indexing and clearing ranges
 
 | | |
 |---|---|
 | Exercise(s) | 10 Parallel index navigation and radar map. ROC: Clearing range from a charted object |
-| After | RL5 |
+| After | R5 |
 | MC 1.07 / STCW | 3.3, 3.4, practical 3-2 / A8 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -321,12 +292,12 @@ worked with the margin added, not subtracted.
 wrongly identified mark does to the index line. Why navigation lines need ground stabilisation.
 Wheel-over and margin lines for a turn.
 
-### RS5. Blind pilotage and a parallel index approach to an anchorage
+### RS4. Blind pilotage and a parallel index approach to an anchorage
 
 | | |
 |---|---|
 | Exercise(s) | ROC: Blind pilotage through a channel. 24 Goa: parallel index approach, anchoring and anchor watch |
-| After | RL5 |
+| After | R5 |
 | MC 1.07 / STCW | 3.3, 3.4, practicals 3-2, 3-3 / A8 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -355,12 +326,12 @@ items will then show as not done. Tell the trainees before they start.
 does to the index line and to anchoring by VRM. How the cross-track errors shown at the end of blind
 pilotage arose.
 
-### RS6. Manual plotting I: the full plot of one target
+### RS5. Manual plotting I: the full plot of one target
 
 | | |
 |---|---|
 | Exercise(s) | ROC: Manual plotting: relative motion, CPA and TCPA |
-| After | RL6 |
+| After | R3 |
 | MC 1.07 / STCW | 4.1 to 4.3, practical 4-1 / A4, A7 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -384,12 +355,41 @@ right way round. Aspect given with Red or Green. Steady bearing with closing ran
 report gives both). How a misread observation shows (points not in a line). Only the first check
 counts for points.
 
+### RS6. Set and drift from radar fixes
+
+| | |
+|---|---|
+| Exercise(s) | ROC: Set and drift from radar fixes. Optional if time allows: 33 Tidal streams (see note) |
+| After | R4, R5 |
+| MC 1.07 / STCW | 3.1, practical 3-1 / A4 |
+| Proposed time | 2 h (to be confirmed) |
+
+**Objectives.** Find the set and drift of a current from two radar fixes and the dead-reckoned
+position.
+
+**Simulator set-up.** ROC set and drift: 6 NM range, own ship 000° at 8 kn through the water, the
+same charted objects as RS2, a current the trainees are not told. About 15 minutes between fixes.
+
+**What the trainee does.** Takes fix 1, presses "Start next fix", runs the simulation about 15
+minutes, takes fix 2. Works out the set and drift from the DR position and fix 2. Enters the answer
+and checks. Then repeats with a different pair of marks to compare.
+
+**What the instructor watches for.** Good marks and angle of cut in both fixes. A correct DR from
+course and speed through the water. The vector drawn the right way (from DR to fix).
+
+**Debrief points.** How an error in either fix, or in the log, appears as a false current. How long
+an interval gives a useful answer. Only the first check counts for points: the report then shows
+the real values.
+
+Note: exercise 33 is outside the exercise range 10 to 24 named for this course plan. It is offered
+as an optional extension only, if the institute wishes.
+
 ### RS7. Manual plotting II: vessels in sight
 
 | | |
 |---|---|
 | Exercise(s) | 12, 13 and 14 (Manual plotting 01 to 03) |
-| After | RL7 |
+| After | R3, R4 |
 | MC 1.07 / STCW | 4.1 to 4.5, 7.4 / A4, A5, A6, A7 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -416,7 +416,7 @@ crossing ahead (Rules 15 and 16).
 | | |
 |---|---|
 | Exercise(s) | 15, 17 and 20 (Manual plotting 04, 06 and 09) |
-| After | RL8 |
+| After | R4, R6 |
 | MC 1.07 / STCW | 4.1 to 4.5, 7.4 / A4 to A7 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -442,7 +442,7 @@ on the other vessels' radars. When a reduction of speed is the better action.
 | | |
 |---|---|
 | Exercise(s) | 16 and 18 (Manual plotting 05 and 07). Exercises 19 and 21 are suggested as held back for the manual plotting test (the institute decides) |
-| After | RL8 |
+| After | R4, R6 |
 | MC 1.07 / STCW | 4.1 to 4.5, 7.4 / A4 to A7 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -465,7 +465,7 @@ other targets. What would have been done if a target had altered.
 | | |
 |---|---|
 | Exercise(s) | ROC: Collision avoidance in heavy traffic |
-| After | RL8 |
+| After | R6 |
 | MC 1.07 / STCW | 7.1, 7.3, 7.4 / A1, A5, A6 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -494,7 +494,7 @@ points.
 | | |
 |---|---|
 | Exercise(s) | 11 Search and rescue: homing on a SART. Optional if time allows: 29 Man overboard (see note) |
-| After | RL4 |
+| After | R2 |
 | MC 1.07 / STCW | 3.2 / A3 |
 | Proposed time | 2 h (to be confirmed) |
 
@@ -549,15 +549,15 @@ range named for this plan and need no ARPA:
 
 | Exercise | Fits | MC 1.07 |
 |---|---|---|
-| 27 Monitoring a planned route on the radar | RS5 | 3.3, 3.4 |
+| 27 Monitoring a planned route on the radar | RS4 | 3.3, 3.4 |
 | 29 Man overboard | RS11 | 3.2 |
 | 30 Safe speed in restricted visibility | RS8 | 1.5, 7.2 |
-| 33 Tidal streams: course to steer from the tidal diamonds | RS3 | 3.3, 3.4 |
+| 33 Tidal streams: course to steer from the tidal diamonds | RS6 | 3.3, 3.4 |
 
 ## 9. Review and assessment
 
 The full procedure is in `docs/course/03-ASSESSMENT-PROCEDURE.md`, and the criteria in
-`13-EVALUATION-CRITERIA.md` (both being drafted by other writers). This section only lists what is
+`docs/course/13-EVALUATION-CRITERIA.md`. This section only lists what is
 assessed and where it comes from.
 
 **What the project holds about the ROC assessment.** As `docs/SYLLABUS-MATRIX.md` reads Circular 5
@@ -569,7 +569,7 @@ course guideline].
 | Component | What | How in the simulator | Proposed time (to be confirmed) |
 |---|---|---|---|
 | Review | Questions from the trainees; points from the debriefs | — | [ ] |
-| Objective test | [if required by the DGS course guideline] Theory (RL1 to RL8) | Outside the simulator | [ ] |
+| Objective test | [if required by the DGS course guideline] Theory (R1 to R6) | Outside the simulator | [ ] |
 | Manual plotting test | [if required] One manual plotting exercise held back from the sessions (suggested 19 or 21) | Marked items and outcomes; ARPA and AIS locked off | [ ] |
 | Practical (simulator) | Set-up, position fixing, parallel indexing, plotting and avoiding action | The ROC practical examination at the station (EXERCISES, Examinations). The parts in the simulator now (22, 13, 15, ROC position fixing, 10) are only a **proposal**; the institute sets its own parts and should not use exercises the trainees have already worked as the only test | [ ] |
 | Oral | Radar use and the collision regulations | Outside the simulator; assessor's record | [ ] |
@@ -623,8 +623,10 @@ All instructors and assessors: TOTA course within 6 months of joining (Order 05 
 guidance in instructional techniques with simulators and practical experience of this simulator
 (3.2.1.3); at least half of all lectures and practicals by full-time faculty (3.1.1); at most 26
 teaching hours a week on simulator courses (3.6.4). Instructors should have worked every exercise of
-the course themselves, including the robot student demonstration and the self-test (station,
-EXERCISES), before the first course.
+the course themselves before the first course. The robot student (`radar-simulator.html#demo`) and
+the self-test of the exercises (station, EXERCISES) cover only the numbered exercises 1 to 33 on the
+ARPA EX list. They do **not** cover the six ROC-tab exercises, which the instructors must work and
+check by hand.
 
 ## 12. Course records
 
