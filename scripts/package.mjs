@@ -26,6 +26,7 @@ const files = [
   ["server/integrity.mjs", "server/integrity.mjs"],
   ["server/licence.mjs", "server/licence.mjs"],
   ["scripts/verify-store.mjs", "scripts/verify-store.mjs"],
+  ["scripts/reset-password.mjs", "scripts/reset-password.mjs"],
   ["install/windows/install-server.ps1", "install/windows/install-server.ps1"],
   ["install/windows/uninstall-server.ps1", "install/windows/uninstall-server.ps1"],
   ["install/windows/install-display.ps1", "install/windows/install-display.ps1"],
@@ -48,7 +49,7 @@ for (const [from, to] of files) {
 }
 // Without its own package.json, Node would look up the folders for one; this one says the .mjs files are modules
 // and gives the commands an institute may use.
-writeFileSync(join(outDir, "package.json"), `${JSON.stringify({ name: "radar-arpa-simulator", version: pkg.version, private: true, type: "module", description: pkg.description, scripts: { serve: "node server/server.mjs", verify: "node scripts/verify-store.mjs" } }, null, 2)}\n`);
+writeFileSync(join(outDir, "package.json"), `${JSON.stringify({ name: "radar-arpa-simulator", version: pkg.version, private: true, type: "module", description: pkg.description, scripts: { serve: "node server/server.mjs", verify: "node scripts/verify-store.mjs", "reset-password": "node scripts/reset-password.mjs" } }, null, 2)}\n`);
 writeFileSync(join(outDir, "READ-ME-FIRST.txt"), [
   `ROC / ARPA radar training simulator, version ${pkg.version}`,
   "Training and study use only. Not type approved. Not for navigation.",

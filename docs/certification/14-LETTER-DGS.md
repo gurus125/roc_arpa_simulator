@@ -22,7 +22,7 @@ against the institute's own copy before sending.
 [Telephone] · [E-mail]
 [DGS institute or approval reference, if any]
 
-Our reference: [reference]
+Our reference: RSIM-LT-14 (proposed; replace with the QMS number)
 Date: [date]
 
 The Directorate General of Shipping

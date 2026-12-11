@@ -4,7 +4,7 @@
 |---|---|
 | Title | Lesson plans for the lectures of the ROC course (R1 to R6) and the ARPA course (L1 to L7) |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-LP-05 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute |
@@ -43,8 +43,8 @@ has reviewed yet. The faculty must check each plan, each reference and each figu
 - **Durations.** Each ARPA lecture is 60 minutes. The ARPA course has 7 lecture hours, as the
   project records DG Shipping Training Circular 5 of 2004 (33 hours: 7 lecture, 23 simulator,
   3 review and assessment; `docs/STANDARD-GAP-ANALYSIS.md`). The ROC lecture hours are not in the
-  project's documents. Each ROC lecture shows "[minutes]" and each stage "[min]" with a suggested
-  share of the time. The institute fills these in.
+  project's documents. Each ROC lecture is proposed at 60 minutes, and each stage's minutes follow its suggested
+  share of the time. The institute confirms or changes these.
 - **Conventions.** As in the simulator: ranges in nautical miles (NM), speeds in knots (kn), times
   in minutes, bearings and courses in degrees true unless marked relative.
 - **Standards.** The IMO resolutions, IEC standards and COLREG rules are cited by number and
@@ -78,12 +78,12 @@ has reviewed yet. The faculty must check each plan, each reference and each figu
 
 | No. | Title | Duration |
 |---|---|---|
-| R1 | Radar principles and controls (setting up for best picture) | [minutes] |
-| R2 | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | [minutes] |
-| R3 | Relative motion and the plotting triangle | [minutes] |
-| R4 | CPA/TCPA, true course and speed from the plot, set and drift | [minutes] |
-| R5 | Position fixing, parallel indexing, clearing ranges, blind pilotage | [minutes] |
-| R6 | Radar and the collision regulations in restricted visibility | [minutes] |
+| R1 | Radar principles and controls (setting up for best picture) | 60 (proposed) |
+| R2 | Radar picture interpretation: false echoes, clutter, shadow sectors, detection | 60 (proposed) |
+| R3 | Relative motion and the plotting triangle | 60 (proposed) |
+| R4 | CPA/TCPA, true course and speed from the plot, set and drift | 60 (proposed) |
+| R5 | Position fixing, parallel indexing, clearing ranges, blind pilotage | 60 (proposed) |
+| R6 | Radar and the collision regulations in restricted visibility | 60 (proposed) |
 | L1 | ARPA principles and performance standards | 60 |
 | L2 | Acquisition and tracking, capabilities and limitations | 60 |
 | L3 | Display of ARPA information: vectors, past positions, PPC/PAD, stabilisation | 60 |
@@ -174,7 +174,7 @@ charts.
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: radar performance, factors affecting performance and accuracy; setting up and maintaining displays |
 | Course outline reference | MC 1.07 topics 1.1, 1.2, 1.3, 1.4, 1.7, 2.1, 2.2 and practical 2-1. DGS 5/2004 assessment: simulator demonstration of display set-up |
 | Prerequisites | Basic chartwork; bearings and ranges; the trainee's own sea service experience of a bridge |
@@ -207,14 +207,14 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | Why radar is the main collision-avoidance and coastal navigation aid. Objectives of the lesson. A badly set radar shows less than it can, and nothing warns you. |
-| Development 1: principles | [min] (about 20%) | Pulse sent, echo received. Range = 150 × echo time (metres, time in microseconds). Bearing from the aerial's direction when the echo returns. The trace and the picture built scan by scan. |
-| Development 2: equipment factors | [min] (about 20%) | Pulse length: short gives better range discrimination (about half the pulse length) and less clutter; long puts more energy on a target for long range. PRF and the longest range measured without ambiguity. Horizontal beamwidth widens echoes and limits bearing discrimination. Aerial height and the radar horizon: about 2.21 × (√h + √H) NM, heights in metres. X band: sharper picture, more affected by rain, the band a SART answers. S band: better in rain and sea. |
-| Development 3: safety and standards | [min] (about 10%) | Radiation hazard near a transmitting aerial. Compass safe distance of radar units. MSC.192 sets minimum performance (for example range scales 0.25 to 24 NM, minimum range and range discrimination of 40 m, bearing discrimination of 2.5°). |
-| Development 4: controls and set-up | [min] (about 15%) | Order of setting up: brilliance; sea and rain clutter to zero and signal processing off; gain to a light speckle of noise; tuning for the best picture (not by the meter alone); judge on a medium range scale; performance monitor; sea clutter last, as needed. Orientation (north-up, course-up, head-up), motion (relative, true), stabilisation (sea, ground). Range and bearing measurement: VRM and EBL; ranges are more accurate than bearings. |
-| Demonstration | [min] (about 15%) | Exercise 22 on OWN RADAR, or the robot at level 5 with TEACH. Pause at gain and tuning. Then load "Coastal waters": change pulse length and band and show the difference. |
-| Check of understanding | [min] (about 10%) | Questions below. |
-| Summary | [min] (about 5%) | Set-up order. Ranges before bearings. The picture must be checked as conditions change. |
+| Introduction | 3 (about 5%) | Why radar is the main collision-avoidance and coastal navigation aid. Objectives of the lesson. A badly set radar shows less than it can, and nothing warns you. |
+| Development 1: principles | 12 (about 20%) | Pulse sent, echo received. Range = 150 × echo time (metres, time in microseconds). Bearing from the aerial's direction when the echo returns. The trace and the picture built scan by scan. |
+| Development 2: equipment factors | 12 (about 20%) | Pulse length: short gives better range discrimination (about half the pulse length) and less clutter; long puts more energy on a target for long range. PRF and the longest range measured without ambiguity. Horizontal beamwidth widens echoes and limits bearing discrimination. Aerial height and the radar horizon: about 2.21 × (√h + √H) NM, heights in metres. X band: sharper picture, more affected by rain, the band a SART answers. S band: better in rain and sea. |
+| Development 3: safety and standards | 6 (about 10%) | Radiation hazard near a transmitting aerial. Compass safe distance of radar units. MSC.192 sets minimum performance (for example range scales 0.25 to 24 NM, minimum range and range discrimination of 40 m, bearing discrimination of 2.5°). |
+| Development 4: controls and set-up | 9 (about 15%) | Order of setting up: brilliance; sea and rain clutter to zero and signal processing off; gain to a light speckle of noise; tuning for the best picture (not by the meter alone); judge on a medium range scale; performance monitor; sea clutter last, as needed. Orientation (north-up, course-up, head-up), motion (relative, true), stabilisation (sea, ground). Range and bearing measurement: VRM and EBL; ranges are more accurate than bearings. |
+| Demonstration | 9 (about 15%) | Exercise 22 on OWN RADAR, or the robot at level 5 with TEACH. Pause at gain and tuning. Then load "Coastal waters": change pulse length and band and show the difference. |
+| Check of understanding | 6 (about 10%) | Questions below. |
+| Summary | 3 (about 5%) | Set-up order. Ranges before bearings. The picture must be checked as conditions change. |
 
 ### Check of understanding
 
@@ -255,7 +255,7 @@ demonstration: display set-up). See `docs/course/04-QUESTION-BANK.md`.
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: factors affecting performance and accuracy; detecting misleading information, false echoes, sea return, racons and SARTs |
 | Course outline reference | MC 1.07 topics 1.4, 1.5, 1.6, 3.2 |
 | Prerequisites | R1 |
@@ -292,15 +292,15 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | Not every echo is a ship; not every ship gives an echo. |
-| Development 1: detection | [min] (about 15%) | Target size, height, shape, material and aspect. Radar horizon. Small targets fade in a seaway: watch over several scans. |
-| Development 2: clutter | [min] (about 20%) | Sea clutter: spiky, strongest close in and to windward, new on each scan; a real echo stays scan to scan. Sea control acts close to the ship; too much removes small targets. Rain clutter: woolly area; rain also weakens echoes beyond it, much more on X band than S band. A target weaker than the clutter cannot be shown: use S band, a shorter pulse, or wait. |
-| Development 3: false echoes | [min] (about 20%) | Multiple echoes (equal spacing, same bearing). Side-lobe echoes (arc at the same range, close strong target). Indirect echoes (in a shadow sector, at the target's range). Mirror images behind a quay or bridge. Power line: one echo where the beam meets the cable at right angles, on a steady bearing, like a ship on a collision course. Second-trace echoes in ducting: move or vanish when the PRF changes. Interference: spirals or dots, removed by interference rejection. A false echo lies on land, in a shadow sector or square to a cable, and moves or vanishes when own ship alters. |
-| Development 4: shadow sectors and propagation | [min] (about 10%) | Masts, funnels, cargo. A weak target in a shadow sector is lost; a strong one may show. Keep a blind sector diagram. Sub-refraction shortens detection; super-refraction and ducting lengthen it. |
-| Development 5: racon, ramark, SART | [min] (about 5%) | Racon: Morse letter behind the echo. Ramark: line on the bearing. SART: 12 dots on X band only; the craft is at the dot nearest own ship; arcs then rings when very close. |
-| Demonstration | [min] (about 15%) | Load "False echoes"; move own ship and alter course to show each false echo behave. Then "Second-trace echo" and change PRF. Then "Search and rescue" with X and S band. |
-| Check of understanding | [min] (about 5%) | Questions below. |
-| Summary | [min] (about 5%) | How to tell a false echo; clutter cannot be tuned away; SART position. |
+| Introduction | 3 (about 5%) | Not every echo is a ship; not every ship gives an echo. |
+| Development 1: detection | 9 (about 15%) | Target size, height, shape, material and aspect. Radar horizon. Small targets fade in a seaway: watch over several scans. |
+| Development 2: clutter | 12 (about 20%) | Sea clutter: spiky, strongest close in and to windward, new on each scan; a real echo stays scan to scan. Sea control acts close to the ship; too much removes small targets. Rain clutter: woolly area; rain also weakens echoes beyond it, much more on X band than S band. A target weaker than the clutter cannot be shown: use S band, a shorter pulse, or wait. |
+| Development 3: false echoes | 12 (about 20%) | Multiple echoes (equal spacing, same bearing). Side-lobe echoes (arc at the same range, close strong target). Indirect echoes (in a shadow sector, at the target's range). Mirror images behind a quay or bridge. Power line: one echo where the beam meets the cable at right angles, on a steady bearing, like a ship on a collision course. Second-trace echoes in ducting: move or vanish when the PRF changes. Interference: spirals or dots, removed by interference rejection. A false echo lies on land, in a shadow sector or square to a cable, and moves or vanishes when own ship alters. |
+| Development 4: shadow sectors and propagation | 6 (about 10%) | Masts, funnels, cargo. A weak target in a shadow sector is lost; a strong one may show. Keep a blind sector diagram. Sub-refraction shortens detection; super-refraction and ducting lengthen it. |
+| Development 5: racon, ramark, SART | 3 (about 5%) | Racon: Morse letter behind the echo. Ramark: line on the bearing. SART: 12 dots on X band only; the craft is at the dot nearest own ship; arcs then rings when very close. |
+| Demonstration | 9 (about 15%) | Load "False echoes"; move own ship and alter course to show each false echo behave. Then "Second-trace echo" and change PRF. Then "Search and rescue" with X and S band. |
+| Check of understanding | 3 (about 5%) | Questions below. |
+| Summary | 3 (about 5%) | How to tell a false echo; clutter cannot be tuned away; SART position. |
 
 ### Check of understanding
 
@@ -338,7 +338,7 @@ questions on clutter controls and detection factors; exercise 11 practical. See
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: plotting techniques and relative and true motion concepts; range and bearing; course and speed of other ships |
 | Course outline reference | MC 1.07 topics 4.1, 4.2, 4.3 and practical 4-1 |
 | Prerequisites | R1; vector addition; chartwork with a plotting sheet |
@@ -369,13 +369,13 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | Echoes move on the radar by relative motion. The plot turns that into the other ship's real course and speed. |
-| Development 1: relative motion | [min] (about 15%) | Own ship at the centre. A fixed object moves at own ship's speed on the reciprocal of own ship's course. A ship on the same course and speed does not move. Relative and true trails. |
-| Development 2: plotting | [min] (about 15%) | Regular timed observations (for example every 3 or 6 minutes). Plot positions O and A. Steady bearing and decreasing range: risk of collision (COLREG Rule 7(d)). Several plots show whether the target is steady. |
-| Development 3: the triangle | [min] (about 25%) | From O lay off own ship's course reversed for the distance run in the interval: point W. WO is own ship's vector, WA the target's true vector, OA the relative motion. Read the target's true course and speed from WA, and relative course and speed from OA. Aspect: angle from the target's heading to the line of sight to own ship, Red or Green. |
-| Demonstration | [min] (about 20%) | Plot live from OWN RADAR with the class. Then the robot at exercise 12 with TEACH to check the class's answer. |
-| Check of understanding | [min] (about 15%) | A short plot on paper from given observations. |
-| Summary | [min] (about 5%) | W-O-A: own ship, true, relative. Steady bearing means danger. |
+| Introduction | 3 (about 5%) | Echoes move on the radar by relative motion. The plot turns that into the other ship's real course and speed. |
+| Development 1: relative motion | 9 (about 15%) | Own ship at the centre. A fixed object moves at own ship's speed on the reciprocal of own ship's course. A ship on the same course and speed does not move. Relative and true trails. |
+| Development 2: plotting | 9 (about 15%) | Regular timed observations (for example every 3 or 6 minutes). Plot positions O and A. Steady bearing and decreasing range: risk of collision (COLREG Rule 7(d)). Several plots show whether the target is steady. |
+| Development 3: the triangle | 15 (about 25%) | From O lay off own ship's course reversed for the distance run in the interval: point W. WO is own ship's vector, WA the target's true vector, OA the relative motion. Read the target's true course and speed from WA, and relative course and speed from OA. Aspect: angle from the target's heading to the line of sight to own ship, Red or Green. |
+| Demonstration | 12 (about 20%) | Plot live from OWN RADAR with the class. Then the robot at exercise 12 with TEACH to check the class's answer. |
+| Check of understanding | 9 (about 15%) | A short plot on paper from given observations. |
+| Summary | 3 (about 5%) | W-O-A: own ship, true, relative. Steady bearing means danger. |
 
 ### Check of understanding
 
@@ -412,7 +412,7 @@ plotting exercise and exercises 12 to 21. See `docs/course/04-QUESTION-BANK.md`.
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: CPA and TCPA of crossing, meeting and overtaking ships; detecting course and speed changes of other ships; effect of own ship's changes of course or speed |
 | Course outline reference | MC 1.07 topics 4.2 to 4.5, practicals 4-1 to 4-4; 3.1 (set and drift from fixes, as mapped in the project's syllabus matrix) |
 | Prerequisites | R3 |
@@ -445,14 +445,14 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | The plot answers: will she pass, how close, when, and what must I do. |
-| Development 1: CPA and TCPA | [min] (about 20%) | Extend OA past the centre. CPA is the perpendicular from own ship to that line. TCPA = distance from the last plot to the CPA, divided by relative speed. Bow or stern crossing. |
-| Development 2: true course and speed | [min] (about 10%) | From WA. With heading and log speed (through the water) WA is the course and speed through the water, which gives aspect. With COG and SOG, WA is over the ground. Say which was used. |
-| Development 3: own ship's manoeuvre | [min] (about 20%) | Keep W and A (the target holds course and speed). Lay off the new own ship vector from W to O'. The new relative motion is parallel to O'A, from the target's position at the time of the manoeuvre. Allow for the time own ship takes to turn or slow. Speed reduction changes the relative track slowly. Find the course or speed for a chosen CPA. Target alterations show as a change of direction or rate of the relative track. |
-| Development 4: set and drift | [min] (about 15%) | DR position from heading and log speed. Radar fix at the same time. Set = direction from DR to fix; drift = distance divided by time. Course to steer to make good a track. Check again later. |
-| Demonstration | [min] (about 15%) | ROC set and drift on OWN RADAR: two fixes a set time apart. Robot exercise 13 with TEACH: plot, manoeuvre at 12 minutes, check of the new CPA. |
-| Check of understanding | [min] (about 10%) | Questions below. |
-| Summary | [min] (about 5%) | CPA, TCPA, true vector, own manoeuvre, set and drift; keep plotting after the action. |
+| Introduction | 3 (about 5%) | The plot answers: will she pass, how close, when, and what must I do. |
+| Development 1: CPA and TCPA | 12 (about 20%) | Extend OA past the centre. CPA is the perpendicular from own ship to that line. TCPA = distance from the last plot to the CPA, divided by relative speed. Bow or stern crossing. |
+| Development 2: true course and speed | 6 (about 10%) | From WA. With heading and log speed (through the water) WA is the course and speed through the water, which gives aspect. With COG and SOG, WA is over the ground. Say which was used. |
+| Development 3: own ship's manoeuvre | 12 (about 20%) | Keep W and A (the target holds course and speed). Lay off the new own ship vector from W to O'. The new relative motion is parallel to O'A, from the target's position at the time of the manoeuvre. Allow for the time own ship takes to turn or slow. Speed reduction changes the relative track slowly. Find the course or speed for a chosen CPA. Target alterations show as a change of direction or rate of the relative track. |
+| Development 4: set and drift | 9 (about 15%) | DR position from heading and log speed. Radar fix at the same time. Set = direction from DR to fix; drift = distance divided by time. Course to steer to make good a track. Check again later. |
+| Demonstration | 9 (about 15%) | ROC set and drift on OWN RADAR: two fixes a set time apart. Robot exercise 13 with TEACH: plot, manoeuvre at 12 minutes, check of the new CPA. |
+| Check of understanding | 6 (about 10%) | Questions below. |
+| Summary | 3 (about 5%) | CPA, TCPA, true vector, own manoeuvre, set and drift; keep plotting after the action. |
 
 ### Check of understanding
 
@@ -489,7 +489,7 @@ report. ROC tab plotting and set and drift exercises; exercises 12 to 21. See
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: range and bearing; parallel indexing |
 | Course outline reference | MC 1.07 topics 2.2, 3.1, 3.3, 3.4 and practicals 3-1, 3-2, 3-3. MC 1.07 3.5 (chart overlay) is not in this simulator. DGS 5/2004 assessment: simulator demonstration of own ship's position and of parallel indexing |
 | Prerequisites | R1, R2; chartwork |
@@ -521,14 +521,14 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | When the GNSS fails or is doubted, the radar gives the position. |
-| Development 1: fixing | [min] (about 20%) | Identify the object on the chart and the radar (high ground may show before the coast). Ranges are better than bearings (beamwidth). Two or three ranges of well-separated objects; angle of cut about 30° or more (the simulator's placeholder limit is 30°). Avoid tangents and low land. Running fix with readings at different times. |
-| Development 2: parallel indexing | [min] (about 20%) | Index line parallel to the planned track at the passing distance from a fixed object. In relative motion the echo moves along the line if the ship is on track over the ground. Off the line: off track; correct and allow for the set. Wheel-over line for a turn. The index is only as good as the identification of the object. |
-| Development 3: clearing ranges | [min] (about 10%) | Least (or greatest) range from a conspicuous object that keeps the ship clear of a danger, with a margin. Set it on the VRM. |
-| Development 4: blind pilotage | [min] (about 10%) | Plan with tracks, index lines, wheel-overs, clearing ranges and abort points. Team roles. Cross-check with every means available. |
-| Demonstration | [min] (about 20%) | Exercise 23: a fix with the GNSS failed. Exercise 10 or 24 with the robot and TEACH: the index line set and kept. |
-| Check of understanding | [min] (about 10%) | Questions below. |
-| Summary | [min] (about 5%) | Choose objects first; ranges before bearings; index lines for monitoring, not as a chart. |
+| Introduction | 3 (about 5%) | When the GNSS fails or is doubted, the radar gives the position. |
+| Development 1: fixing | 12 (about 20%) | Identify the object on the chart and the radar (high ground may show before the coast). Ranges are better than bearings (beamwidth). Two or three ranges of well-separated objects; angle of cut about 30° or more (the simulator's placeholder limit is 30°). Avoid tangents and low land. Running fix with readings at different times. |
+| Development 2: parallel indexing | 12 (about 20%) | Index line parallel to the planned track at the passing distance from a fixed object. In relative motion the echo moves along the line if the ship is on track over the ground. Off the line: off track; correct and allow for the set. Wheel-over line for a turn. The index is only as good as the identification of the object. |
+| Development 3: clearing ranges | 6 (about 10%) | Least (or greatest) range from a conspicuous object that keeps the ship clear of a danger, with a margin. Set it on the VRM. |
+| Development 4: blind pilotage | 6 (about 10%) | Plan with tracks, index lines, wheel-overs, clearing ranges and abort points. Team roles. Cross-check with every means available. |
+| Demonstration | 12 (about 20%) | Exercise 23: a fix with the GNSS failed. Exercise 10 or 24 with the robot and TEACH: the index line set and kept. |
+| Check of understanding | 6 (about 10%) | Questions below. |
+| Summary | 3 (about 5%) | Choose objects first; ranges before bearings; index lines for monitoring, not as a chart. |
 
 ### Check of understanding
 
@@ -565,7 +565,7 @@ pilotage exercises (DGS 5/2004 simulator demonstration). See `docs/course/04-QUE
 
 | Item | Entry |
 |---|---|
-| Duration | [minutes] |
+| Duration | 60 minutes (proposed) |
 | STCW reference | A-II/1: application of the collision regulations; column 4 criteria on avoiding close quarters and timely decisions |
 | Course outline reference | MC 1.07 topics 7.1 to 7.5 and practical 7-1 |
 | Prerequisites | R3, R4; the COLREG rules as taught in the institute's navigation course |
@@ -599,13 +599,13 @@ The trainee will be able to:
 
 | Stage | Time | Content and key teaching points |
 |---|---|---|
-| Introduction | [min] (about 5%) | In fog, every decision rests on radar. |
-| Development 1: Rule 19 | [min] (about 20%) | Applies to vessels not in sight of one another in or near restricted visibility. No stand-on and give-way. Safe speed; engines ready. Rule 19(d): detect by radar alone, decide on close quarters or risk, act in ample time; avoid altering to port for a vessel forward of the beam (unless overtaking it) and towards a vessel abeam or abaft the beam. Rule 19(e): fog signal heard forward of the beam: minimum steerage speed, take way off if needed. Rule 35 sound signals. |
-| Development 2: radar in the general rules | [min] (about 15%) | Rule 5 look-out by all available means. Rule 6(b): radar limits, range scale in use, small craft and clutter, more exact visibility. Rule 7(b) systematic observation; 7(c) no assumptions on scanty radar information. |
-| Development 3: action | [min] (about 15%) | Rule 8: in ample time, large enough to be readily apparent on another vessel's radar, not a series of small changes. Alteration of course alone can be best when there is sea room. Reduce speed or stop when needed. Check the effect until past and clear. Close quarters has no fixed figure in the rules; the institute sets the safe passing distance (simulator figures are placeholders). |
-| Demonstration | [min] (about 25%) | Robot, exercise 9, with TEACH: appraisal, trial, action to starboard, check, resume. Then a lower level to show what the marking does with a wrong action. Or OWN RADAR, ROC heavy traffic. |
-| Check of understanding | [min] (about 15%) | Questions below. |
-| Summary | [min] (about 5%) | Rule 19 not Section II; act early and boldly; keep plotting. |
+| Introduction | 3 (about 5%) | In fog, every decision rests on radar. |
+| Development 1: Rule 19 | 12 (about 20%) | Applies to vessels not in sight of one another in or near restricted visibility. No stand-on and give-way. Safe speed; engines ready. Rule 19(d): detect by radar alone, decide on close quarters or risk, act in ample time; avoid altering to port for a vessel forward of the beam (unless overtaking it) and towards a vessel abeam or abaft the beam. Rule 19(e): fog signal heard forward of the beam: minimum steerage speed, take way off if needed. Rule 35 sound signals. |
+| Development 2: radar in the general rules | 9 (about 15%) | Rule 5 look-out by all available means. Rule 6(b): radar limits, range scale in use, small craft and clutter, more exact visibility. Rule 7(b) systematic observation; 7(c) no assumptions on scanty radar information. |
+| Development 3: action | 9 (about 15%) | Rule 8: in ample time, large enough to be readily apparent on another vessel's radar, not a series of small changes. Alteration of course alone can be best when there is sea room. Reduce speed or stop when needed. Check the effect until past and clear. Close quarters has no fixed figure in the rules; the institute sets the safe passing distance (simulator figures are placeholders). |
+| Demonstration | 15 (about 25%) | Robot, exercise 9, with TEACH: appraisal, trial, action to starboard, check, resume. Then a lower level to show what the marking does with a wrong action. Or OWN RADAR, ROC heavy traffic. |
+| Check of understanding | 9 (about 15%) | Questions below. |
+| Summary | 3 (about 5%) | Rule 19 not Section II; act early and boldly; keep plotting. |
 
 ### Check of understanding
 
@@ -1163,7 +1163,7 @@ The instructor should check each figure against the standard itself before the l
 
 ## Annex B: points for the institute to decide
 
-1. **ROC lecture hours.** Not in the project's documents. Fill in each "[minutes]" and "[min]".
+1. **ROC lecture hours.** Not in the project's documents. Proposed: 60 minutes a lecture, with stage minutes from the suggested shares. Confirm or change them.
 2. **DGS 5/2004 hours.** The project records that the circular's two annexures do not add up the
    same way (33 hours in one, about 41 in the topic list; `docs/SYLLABUS-MATRIX.md`, section 3).
    The institute confirms which applies. DG Shipping's draft ROC and ARPA circulars of May 2020

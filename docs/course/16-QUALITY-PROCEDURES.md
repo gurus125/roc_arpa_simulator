@@ -4,7 +4,7 @@
 |---|---|
 | Title | Quality procedures for the ROC and ARPA simulator courses |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-QP-16 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT |
@@ -30,16 +30,16 @@ No pass mark, tolerance or accuracy limit is set here: those come from the insti
 
 | No. | Procedure | Institute QMS no. | ISO 9001:2015 clause (for orientation only; QM to confirm against the standard) |
 |---|---|---|---|
-| QP-01 | Document control | [QMS ref.] | 7.5 |
-| QP-02 | Course delivery and course records | [QMS ref.] | 8.5.1, 8.5.2 |
-| QP-03 | Assessment and records retention | [QMS ref.] | 8.6, 7.5.3 |
-| QP-04 | Simulator maintenance and annual test | [QMS ref.] | 7.1.3, 7.1.5 |
-| QP-05 | Change control of the simulator software | [QMS ref.] | 8.5.6, 6.3 |
-| QP-06 | Trainee feedback | [QMS ref.] | 9.1.2 |
-| QP-07 | Complaints and appeals | [QMS ref.] | 9.1.2, 10.2 |
-| QP-08 | Nonconformity and corrective action | [QMS ref.] | 10.2 |
-| QP-09 | Internal audit | [QMS ref.] | 9.2 |
-| QP-10 | Management review | [QMS ref.] | 9.3 |
+| QP-01 | Document control | RSIM-QP-16/QP-01 (proposed) | 7.5 |
+| QP-02 | Course delivery and course records | RSIM-QP-16/QP-02 (proposed) | 8.5.1, 8.5.2 |
+| QP-03 | Assessment and records retention | RSIM-QP-16/QP-03 (proposed) | 8.6, 7.5.3 |
+| QP-04 | Simulator maintenance and annual test | RSIM-QP-16/QP-04 (proposed) | 7.1.3, 7.1.5 |
+| QP-05 | Change control of the simulator software | RSIM-QP-16/QP-05 (proposed) | 8.5.6, 6.3 |
+| QP-06 | Trainee feedback | RSIM-QP-16/QP-06 (proposed) | 9.1.2 |
+| QP-07 | Complaints and appeals | RSIM-QP-16/QP-07 (proposed) | 9.1.2, 10.2 |
+| QP-08 | Nonconformity and corrective action | RSIM-QP-16/QP-08 (proposed) | 10.2 |
+| QP-09 | Internal audit | RSIM-QP-16/QP-09 (proposed) | 9.2 |
+| QP-10 | Management review | RSIM-QP-16/QP-10 (proposed) | 9.3 |
 
 ### 0.2 Roles (placeholders)
 
@@ -107,7 +107,7 @@ server.
 7. Obsolete versions are withdrawn from use, marked WITHDRAWN, and one copy archived.
 8. External documents (STCW, Model Courses, DGS orders and circulars, IMO resolutions, operator manuals,
    supplier's `CHANGELOG.md`) are listed with edition; QM checks for new editions and DGS circulars
-   [every 6 months].
+   every 6 months (proposed).
 
 **Records.** Master list; approved documents; withdrawn archive copies; profile change entries in the change
 log (QP-05).
@@ -129,7 +129,7 @@ log (QP-05).
 2. SA checks the simulator: version at the foot of the screen matches the approved version in the change log;
    licence header shows no warning; institute profile in use (no "INSTITUTE PROFILE NOT USED"); every display
    linked to the instructor station; the operational check list of `docs/certification/09-ANNUAL-TEST-PROCEDURE.md`
-   section 8 done [at the start of each batch / each week].
+   section 8 done at the start of each batch (proposed).
 3. SA creates the batch on the instructor station and the trainees' accounts. Trainees' personal data are
    entered only as needed (QP-03 step 9).
 4. **Each session.** SI briefs, runs the exercises assigned, monitors displays, and debriefs using the replay.
@@ -169,11 +169,11 @@ SA keep the records.
    oral records, assessors' decisions — are kept for **at least 12 months** after the examination (Order
    05/2016 4.10), or [institute period] if longer.
 6. **Backups.** The classroom server keeps daily backups for the last 14 days only (`data/backups`). This is
-   **not** enough for 12-month retention. SA therefore [weekly / at the end of each batch] copies a backup, or
+   **not** enough for 12-month retention. SA therefore weekly (proposed) copies a backup, or
    the whole `data` folder, to the institute's external backup drive and to [a second location], labelled by
    date. The copies are kept for the retention period.
 7. **Integrity check.** SA runs the record check (`npm run verify`, or
-   `node scripts\verify-store.mjs C:\RadarSim\data`) [weekly and before every inspection], and writes the head
+   `node scripts\verify-store.mjs C:\RadarSim\data`) weekly and before every inspection (proposed), and writes the head
    of the audit chain and the result in the record register. A failed check (a log line changed, removed or
    added, or a record changed outside the simulator) is a nonconformity (QP-08) and is reported to the
    Principal at once.
@@ -213,7 +213,7 @@ QM reviews the sign-off.
 5. Any item that fails is a nonconformity (QP-08). The simulator is not used for examinations until the
    failure is corrected or the CI and QM decide in writing that it does not affect the assessment.
 6. Hardware: maintenance under the supplier's warranty and annual maintenance contract; UPS batteries checked
-   [every 6 months]; spare panel and trackball kept.
+   every 6 months (proposed); spare panel and trackball kept.
 7. Every maintenance action is entered in the institute's change log (QP-05 step 6).
 
 **Records.** Instructor and maintenance logs; annual test sign-off sheets; change log.
@@ -343,7 +343,7 @@ complaints and appeals; internal and external audits; DGS / MMD inspection defic
 
 **Procedure.**
 
-1. Annual audit plan covering every procedure here [at least once a year], and more often where problems were
+1. Annual audit plan covering every procedure here at least once a year (proposed), and more often where problems were
    found.
 2. Audit checklist includes at least: current versions in use (QP-01); batch files complete (QP-02); records for
    the last 12 months present, backed up, and passing the record check (QP-03); annual test done and signed
@@ -364,7 +364,7 @@ complaints and appeals; internal and external audits; DGS / MMD inspection defic
 
 **Procedure.**
 
-1. Held [at least once a year] and after any major change (new release, inspection).
+1. Held at least once a year (proposed) and after any major change (new release, inspection).
 2. Inputs: status of previous actions; DGS / MMD inspection results and approval status; simulator approval
    status (type approval / DNV); results of internal audits; feedback trends including the simulator score;
    complaints and appeals; nonconformities; pass and fail rates [as information, not targets]; annual test

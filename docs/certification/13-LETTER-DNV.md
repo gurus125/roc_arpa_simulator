@@ -21,7 +21,7 @@ this project (`docs/STANDARD-GAP-ANALYSIS.md`). The standard is summarised, not 
 [Address]
 [Telephone] · [E-mail]
 
-Our reference: [reference]
+Our reference: RSIM-LT-13 (proposed; replace with the QMS number)
 Date: [date]
 
 DNV

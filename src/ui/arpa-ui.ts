@@ -53,6 +53,10 @@ const ZONES: { key: string; label: string; list: "guardZones" | "exclusionZones"
 export function initArpaUi(api: ArpaUiApi): ArpaUi {
   let mode: ClickMode = "acquire";
   let alarmSig = "";
+  /** When this display first showed each alert, wall-clock seconds: for the warning's 5-minute repeat in real time. */
+  const shownSince = new Map<string, number>();
+  /** AIS alerts already written in the exercise record, until they clear. */
+  const aisLogged = new Set<string>();
   /** Every alert of the exercise, for the history list (arpa/alert-history.ts). */
   const alertHistory = new AlertHistory();
   let histSeen = -1;
@@ -375,9 +379,19 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
       : "";
     {
       // Alarm: sounds until acknowledged. Warning: a short signal, repeated every 5 minutes while unacknowledged.
-      const snd = alertSound(alertRows(app), w.time, app.wall < silencedUntil);
+      // The 5 minutes are real minutes (MSC.302(87) 7.6.2), whatever speed the exercise clock runs at: each alert's
+      // age is counted on the wall clock from when this display first showed it.
+      const rows = alertRows(app);
+      const now = new Set<string>();
+      for (const r of rows) {
+        now.add(r.key);
+        if (!shownSince.has(r.key)) shownSince.set(r.key, app.wall);
+      }
+      for (const k of [...shownSince.keys()]) if (!now.has(k)) shownSince.delete(k);
+      const snd = alertSound(rows.map((r) => ({ ...r, raisedAt: shownSince.get(r.key)! })), app.wall, app.wall < silencedUntil);
       // In standby the ARPA has no alerts of its own; AIS alerts still sound while the AIS display is on.
       sound.update(snd === "alarm" ? "danger" : snd === "warning" ? "warning" : "none", app.wall);
+      app.soundState = sound.state();
     }
     $("arpaStatus").textContent = sb ? "ARPA is in STANDBY: no radar targets are tracked or shown. AIS targets are shown while the AIS display is on." :
       `${a.activeCount()} of ${a.cfg.maxTracks} targets tracked.`;
@@ -424,6 +438,14 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
 
     const all = alertRows(app);
     alertHistory.update(all, w.time);
+    // The ARPA writes its own alerts in the event log; the AIS alerts are written here, so that the record, the
+    // replay and the debrief show them too.
+    for (const r of all) {
+      if (!r.key.startsWith("ais-") || aisLogged.has(r.key)) continue;
+      aisLogged.add(r.key);
+      app.recorder?.note(w, `${r.priority.toUpperCase()}: ${r.text}`);
+    }
+    for (const k of [...aisLogged]) if (!all.some((r) => r.key === k)) aisLogged.delete(k);
     if (alertHistory.changes !== histSeen) {
       histSeen = alertHistory.changes;
       const hist = alertHistory.entries();

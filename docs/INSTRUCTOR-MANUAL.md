@@ -350,7 +350,11 @@ traffic sent from the station, the records and the class kept on the server's di
 second station, and finding the
 server again after it has been stopped and started. It has not been tried on separate PCs over a
 classroom network: do that before a class. If the server stops, each display shows "server out of
-reach (trying again)" and links up again by itself when the server is back.
+reach (trying again)" and links up again by itself when the server is back. Since version 0.7.1 nothing that must
+arrive is lost meanwhile: an exercise record (the latest copy of each), a new trainee account or the station's class
+settings sent while the server was out of reach is kept and sent when it answers again ("server (sending n kept
+messages)"); statuses, pictures and commands are not kept, as they would arrive stale. A display that has just opened
+carries out the commands sent after it opened, even before its first contact with the server.
 
 ## 8. Records, replay and assessment
 
@@ -434,7 +438,17 @@ and instructors' accounts on the classroom server"; shown while the station uses
   seals the restored records again; an import seals only the records it adds. Records saved before 0.3.0 are
   counted apart and not checked. Limit: someone who can write to the data folder can rewrite the whole log
   with a new chain. Write the **head of the chain** that the check shows into the institute's record
-  register at intervals (each week, say): a rewritten log no longer passes through a head written down.
+  register at intervals (each week, say): a rewritten log no longer passes through a head written down. The check
+  is itself written in the log; since version 0.7.1 the head it shows is the one after that line, so it is the
+  log's head at the moment of the check.
+- **A forgotten password.** On the server's own computer, in the program folder:
+  `node scripts/reset-password.mjs "<account name>"` prints a new password for that account (add `--admin` to
+  make the account an administrator, for example when the only administrator has forgotten the password). The
+  instructor logs in with it and changes it. The reset is written in the audit log. A forgotten station PIN (the
+  4 to 8 digits of the instructor station itself) cannot be reset this way: it is kept in the station's browser
+  (local storage, key `radar-sim-store-v1`). Clearing that browser's stored data for the simulator sets the PIN back
+  to 0000, and also removes the records held only in that browser; records already on the classroom server stay.
+  Keep the PIN written down in a sealed envelope.
 - **Licence** (since version 0.4.0). The supplier's licence file goes in the server's data folder as
   `licence.json`. If it is missing, not valid, expired, for another institute, or more displays are working
   than it allows, the header of every page says so in red (hold the mouse over it for the reason). Nothing

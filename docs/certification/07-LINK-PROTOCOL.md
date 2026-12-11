@@ -20,6 +20,15 @@ client), `src/ui/institute-boot.ts` (licence), `src/train/joint.ts` (linked own 
 adding commands at the time of writing; section 5 marks the commands that are in the source but not
 in the 0.6.0 release page.
 
+
+> **Changes in version 0.7.1.** The server stamps every relayed message with the time it took it (`serverAt`, the
+> server's clock) and `/api/poll` answers with the server's time now (`now`). On its first contact a page skips only the
+> commands the server took before the page opened, judged on the server's clock alone, and the first contact is made at
+> once instead of after 2 s; before, commands sent in the page's first two seconds were lost. Messages that must arrive
+> (exercise records, the latest copy of each; new trainee accounts; the station's class settings, the latest only) are
+> kept while the server is out of reach and sent, oldest first, when it answers again (`MAX_QUEUED` = 60, `src/ui/link.ts`).
+> The unused `fault` command was removed.
+
 ## 1. What is linked
 
 - Every station is the same page in a browser. Each runs its own complete simulation: own ship,
@@ -160,7 +169,6 @@ the exercise record as "INSTRUCTOR (remote): ..." (`src/ui/main.ts`).
 | `startExercise` | `id` (exercise id, or `roc-` and an ROC exercise) | Starts that exercise | CLASSROOM, one display or all |
 | `startExam` | `examId`, `name`, `parts` (exercise ids) | Starts a practical examination of those parts in order | EXERCISES, examinations |
 | `faults` | `values` (fault control id to number or true/false) | Sets its fault controls as its own FAULTS key would. Ids: `gyroErr`, `logErr`, `hmErr`, `vrmErr`, `perf`, `logFail`, `gyroFail`, `gnssFail`, `sigVideo`, `sigSync`, `sigAzimuth`, `sigHm`, `picFreeze`, `anchorDrag`, `aisRepeat` (`FAULT_IDS`) | CLASSROOM, one display or all (send or clear) |
-| `fault` | `gyroDeg`, `logKn` | Sets the gyro and log errors | Handled by the display; no screen of the current source sends it |
 | `rewind` | `seconds` | Takes its exercise back (ships, weather and faults as they were); the ARPA starts empty. Not in ROC exercises | CLASSROOM: 2 or 5 min for one display, 2 min for all |
 | `restart` | none | Starts its exercise, examination part or free scenario again from the beginning | CLASSROOM, one display or all |
 | `watch` | `on` | Sends its picture every 2 s for 15 s; `on: false` stops it | CLASSROOM, Watch |
@@ -308,8 +316,7 @@ The link is for a closed classroom network only (`server/server.mjs` header; `RE
   disappear from the station's tables. On one machine, where it has been tested, the clocks agree.
   To be checked on the academy's PCs.
 - A record sent while the server is out of reach is not sent again until the debrief is saved.
-- The `fault` command is handled but no current screen sends it (the `faults` command does the
-  same and more).
+- The unused `fault` command was removed in version 0.7.1 (the `faults` command does its work).
 - In the source after 0.6.0, the instructor station ignores every command except `radio`, so it does
   not play `voice` clips, although `src/ui/voice.ts` says the instructor hears everything. To be
   checked by whoever is adding voice messages.

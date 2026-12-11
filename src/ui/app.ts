@@ -54,6 +54,8 @@ export interface AppState {
   /** World states kept every minute so the instructor can take the exercise back in time. */
   snapshots: { time: number; world: World }[];
   /** Radio messages heard on this display. */
+  /** Whether the alert sounds can be heard: shown beside the alerts so that a silenced display is never silent unseen. */
+  soundState?: "on" | "off" | "waiting";
   /** The radio log; `clip`: the voice clip of a voice message heard here (ui/voice.ts). */
   comms: { t: number; from: string; text: string; clip?: string }[];
   /** Radar map symbols placed by the user, fixed to the ground (NM). */

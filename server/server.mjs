@@ -96,7 +96,8 @@ const passwordOk = (p) => typeof p === "string" && p.length >= ACCOUNT_RULES.min
 let headCache = { file: "", size: -1, head: "" };
 /**
  * One line in the audit log: when, who, what, from where, and `extra` fields (the digests of a record). Each line is
- * chained to the one before it (server/integrity.mjs).
+ * chained to the one before it (server/integrity.mjs). Returns the line's hash, the new head of the chain (null if
+ * the line could not be written).
  */
 function audit(who, action, detail, req, extra = {}) {
   try {
@@ -108,8 +109,10 @@ function audit(who, action, detail, req, extra = {}) {
     const line = `${JSON.stringify(entry)}\n`;
     appendFileSync(file, line);
     headCache = { file, size: size + Buffer.byteLength(line), head: entry.h };
+    return entry.h;
   } catch {
     // The log is a help, not a condition of the work.
+    return null;
   }
 }
 /** The digests of a record as it is now on disk: its entry in the list, and its replay file if it has one. */
@@ -265,7 +268,10 @@ function handleStore(req, res, url) {
   if (req.method === "GET" && path === "history") return json(res, 200, readJson(historyFile(), []));
   if (req.method === "GET" && path === "verify") {
     const report = verifyStore();
-    audit(who.name, "verify", report.ok ? "passed" : "FAILED", req);
+    // The check is itself written in the log; the head shown is the one after that line, so that the head written
+    // down in the register is the log's head at that moment (a head shown from before would already be stale).
+    const head = audit(who.name, "verify", report.ok ? "passed" : "FAILED", req);
+    if (head && report.chain.ok) report.chain = { ...report.chain, head, chained: report.chain.chained + 1 };
     return json(res, 200, report);
   }
   if (req.method === "GET" && path === "state") return existsSync(stateFile()) ? json(res, 200, readJson(stateFile(), {})) : json(res, 404, { error: "No settings have been saved." });
@@ -609,6 +615,27 @@ export const SERVER_VERSION = (() => {
 })();
 /** Displays that have sent their status, by station id, with when they last did. */
 const seenStations = new Map();
+/**
+ * Give an instructor's account a new password from the server's own computer (scripts/reset-password.mjs), for an
+ * instructor or the only administrator who has forgotten theirs: whoever can run a command on the server PC can
+ * read its data folder anyway. Optionally makes the account an administrator. Logs the account out everywhere and
+ * writes the change in the audit log. Returns the new password, or throws with the reason.
+ */
+export function resetPassword(name, { makeAdmin = false } = {}) {
+  const u = readUsers();
+  const user = findUser(u, name);
+  if (!user) throw new Error(`No account named "${name}". Accounts: ${u.users.map((x) => x.name).join(", ") || "none"}.`);
+  const password = [...randomBytes(12)].map((b) => KEY_ALPHABET[b % KEY_ALPHABET.length]).join("").replace(/(.{4})(?=.)/g, "$1-");
+  user.salt = randomBytes(16).toString("hex");
+  user.hash = hashOf(password, user.salt);
+  if (makeAdmin) user.role = "admin";
+  writeUsers(u);
+  for (const [t, s] of sessions) if (s.name === user.name) sessions.delete(t);
+  for (const k of [...failures.keys()]) if (k.endsWith(`|${user.name.toLowerCase()}`)) failures.delete(k);
+  audit("server console", "reset password", `${user.name}${makeAdmin ? " (made administrator)" : ""}`, null);
+  return password;
+}
+
 /** The licence state now, as the pages are told it. */
 export function currentLicence(now = Date.now()) {
   for (const [id, t] of seenStations) if (now - t > ACTIVE_WINDOW_MS) seenStations.delete(id);
@@ -651,9 +678,11 @@ export function handle(req, res) {
   if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, { ...currentLicence(), serverVersion: SERVER_VERSION });
   if (req.method === "GET" && url.pathname === "/api/poll") {
     const since = Number(url.searchParams.get("since") || 0);
-    const out = messages.filter((m) => m.seq > since).map((m) => m.msg);
+    // Each message carries the time the server took it (serverAt, the server's clock) and the answer the server's
+    // time now, so that a page can tell which commands were sent before it opened without comparing two clocks.
+    const out = messages.filter((m) => m.seq > since).map((m) => ({ ...m.msg, serverAt: m.at }));
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    res.end(JSON.stringify({ seq, messages: out }));
+    res.end(JSON.stringify({ seq, now: Date.now(), messages: out }));
     return;
   }
   if (req.method === "POST" && url.pathname === "/api/post") {
@@ -671,7 +700,7 @@ export function handle(req, res) {
       try {
         const msg = JSON.parse(body);
         if (msg?.kind === "status" && typeof msg.status?.station === "string") seenStations.set(msg.status.station.slice(0, 40), Date.now());
-        messages.push({ seq: ++seq, msg, bytes: body.length });
+        messages.push({ seq: ++seq, msg, bytes: body.length, at: Date.now() });
         keptBytes += body.length;
         while (messages.length > MAX_MESSAGES || (keptBytes > MAX_KEPT_BYTES && messages.length > 1)) keptBytes -= messages.shift().bytes;
         res.writeHead(200, { "content-type": "application/json" });

@@ -4,7 +4,7 @@
 |---|---|
 | Title | Assessment procedure: Radar Observer (ROC) and ARPA courses |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-AP-03 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute |
@@ -82,8 +82,8 @@ the ROC course also has an objective test and a separate manual plotting test:
 | Role | Requirement as the project records it | The institute's requirement |
 |---|---|---|
 | Assessor (simulator parts and oral) | Practical assessment experience on this type of simulator, gained under an experienced assessor (Order 05/2016, 3.2.1.8) | [qualification, e.g. certificate of competency held] [assessor course held, e.g. a course on the lines of IMO Model Course 6.10] [hours of assessment on this simulator under an experienced assessor] |
-| Simulator instructor | Guidance in instructional techniques with simulators; practical operational experience of this type of simulator (3.2.1.3) | [as above] |
-| Faculty | As the course guideline says; otherwise Master (FG) certificate of competency (3.4.1); TOTA within 6 months of joining (3.4.2) | [as above] |
+| Simulator instructor | Guidance in instructional techniques with simulators; practical operational experience of this type of simulator (3.2.1.3) | [qualification, e.g. certificate of competency held] [assessor course held, e.g. a course on the lines of IMO Model Course 6.10] [hours of assessment on this simulator under an experienced assessor] |
+| Faculty | As the course guideline says; otherwise Master (FG) certificate of competency (3.4.1); TOTA within 6 months of joining (3.4.2) | [qualification, e.g. certificate of competency held] [assessor course held, e.g. a course on the lines of IMO Model Course 6.10] [hours of assessment on this simulator under an experienced assessor] |
 | Supervision ratio | One Master Mariner per three own ships (Circular 5/2004) | [number of assessors present for a sitting] |
 | Invigilator (objective test) | Not stated in the project | [who may invigilate] |
 | Second assessor (appeals, re-assessment) | Not stated in the project | [who; not the first assessor] |
@@ -149,8 +149,8 @@ in the 33-hour version of the ARPA course. Every figure below is for the institu
 | Objective test | [minutes] | [minutes] |
 | Manual plotting test | [minutes] | [minutes] |
 | Simulator demonstration / practical examination | [minutes] | [minutes] |
-| Oral | [minutes per candidate] | [minutes per candidate] |
-| When in the course | [day and session] | [day and session] |
+| Oral | 15 minutes per candidate (proposed) | 15 minutes per candidate (proposed) |
+| When in the course | Day 6, review and assessment (`02-ARPA-COURSE-MANUAL.md` section 6; order of days proposed) | Day 7, review and assessment (`01-ROC-COURSE-MANUAL.md` section 6; proposed) |
 
 Time limits on the simulator: the institute may set one for any exercise (station, EXERCISES,
 Scoring settings, "Time limit for the exercise"). It adds one marked item, "Finished within the
@@ -175,8 +175,8 @@ M21 to M53).
 
 | Course | Exercises (numbers from `docs/SYLLABUS-MATRIX.md`) | What the simulator marks |
 |---|---|---|
-| ARPA | Manual plotting exercises 12 to 21 (the institute chooses [which, how many]) | Target's course and speed, CPA and TCPA within tolerance; the manoeuvre not before the set time; no turn to port; every target past; the passing distance achieved as a percentage of the required CPA |
-| ROC | ROC plotting exercise; and [which of exercises 12 to 21] | ROC plotting: relative course and speed, true course and speed, CPA, TCPA, aspect, risk and situation. Exercises 12 to 21 as for ARPA |
+| ARPA | Manual plotting exercises 12 to 21 (the institute chooses which and how many; `02-ARPA-COURSE-MANUAL.md` section 10 proposes one of 13, 15, 17, 19, 20, 21) | Target's course and speed, CPA and TCPA within tolerance; the manoeuvre not before the set time; no turn to port; every target past; the passing distance achieved as a percentage of the required CPA |
+| ROC | ROC plotting exercise; and one of exercises 19 or 21 (as `01-ROC-COURSE-MANUAL.md` section 9 suggests; proposed) | ROC plotting: relative course and speed, true course and speed, CPA, TCPA, aspect, risk and situation. Exercises 12 to 21 as for ARPA |
 
 How it is run:
 
@@ -213,7 +213,7 @@ Exercise numbers are those of `docs/SYLLABUS-MATRIX.md`, section 3.
 
 1. Station, EXERCISES, Examinations. Choose the parts of the ROC practical examination and of the
    ARPA practical examination (hold Ctrl or Cmd and click), then "Save the parts".
-2. The parts are the institute's: ROC [list of exercises]; ARPA [list of exercises]. The program's
+2. The parts are the institute's: ROC 22, ROC position fixing, 10 or ROC blind pilotage, ROC plotting (proposed, from the suggestion below); ARPA 22, 23, 10 or 24, and 1, 5 or 31 (proposed, the suggested exercises of `02-ARPA-COURSE-MANUAL.md` section 10). The program's
    proposal (ROC: 22, 13, 15, ROC position fixing, 10; ARPA: 1, 5, 6, 8, 31) is a placeholder, not
    from any syllabus. **Note:** the proposed ARPA parts do not include exercise 22 (display
    set-up), 23 (own ship's position) or 10 / 24 (parallel indexing), which are demonstration items
@@ -329,7 +329,7 @@ evidence. It is not the decision.
 - The criteria in force are kept in each record, so a later change of the limits does not change
   what an old result means.
 - "Assessors compared" (under the records list) shows how each assessor's decisions relate to the
-  scores. The head of department reviews it [interval]. A difference is a reason to talk, not proof
+  scores. The head of department reviews it after each course (proposed). A difference is a reason to talk, not proof
   of an error.
 
 The final result of each part, and of the course, is the assessor's signed decision on the result
@@ -402,11 +402,11 @@ evidence behind them. The result of each candidate is entered in the course resu
 ## 16. Keeping the records for at least twelve months
 
 DGS Order 05/2016 (4.10) asks for assessment records to be kept at least twelve months. The
-institute keeps them for [period, not less than 12 months].
+institute keeps them for at least 12 months (DGS Order 05/2016 4.10, as the project records it).
 
 ### 16.1 Paper
 
-The candidate's assessment file (section 15) is kept in [place, locked] for [period]. Then it is
+The candidate's assessment file (section 15) is kept in [place, locked] for at least 12 months (DGS Order 05/2016 4.10, as the project records it). Then it is
 [destroyed securely / archived].
 
 ### 16.2 The simulator records
@@ -419,14 +419,14 @@ The candidate's assessment file (section 15) is kept in [place, locked] for [per
 3. The server backs itself up once a day and keeps the last 14 days in `data/backups`. The 14 days
    are a program placeholder (`docs/certification/09-ANNUAL-TEST-PROCEDURE.md`, 9.1). Fourteen days
    of backups do not by themselves keep twelve months of records. So, in addition:
-   - "Export everything on the server (one file)" at [interval, for example the end of each course],
+   - "Export everything on the server (one file)" at the end of each course and weekly (proposed),
      kept on [separate media, in a separate place];
-   - the institute's own file backup of the whole `data` folder at [interval]. The server's backups
+   - the institute's own file backup of the whole `data` folder weekly (proposed). The server's backups
      do not hold the instructors' accounts.
 4. Neither the store nor the backups are encrypted, and the station key and passwords travel in
    clear on the classroom network. The files hold candidates' names and results. Keep the `data`
    folder, the backups and the exports as the institute keeps its other confidential records.
-5. A record is deleted only by [who], after [the retention period], and the deletion is logged by
+5. A record is deleted only by [who], after the retention period (section 16), and the deletion is logged by
    the server.
 
 ### 16.3 Checking that the records have not been changed
@@ -439,7 +439,7 @@ The candidate's assessment file (section 15) is kept in [place, locked] for [per
 - Someone who can write to the `data` folder could rewrite the whole log with a new chain. So the
   **head of the chain** that the check shows is written into the institute's record register (on
   paper, or in a file not on the server PC), with the date, the number of chained lines and of
-  records, and the name of the person: [each week] and at the end of each course. A rewritten log no
+  records, and the name of the person: each week (proposed) and at the end of each course. A rewritten log no
   longer passes through a head written down (`09-ANNUAL-TEST-PROCEDURE.md`, 5.1 and 5.2).
 - A check that does not end "everything matches": stop, do not use the records as evidence, and
   find the cause.
@@ -454,7 +454,7 @@ The candidate's assessment file (section 15) is kept in [place, locked] for [per
 - Papers are set by [who], not more than [days] before the test, and kept locked until the test.
 - After the test, papers are collected and counted. Used papers are kept with the scripts; spare
   papers are [destroyed / kept locked].
-- Questions are revised [interval]. A question thought to be known to candidates is withdrawn.
+- Questions are revised once a year (proposed). A question thought to be known to candidates is withdrawn.
 - The exercise sheets and "How you will be assessed" are **not** confidential: STCW A-I/12 asks for
   the criteria to be available to candidates. What stays confidential is the question paper and the
   answer key, and the oral questions to be asked.

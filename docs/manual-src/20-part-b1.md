@@ -599,7 +599,7 @@ A turn indicator on the heading line of an activated target shows that it is tur
 | Setting | What it does |
 |---|---|
 | Show AIS reported targets | The same as the AIS key |
-| Lost AIS target alarm | A warning when an activated target's reports stop |
+| Lost AIS target warning | A warning when an activated target's reports stop |
 | Activate automatically | `Off (by hand only)`, or within 3, 6 or 12 NM: sleeping targets closer than that are activated by themselves. With automatic acquisition on, an AIS target in a guard zone is activated too, with a `NEW AIS TARGET` warning |
 | Filter for sleeping targets | See below |
 | Associated target shows | Whether a ship seen by both radar and AIS is drawn with the AIS symbol or the radar symbol |

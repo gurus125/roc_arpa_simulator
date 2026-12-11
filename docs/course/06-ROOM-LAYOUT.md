@@ -4,7 +4,7 @@
 |---|---|
 | Title | Simulator room layout for the ROC and ARPA courses |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-RL-06 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — a proposal for the institute and its architect; to be adapted to the actual room |

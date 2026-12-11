@@ -4,7 +4,7 @@
 |---|---|
 | Title | Course manual: Automatic Radar Plotting Aids (ARPA) course on the radar simulator |
 | Institute | [Institute name] |
-| Document no. | [ref] |
+| Document no. | RSIM-CM-02 (proposed; replace with the QMS number) |
 | Version | draft 1 |
 | Date | 4 Dec 2026 |
 | Status | DRAFT — for review and approval by the institute; to be submitted to DG Shipping only after approval |

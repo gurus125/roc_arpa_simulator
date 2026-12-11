@@ -1,6 +1,5 @@
-import { nextToAcknowledge } from "../arpa/index";
 import { AisReport, aisFilterOn } from "../ais/index";
-import { alertRows } from "./alerts-view";
+import { alertDisplay, alertRows } from "./alerts-view";
 import { formatLatLon, latLonOf } from "../core/nav";
 import { monitorRoute } from "../core/route";
 import { courseSpeedOf, normalizeDeg, sub, velocityOf } from "../core/vec";
@@ -144,7 +143,7 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
       <div class="crow"><span class="cl">Danger</span><span id="hGfx"></span></div>
       <div id="cVecInfo"></div>
       <div id="cArpaSt" class="cst"></div>
-      <div id="cTop"><button id="ackKey" title="Acknowledge the alert shown (one at a time: alarms first)">ALARM ACK</button><span id="cTopAlarm"></span></div>
+      <div id="cTop"><button id="ackKey" title="Acknowledge the alert shown (one at a time: alarms first)">ALARM ACK</button><span id="cTopAlarm"></span><span id="cSound" hidden title="The alert sounds of this display are off: see ARPA, Audible alarms"></span></div>
       <div id="cTgt"></div>
       <div class="cbtns cmenu"><button id="menuKey" title="All other controls: ARPA, AIS, radar, display, scenario, settings ..."><i class="ico">${ICON.menu}</i>MENU</button></div>
     </div>
@@ -474,15 +473,24 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
     put("ringsKey", ringsOn ? "ON" : "OFF");
     put("ringNote", ringsOn ? `every ${ringInterval(c.rangeNm)} NM` : "");
     const rows = alertRows(app);
-    const pending = rows.filter((x) => !x.acked && x.priority !== "caution");
-    const caution = rows.find((x) => x.priority === "caution");
-    const nextAlert = nextToAcknowledge(rows);
+    const shown = alertDisplay(rows);
+    const nextAlert = shown.flashing ? shown.shown : null;
     $("ackKey").classList.toggle("alarm", nextAlert?.priority === "alarm");
     $("ackKey").classList.toggle("warn", nextAlert !== null && nextAlert.priority !== "alarm");
-    put("cTopAlarm", nextAlert ? `<span class="${nextAlert.priority === "alarm" ? "no" : "wn"}">${pending.length > 1 ? `${pending.length} ALERTS: ` : ""}${nextAlert.priority.toUpperCase()}: ${nextAlert.text.replace(/</g, "&lt;")}</span>` : `${caution ? `<span class="cau">CAUTION: ${caution.text.replace(/</g, "&lt;")}</span>` : `<span class="cl">NO ALARM</span>`}`);
-    // The alert box is filled red for an alarm and orange for a warning; a caution is yellow, steady and silent.
-    const alertClass = nextAlert ? nextAlert.priority : caution ? "caution" : "";
+    const tone = shown.priority === "alarm" ? "no" : shown.priority === "warning" ? "wn" : shown.priority === "caution" ? "cau" : "cl";
+    put("cTopAlarm", `<span class="${tone}">${shown.text.replace(/</g, "&lt;")}</span>`);
+    // The alert box: red for an alarm, orange for a warning, yellow for a caution; flashing while unacknowledged,
+    // steady once acknowledged until the cause has gone (IEC 62288 Table 2).
+    const alertClass = `${shown.priority}${shown.flashing ? " un" : ""}`.trim();
     if ($("cTopAlarm").className !== alertClass) $("cTopAlarm").className = alertClass;
+    // A display whose alert sound is off (or not yet allowed by the browser) says so beside the alerts.
+    const snd = app.soundState ?? "on";
+    const sndText = snd === "off" ? "SOUND OFF" : snd === "waiting" && shown.flashing ? "NO SOUND: CLICK THE PAGE" : "";
+    const sndEl = document.getElementById("cSound");
+    if (sndEl) {
+      if (sndEl.textContent !== sndText) sndEl.textContent = sndText;
+      if (sndEl.hidden !== (sndText === "")) sndEl.hidden = sndText === "";
+    }
     // The page header: the ship's clock (UTC, date and time) and the state of the alerts.
     const hdrTime = document.getElementById("hdrTime");
     if (hdrTime) {
@@ -490,9 +498,8 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
       const hh = (n: number): string => String(n).padStart(2, "0");
       put("hdrTime", `${hh(utc.getUTCHours())}:${hh(utc.getUTCMinutes())}:${hh(utc.getUTCSeconds())}`);
       put("hdrDate", `${utc.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][utc.getUTCMonth()]} ${utc.getUTCFullYear()} UTC`);
-      const st = nextAlert ? (nextAlert.priority === "alarm" ? "alarm" : "warning") : caution ? "caution" : "ok";
-      const word = st === "ok" ? "No Alarms" : `${pending.length > 1 ? `${pending.length} ` : ""}${st === "alarm" ? "ALARM" : st === "warning" ? "WARNING" : "CAUTION"}`;
-      put("hdrAlarm", `<i class="dot"></i><span>${word}</span>`);
+      const st = `${shown.priority || "ok"}${shown.flashing ? " un" : ""}`;
+      put("hdrAlarm", `<i class="dot"></i><span>${shown.header}</span>`);
       if ($("hdrAlarm").className !== st) $("hdrAlarm").className = st;
     }
     $("radarSb").classList.toggle("stby", app.radarStandby);

@@ -5,7 +5,8 @@
  *
  * A column is drawn at scale z with CSS `zoom` (`--z`, see .ccolumn in index.template.html). Both columns get the same
  * scale, so that the text is the same size on both sides. The scale is worked out again when the window changes size,
- * and made smaller (never larger) when a panel grows, so that the screen does not jump while it is used.
+ * and made smaller (never larger) when a panel grows (watched with a ResizeObserver, so that the constant changes of the
+ * readouts cost nothing), so that the screen does not jump while it is used.
  */
 
 /** Smallest and largest scale. The smallest keeps the text readable; the largest keeps a very tall window sensible. */
@@ -101,9 +102,10 @@ export function initFitColumns(): void {
   fitColumns();
   void document.fonts?.ready.then(() => fitColumns());
   window.addEventListener("resize", () => later(fitColumns, 150));
-  // Readouts change many times a second: check at most every 0.5 s, not after every change.
+  // A panel that grows (a target selected, a list filled in) may no longer fit: watch the panels' sizes, not every
+  // change of text (readouts change many times a second), and check at most every 0.5 s.
   let pending = false;
-  const mo = new MutationObserver(() => {
+  const ro = new ResizeObserver(() => {
     if (pending) return;
     pending = true;
     setTimeout(() => {
@@ -111,8 +113,10 @@ export function initFitColumns(): void {
       refitDown();
     }, 500);
   });
-  // The columns are built after this starts: watch the whole working area, not the columns themselves.
-  mo.observe(document.querySelector("main") ?? document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+  for (const c of document.querySelectorAll(".ccolumn")) {
+    ro.observe(c);
+    for (const panel of c.children) ro.observe(panel);
+  }
   // Once more when the page has settled (the panels filled in), and whenever the start dialog is closed.
   requestAnimationFrame(() => fitColumns());
   setTimeout(fitColumns, 1200);

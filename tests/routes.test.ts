@@ -129,7 +129,9 @@ describe("target routes (engine)", () => {
       expect(Number.isFinite(t.pos.e) && Number.isFinite(t.pos.n)).toBe(true);
       expect(t.route!.next).toBeGreaterThanOrEqual(10); // 10 kn for an hour covers at least half of the 12 NM zig-zag
     }
-    expect(ms).toBeLessThan(5000); // an hour of simulated time for 100 ships; generous for slow machines
+    // An hour of simulated time for 100 ships takes about 2 s on an ordinary PC. The limit catches a gross slow-down
+    // (an hour must stay far faster than real time) without failing when the machine is busy with other tests.
+    expect(ms).toBeLessThan(20000);
   });
 });
 
