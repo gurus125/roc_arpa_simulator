@@ -676,7 +676,7 @@ Eight ships around own ship (000° at 12 knots); several are on collision course
 Marked: every ship passed at 1 NM or more (20 points); action in ample time, that is, while the critical ship was still 4 NM off or 12 minutes from her closest approach (20); action large enough, an alteration of 30° or more (20). Total 60. The notes the report gives about the collision regulations are advice and carry no points.
 
 !!! placeholder "Placeholder"
-    Every limit and every number of points in the six ROC exercises is a placeholder: the tolerances of the plot, the 0.15 NM of a fix, the 30° of the angle of cut, the 0.4 NM of the channel, the 4 NM and 12 minutes of "ample time". A time limit cannot be set for an ROC exercise, and the instructor cannot take one back in time (it can be reset).
+    Every limit and every number of points in the six ROC exercises is a placeholder: the tolerances of the plot, the 0.15 NM of a fix, the 30° of the angle of cut, the 0.4 NM of the channel, the 4 NM and 12 minutes of "ample time". The figures above are the starting values: the institute can set its own under Scoring settings ({ref:scoring-settings}), and the screen shows those in force. A time limit cannot be set for an ROC exercise (the heavy traffic exercise keeps its own 40 minutes), and the instructor cannot take one back in time (it can be reset).
 
 # How the marking works {#marking}
 
@@ -703,13 +703,13 @@ These are the values the simulator starts with. The instructor changes them unde
 |---|---|---|
 | CPA | ±0.5 NM | Every CPA reported |
 | TCPA | ±2 min | Every TCPA reported |
-| Course | ±7° | True courses of targets; the course to steer of exercise 27 |
+| Course | ±7° | True courses of targets |
 | Speed | ±1.5 kn | True speeds of targets |
 | Range | ±0.5 NM | Ranges and bow crossing range |
 | Gyro error | ±1° | Exercise 8 |
 | Drift and log | ±0.7 kn | Drift of a current, rate of a stream |
 | Set | ±15° | Set of a current or stream |
-| Radar bearing and course to steer | ±3° | Bearings by EBL and courses to steer in exercises 10, 11, 23 and 24 |
+| Radar bearing and course to steer | ±3° | Bearings by EBL and courses to steer in exercises 10, 11, 23, 24, 27, 31 and 33 |
 | Substantial turn | 30° | "Large enough to be readily apparent" |
 | Substantial speed cut | to 50% or less | The same, by speed |
 | Pass mark | none | |

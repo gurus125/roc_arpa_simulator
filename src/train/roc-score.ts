@@ -1,17 +1,18 @@
 import { SetDrift } from "../core/current";
 import { World } from "../engine/index";
 import {
-  ClearingReport, ExerciseDef, ExerciseKind, FixResult, PilotageReport, PlotAnswerInput, PlotReport, ROC_PLACEHOLDERS, RocSession, SetDriftReport,
+  ClearingReport, ExerciseDef, ExerciseKind, FixResult, PilotageReport, PlotAnswerInput, PlotReport, ROC_LIMITS, RocLimits, RocSession, SetDriftReport,
   SituationAnswer, TrafficReport, evaluateClearing, evaluatePilotage, evaluateTraffic,
 } from "../roc/index";
 import { ExerciseResult, ResultItem, ScoringConfig, TaskCriterion } from "./session";
 import { ChecklistItem, sheetHtml } from "./assess";
+import type { SessionRecord } from "./record";
 
 /**
  * Points for the six ROC exercises. Until now each gave a written report and no points, so it could not count
- * in an examination total. The points are worked from the SAME report the trainee sees, with the limits of
- * ROC_PLACEHOLDERS, and the list of marked items comes from one table, so the exercise sheet and the marking
- * cannot differ.
+ * in an examination total. The points are worked from the SAME report the trainee sees, with the limits in force
+ * (rocLimits: the scoring settings' `roc` block, else the placeholders of ROC_PLACEHOLDERS), and the list of marked
+ * items comes from one table, so the exercise sheet and the marking cannot differ.
  *
  * To be fair, what counts for the plot, the fix and the set and drift is the FIRST check: the report shows the
  * real values, so a second check could simply copy them.
@@ -19,6 +20,11 @@ import { ChecklistItem, sheetHtml } from "./assess";
  * Every limit and every number of points is a PLACEHOLDER for the institute to replace. In the traffic exercise
  * the notes about the collision regulations stay advice for the instructor and carry no points.
  */
+
+/** The ROC limits in force with these scoring settings: the institute's where it has set them, else the placeholders. A new object. */
+export function rocLimits(cfg: ScoringConfig): RocLimits {
+  return { ...ROC_LIMITS, ...(cfg.roc ?? {}) };
+}
 
 /** What was marked on the first check, and by whom. */
 export interface RocMarked {
@@ -52,7 +58,6 @@ interface RocItem {
 }
 
 const NOT_ANSWERED = "not answered";
-const P = ROC_PLACEHOLDERS;
 const yesNo = (b: boolean): string => (b ? "yes" : "no");
 
 const SITUATION: Record<SituationAnswer, string> = {
@@ -71,7 +76,7 @@ const plotNumber = (id: string, label: string, field: "relativeCourse" | "relati
 
 const aspectText = (a: number | null | undefined): string => (a === null ? "none (the ship is stopped)" : a === undefined ? "not given" : `${a < 0 ? "Red" : "Green"} ${Math.abs(Math.round(a))}°`);
 
-const fixItem = (id: string, label: string, group: number): RocItem => ({
+const fixItem = (P: RocLimits, id: string, label: string, group: number): RocItem => ({
   id, label, kind: "number", limit: `${P.fixErrorNm} NM`, criterion: `A fix from two charted objects or more, within ${P.fixErrorNm} NM of the real position, as it stood when first completed`,
   mark: (r) => {
     const f = r.fixes[group];
@@ -80,14 +85,15 @@ const fixItem = (id: string, label: string, group: number): RocItem => ({
   },
 });
 
-const ITEMS: Record<ExerciseKind, RocItem[]> = {
+/** The marked items of each ROC exercise, with these limits. */
+const itemsWith = (P: RocLimits): Record<ExerciseKind, RocItem[]> => ({
   plot: [
-    plotNumber("relC", "Relative course", "relativeCourse", `±${P.plotTolerances.courseDeg}°`, 0),
-    plotNumber("relS", "Relative speed", "relativeSpeed", `±${P.plotTolerances.speedKn} kn`, 1),
-    plotNumber("trueC", "True course of the other ship", "trueCourse", `±${P.plotTolerances.courseDeg}°`, 0),
-    plotNumber("trueS", "True speed of the other ship", "trueSpeed", `±${P.plotTolerances.speedKn} kn`, 1),
-    plotNumber("cpa", "CPA", "cpa", `±${P.plotTolerances.cpaNm} NM`, 2),
-    plotNumber("tcpa", "TCPA", "tcpaMinutes", `±${P.plotTolerances.tcpaMinutes} min`, 1),
+    plotNumber("relC", "Relative course", "relativeCourse", `±${P.plotCourseDeg}°`, 0),
+    plotNumber("relS", "Relative speed", "relativeSpeed", `±${P.plotSpeedKn} kn`, 1),
+    plotNumber("trueC", "True course of the other ship", "trueCourse", `±${P.plotCourseDeg}°`, 0),
+    plotNumber("trueS", "True speed of the other ship", "trueSpeed", `±${P.plotSpeedKn} kn`, 1),
+    plotNumber("cpa", "CPA", "cpa", `±${P.plotCpaNm} NM`, 2),
+    plotNumber("tcpa", "TCPA", "tcpaMinutes", `±${P.plotTcpaMin} min`, 1),
     {
       id: "aspect", label: "Aspect at the last observation", kind: "number", limit: `±${P.aspectToleranceDeg}°`, criterion: `Your value within ±${P.aspectToleranceDeg}° of the real aspect, on the first check`,
       mark: (r) => {
@@ -116,7 +122,7 @@ const ITEMS: Record<ExerciseKind, RocItem[]> = {
     },
   ],
   fix: [
-    fixItem("fix", "Position by radar", 1),
+    fixItem(P, "fix", "Position by radar", 1),
     {
       id: "cut", label: "Angle of cut of the position lines", kind: "outcome", limit: `${P.minAngleOfCut}°`, criterion: `Judged from the first fix: the position lines cross at ${P.minAngleOfCut}° or more`,
       mark: (r) => {
@@ -127,8 +133,8 @@ const ITEMS: Record<ExerciseKind, RocItem[]> = {
     },
   ],
   setdrift: [
-    fixItem("fix1", "First fix", 1),
-    fixItem("fix2", "Second fix", 2),
+    fixItem(P, "fix1", "First fix", 1),
+    fixItem(P, "fix2", "Second fix", 2),
     {
       id: "set", label: "Set of the current", kind: "number", limit: `±${P.setToleranceDeg}°`, criterion: `Your value within ±${P.setToleranceDeg}° of the real set, on the first check`,
       mark: (r) => {
@@ -232,13 +238,26 @@ const ITEMS: Record<ExerciseKind, RocItem[]> = {
       },
     },
   ],
-};
+});
 
 const pointsOf = (kind: ResultItem["kind"], cfg: ScoringConfig): number => (kind === "outcome" ? cfg.points.safety : kind === "action" ? cfg.points.action : cfg.points.question);
 
 /** The marked items of a ROC exercise, as on its exercise sheet. */
 export function rocCriteria(kind: ExerciseKind, cfg: ScoringConfig): TaskCriterion[] {
-  return ITEMS[kind].map((i) => ({ id: i.id, label: i.label, kind: i.kind, criterion: i.criterion, limit: i.limit, points: pointsOf(i.kind, cfg) }));
+  return itemsWith(rocLimits(cfg))[kind].map((i) => ({ id: i.id, label: i.label, kind: i.kind, criterion: i.criterion, limit: i.limit, points: pointsOf(i.kind, cfg) }));
+}
+
+/**
+ * The time allowed for a ROC exercise, minutes: its own duration (the heavy traffic exercise ends by itself after it),
+ * or null. The station offers no time limit of its own for the ROC exercises.
+ */
+export function rocTimeLimitMin(ex: Pick<ExerciseDef, "durationSec">): number | null {
+  return ex.durationSec === undefined ? null : ex.durationSec / 60;
+}
+
+/** The criteria and limits a ROC exercise is being marked with, to keep in its record (as criteriaSnapshot for the others). */
+export function rocCriteriaSnapshot(ex: Pick<ExerciseDef, "id" | "durationSec">, cfg: ScoringConfig, atIso: string): NonNullable<SessionRecord["criteria"]> {
+  return { atIso, rows: rocCriteria(ex.id, cfg), passPercent: cfg.passPercent, timeLimitMin: rocTimeLimitMin(ex) };
 }
 
 /** Questions for the debrief of each ROC exercise. */
@@ -276,7 +295,7 @@ export const ROC_DEBRIEF: Record<ExerciseKind, string[]> = {
 export function rocSheetHtml(ex: ExerciseDef, cfg: ScoringConfig, checklist: ChecklistItem[]): string {
   return sheetHtml({
     heading: `ROC: ${ex.name}`, aim: ex.description, refs: null, briefing: ex.steps, rows: rocCriteria(ex.id, cfg),
-    timeLimitMin: ex.durationSec === undefined ? null : ex.durationSec / 60, safeNm: ex.safePassingNm, debrief: ROC_DEBRIEF[ex.id],
+    timeLimitMin: rocTimeLimitMin(ex), safeNm: ex.safePassingNm, debrief: ROC_DEBRIEF[ex.id],
     note: ex.id === "plot" || ex.id === "setdrift" || ex.id === "fix"
       ? "The answers marked are those of the first check, and a fix is marked as it stands when first completed (two charted objects): the report then shows the real values."
       : ex.id === "traffic" ? "The notes the report gives about the collision regulations are advice for the instructor and carry no points." : "",
@@ -285,7 +304,7 @@ export function rocSheetHtml(ex: ExerciseDef, cfg: ScoringConfig, checklist: Che
 
 /** The marked result of a ROC exercise from its reports. */
 export function rocResultFrom(ex: Pick<ExerciseDef, "id" | "name">, simSeconds: number, reports: RocReports, cfg: ScoringConfig): ExerciseResult {
-  const items: ResultItem[] = ITEMS[ex.id].map((i) => {
+  const items: ResultItem[] = itemsWith(rocLimits(cfg))[ex.id].map((i) => {
     const m = i.mark(reports);
     const max = pointsOf(i.kind, cfg);
     const item: ResultItem = { id: i.id, label: i.label, kind: i.kind, student: m.student, correct: m.correct, ok: m.ok, points: m.ok ? max : 0, max };
@@ -303,7 +322,11 @@ export function rocResultFrom(ex: Pick<ExerciseDef, "id" | "name">, simSeconds: 
   };
 }
 
-/** The marked result of a ROC exercise at its end. */
+/**
+ * The marked result of a ROC exercise at its end. The reports are worked with the session's limits and the items
+ * with `cfg`'s: start the session with rocLimits of the same settings (as the display does), so that both are the
+ * limits in force when the exercise started.
+ */
 export function rocResult(s: RocSession, w: World, marked: RocMarked, cfg: ScoringConfig): ExerciseResult {
   const reports: RocReports = { ...marked };
   if (s.ex.id === "clearing") reports.clearing = evaluateClearing(s, s.charted, s.ex, w.hazards);

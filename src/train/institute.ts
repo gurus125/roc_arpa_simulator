@@ -1,4 +1,5 @@
 import { PLACEHOLDER_SCORING, SETUP_LIMITS, ScoringConfig } from "./session";
+import { ROC_LIMITS, RocLimits } from "../roc/index";
 
 /**
  * The institute profile: what one institute sets once, at installation, so that the same build can be sold to
@@ -46,6 +47,7 @@ const num = (x: unknown): x is number => typeof x === "number" && Number.isFinit
 const SCORING_NUMBERS = ["substantialTurnDeg", "substantialSpeedCut"] as const;
 const TOL_KEYS = Object.keys(PLACEHOLDER_SCORING.tol) as (keyof ScoringConfig["tol"])[];
 const POINT_KEYS = Object.keys(PLACEHOLDER_SCORING.points) as (keyof ScoringConfig["points"])[];
+const ROC_KEYS = Object.keys(ROC_LIMITS) as (keyof RocLimits)[];
 
 /**
  * Read a profile from parsed JSON. Returns the profile, or the list of what is wrong with it: a profile with any
@@ -72,7 +74,7 @@ export function parseInstituteProfile(x: unknown): { profile: InstituteProfile; 
 function scoringErrors(s: unknown): string[] {
   const out: string[] = [];
   if (!isObj(s)) return [`"scoring" must be an object.`];
-  const known = new Set(["tol", "points", "passPercent", ...SCORING_NUMBERS, "setup", "timeLimits"]);
+  const known = new Set(["tol", "points", "passPercent", ...SCORING_NUMBERS, "setup", "roc", "timeLimits"]);
   for (const k of Object.keys(s)) if (!known.has(k)) out.push(`Unknown field "scoring.${k}".`);
   const positive = (where: string, o: unknown, keys: readonly string[]): void => {
     if (o === undefined) return;
@@ -90,6 +92,7 @@ function scoringErrors(s: unknown): string[] {
   for (const k of SCORING_NUMBERS) if (s[k] !== undefined && (!num(s[k]) || (s[k] as number) < 0)) out.push(`"scoring.${k}" must be a number, 0 or more.`);
   if (s.passPercent !== undefined && s.passPercent !== null && (!num(s.passPercent) || s.passPercent < 0 || s.passPercent > 100)) out.push(`"scoring.passPercent" must be a percentage from 0 to 100, or null.`);
   if (s.setup !== undefined) positive("scoring.setup", s.setup, ["speckleMin", "speckleMax", "tuningTol", "minBrilliance", "clutterZero"]);
+  if (s.roc !== undefined) positive("scoring.roc", s.roc, ROC_KEYS);
   if (s.timeLimits !== undefined) {
     if (!isObj(s.timeLimits)) out.push(`"scoring.timeLimits" must be an object of minutes by exercise id.`);
     else for (const [k, v] of Object.entries(s.timeLimits)) if (v !== null && (!num(v) || v <= 0)) out.push(`"scoring.timeLimits.${k}" must be minutes, more than 0, or null.`);
@@ -107,6 +110,7 @@ export function profileScoring(p: InstituteProfile | null, base: ScoringConfig =
   if (s.passPercent !== undefined) out.passPercent = s.passPercent;
   for (const k of SCORING_NUMBERS) if (s[k] !== undefined) out[k] = s[k]!;
   if (s.setup) out.setup = { ...(out.setup ?? SETUP_LIMITS), ...s.setup };
+  if (s.roc) out.roc = { ...ROC_LIMITS, ...(out.roc ?? {}), ...s.roc };
   if (s.timeLimits) out.timeLimits = { ...(out.timeLimits ?? {}), ...(s.timeLimits as Record<string, number | null>) };
   return out;
 }

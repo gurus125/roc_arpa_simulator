@@ -5,12 +5,14 @@ import { Answer, AnswerCheck, PLACEHOLDER_TOLERANCES, Tolerances, checkAnswer } 
 import { PositionLine, combineFixes, fixFromPositionLines, fixFromRangeBearing, angleOfCut, positionLineDirection, runOn, setDriftFromFixes } from "../core/nav";
 import { SetDrift } from "../core/current";
 import { classifyEncounter, ColregHint } from "../core/colreg";
-import { ChartedObject, RocObservation, RocSession, TruthSnapshot, TargetEncounter } from "./session";
+// Types only: session.ts takes ROC_LIMITS from this file.
+import type { ChartedObject, RocObservation, RocSession, TruthSnapshot, TargetEncounter } from "./session";
 import { ExerciseDef } from "./exercises";
 
 /**
- * PLACEHOLDER limits. The academy handouts give no pass marks or accuracy limits. Replace these
- * with the figures from the approved DG Shipping documents or the instructor's marking scheme.
+ * PLACEHOLDER limits. The academy handouts give no pass marks or accuracy limits. The institute replaces the
+ * marking limits among them with its own in the scoring settings or the institute profile (RocLimits, below),
+ * from the approved DG Shipping documents or its marking scheme; these stay the starting values.
  */
 export const ROC_PLACEHOLDERS = {
   plotTolerances: PLACEHOLDER_TOLERANCES,
@@ -32,6 +34,59 @@ export const ROC_PLACEHOLDERS = {
   /** Plot residual above which points are not on one straight line, NM. */
   plotResidualNm: 0.1,
 };
+
+/**
+ * The limits the six ROC exercises are marked with, which the institute can set (ScoringConfig.roc: the station's
+ * scoring settings and the institute profile's `scoring.roc`). Each starts at its placeholder in ROC_PLACEHOLDERS
+ * (the plot tolerances at PLACEHOLDER_TOLERANCES); ROC_LIMITS holds those starting values. The straight-line check of
+ * the plot is not among them: it gives a warning and no points.
+ */
+export interface RocLimits {
+  /** Plotting: largest error of the relative and the true course, degrees. */
+  plotCourseDeg: number;
+  /** Plotting: largest error of the relative and the true speed, knots. */
+  plotSpeedKn: number;
+  /** Plotting: largest error of the CPA, NM. */
+  plotCpaNm: number;
+  /** Plotting: largest error of the TCPA, minutes. */
+  plotTcpaMin: number;
+  /** Plotting: largest error of the reported aspect, degrees. */
+  aspectToleranceDeg: number;
+  /** Position fixing, set and drift: largest distance of a fix from the true position, NM. */
+  fixErrorNm: number;
+  /** Position fixing: least angle of cut of the position lines, degrees. */
+  minAngleOfCut: number;
+  /** Set and drift: largest error of the set, degrees, and of the drift, knots. */
+  setToleranceDeg: number;
+  driftToleranceKn: number;
+  /** Blind pilotage: largest cross-track error, NM. */
+  pilotageXteLimitNm: number;
+  /** Heavy traffic: least first alteration of course that is large enough, degrees. */
+  minAlterationDeg: number;
+  /** Heavy traffic: the first action is late only when the critical ship is closer than this (NM) and nearer her CPA than this (minutes). */
+  minActionRangeNm: number;
+  minActionTcpaMin: number;
+}
+
+/** The starting values of the ROC limits: the placeholders, unchanged. */
+export const ROC_LIMITS: RocLimits = {
+  plotCourseDeg: ROC_PLACEHOLDERS.plotTolerances.courseDeg,
+  plotSpeedKn: ROC_PLACEHOLDERS.plotTolerances.speedKn,
+  plotCpaNm: ROC_PLACEHOLDERS.plotTolerances.cpaNm,
+  plotTcpaMin: ROC_PLACEHOLDERS.plotTolerances.tcpaMinutes,
+  aspectToleranceDeg: ROC_PLACEHOLDERS.aspectToleranceDeg,
+  fixErrorNm: ROC_PLACEHOLDERS.fixErrorNm,
+  minAngleOfCut: ROC_PLACEHOLDERS.minAngleOfCut,
+  setToleranceDeg: ROC_PLACEHOLDERS.setToleranceDeg,
+  driftToleranceKn: ROC_PLACEHOLDERS.driftToleranceKn,
+  pilotageXteLimitNm: ROC_PLACEHOLDERS.pilotageXteLimitNm,
+  minAlterationDeg: ROC_PLACEHOLDERS.minAlterationDeg,
+  minActionRangeNm: ROC_PLACEHOLDERS.minActionRangeNm,
+  minActionTcpaMin: ROC_PLACEHOLDERS.minActionTcpaMin,
+};
+
+/** The plot tolerances of a set of ROC limits, as the answer check takes them. */
+export const plotTolerancesOf = (l: RocLimits): Tolerances => ({ courseDeg: l.plotCourseDeg, speedKn: l.plotSpeedKn, cpaNm: l.plotCpaNm, tcpaMinutes: l.plotTcpaMin });
 
 export interface Message {
   level: "error" | "warn" | "info";
@@ -117,8 +172,9 @@ export function evaluatePlot(
   observations: RocObservation[],
   student: PlotAnswerInput | null,
   safePassingNm: number,
-  tol: Tolerances = ROC_PLACEHOLDERS.plotTolerances,
+  limits: RocLimits = ROC_LIMITS,
 ): PlotReport {
+  const tol = plotTolerancesOf(limits);
   const messages: Message[] = [];
   const fail = (text: string): PlotReport => {
     messages.push({ level: "error", text });
@@ -184,7 +240,7 @@ export function evaluatePlot(
     report.riskOk = student.risk === truthRisk;
     report.situationOk = student.risk === truthRisk && (!truthRisk || student.situation === truthSituation);
     if (student.aspect !== undefined) {
-      const near = (ref: number | null): boolean => ref !== null && Math.abs(angleDiffDeg(student.aspect!, ref)) <= ROC_PLACEHOLDERS.aspectToleranceDeg;
+      const near = (ref: number | null): boolean => ref !== null && Math.abs(angleDiffDeg(student.aspect!, ref)) <= limits.aspectToleranceDeg;
       report.aspectVsPlotOk = near(analysis.aspect);
       report.aspectVsTruthOk = near(truthAspect);
     }
@@ -207,7 +263,7 @@ export interface FixResult {
   ok?: boolean;
 }
 
-export function computeFix(obs: RocObservation[], charted: ChartedObject[], group: number): FixResult {
+export function computeFix(obs: RocObservation[], charted: ChartedObject[], group: number, limits: RocLimits = ROC_LIMITS): FixResult {
   const messages: Message[] = [];
   const mine = obs.filter((o) => o.group === group);
   const unmatched = mine.filter((o) => o.objectId === null || !charted.some((c) => c.id === o.objectId));
@@ -255,8 +311,8 @@ export function computeFix(obs: RocObservation[], charted: ChartedObject[], grou
     }
   }
   const errorNm = length(sub(pos, last.truth.ownPos));
-  const ok = errorNm <= ROC_PLACEHOLDERS.fixErrorNm;
-  if (cut < ROC_PLACEHOLDERS.minAngleOfCut) {
+  const ok = errorNm <= limits.fixErrorNm;
+  if (cut < limits.minAngleOfCut) {
     messages.push({ level: "warn", text: `Poor angle of cut (${cut.toFixed(0)}°). Choose position lines that cross more nearly at right angles.` });
   }
   const names = [...distinct].map((id) => charted.find((c) => c.id === id)!.name);
@@ -275,18 +331,18 @@ export interface SetDriftReport {
   studentVsTruth?: { setOk: boolean; driftOk: boolean };
 }
 
-const setOk = (a: number, b: number): boolean => Math.abs(angleDiffDeg(a, b)) <= ROC_PLACEHOLDERS.setToleranceDeg;
-const driftOk = (a: number, b: number): boolean => Math.abs(a - b) <= ROC_PLACEHOLDERS.driftToleranceKn;
-
 export function evaluateSetDrift(
   obs: RocObservation[],
   charted: ChartedObject[],
   truthCurrent: SetDrift,
   student: SetDrift | null,
+  limits: RocLimits = ROC_LIMITS,
 ): SetDriftReport {
+  const setOk = (a: number, b: number): boolean => Math.abs(angleDiffDeg(a, b)) <= limits.setToleranceDeg;
+  const driftOk = (a: number, b: number): boolean => Math.abs(a - b) <= limits.driftToleranceKn;
   const messages: Message[] = [];
-  const fix1 = computeFix(obs, charted, 1);
-  const fix2 = computeFix(obs, charted, 2);
+  const fix1 = computeFix(obs, charted, 1, limits);
+  const fix2 = computeFix(obs, charted, 2, limits);
   if (!fix1.valid || !fix2.valid) {
     messages.push({ level: "error", text: "You need two valid fixes (fix 1 and fix 2), each from at least two charted objects." });
     return { valid: false, messages, fix1, fix2 };
@@ -373,10 +429,10 @@ export interface PilotageReport {
   passed: boolean;
 }
 
-export function evaluatePilotage(session: RocSession): PilotageReport {
+export function evaluatePilotage(session: RocSession, limits: RocLimits = session.limits): PilotageReport {
   const log = session.log;
   const messages: Message[] = [];
-  const limit = ROC_PLACEHOLDERS.pilotageXteLimitNm;
+  const limit = limits.pilotageXteLimitNm;
   const rep: PilotageReport = {
     messages,
     grounded: log.grounded,
@@ -388,7 +444,7 @@ export function evaluatePilotage(session: RocSession): PilotageReport {
   };
   if (log.grounded) messages.push({ level: "error", text: "Own ship ran aground." });
   if (!log.reachedEnd) messages.push({ level: "warn", text: "The last waypoint was not reached." });
-  if (log.xteAbsMax > limit) messages.push({ level: "warn", text: `Maximum cross-track error ${log.xteAbsMax.toFixed(2)} NM is over the ${limit.toFixed(2)} NM limit (placeholder).` });
+  if (log.xteAbsMax > limit) messages.push({ level: "warn", text: `Maximum cross-track error ${log.xteAbsMax.toFixed(2)} NM is over the ${limit.toFixed(2)} NM limit (a placeholder unless the institute has set its own).` });
   rep.passed = !log.grounded && log.reachedEnd && log.xteAbsMax <= limit;
   if (rep.passed) messages.push({ level: "info", text: "Channel passage completed within the cross-track limit." });
   return rep;
@@ -424,7 +480,7 @@ export interface TrafficReport {
   allSafe: boolean;
 }
 
-export function evaluateTraffic(session: RocSession, safePassingNm: number): TrafficReport {
+export function evaluateTraffic(session: RocSession, safePassingNm: number, limits: RocLimits = session.limits): TrafficReport {
   const log = session.log;
   const adv: Message[] = [];
   const perTarget: TrafficTargetResult[] = log.initial.map((e: TargetEncounter) => {
@@ -468,13 +524,13 @@ export function evaluateTraffic(session: RocSession, safePassingNm: number): Tra
   }
   if (first) {
     if (first.tcpaToCritical !== null && first.rangeToCritical !== null) {
-      if (first.tcpaToCritical < ROC_PLACEHOLDERS.minActionTcpaMin && first.rangeToCritical < ROC_PLACEHOLDERS.minActionRangeNm) {
+      if (first.tcpaToCritical < limits.minActionTcpaMin && first.rangeToCritical < limits.minActionRangeNm) {
         adv.push({ level: "warn", text: `Late action: ${first.criticalTarget} was ${first.rangeToCritical.toFixed(1)} NM away, ${first.tcpaToCritical.toFixed(0)} min to CPA. COLREG Rule 8 asks for action in ample time.` });
       } else {
         adv.push({ level: "info", text: `Action taken in good time (${first.criticalTarget}: ${first.rangeToCritical.toFixed(1)} NM, ${first.tcpaToCritical.toFixed(0)} min to CPA).` });
       }
     }
-    if (first.kind === "course" && first.changeDeg < ROC_PLACEHOLDERS.minAlterationDeg) {
+    if (first.kind === "course" && first.changeDeg < limits.minAlterationDeg) {
       adv.push({ level: "warn", text: `The first alteration was only ${first.changeDeg.toFixed(0)}°. Rule 8 asks for action that is readily apparent to the other ship; a small alteration may not be noticed.` });
     }
     if (first.direction === "port") {

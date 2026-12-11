@@ -7,7 +7,7 @@ import { bowCrossing } from "../core/bcr";
 import { COASTAL, Scenario, World, ownCogSog, ownGroundVelocity } from "../engine/index";
 import { NAV_ARPA_EXERCISES } from "./nav-exercises";
 import {
-  ArpaExercise, ArpaTask, TaskCtx, judgeAction, judgeSafePassing, targetById, truthCpa, truthThroughWater,
+  ArpaExercise, ArpaTask, TaskCtx, judgeAction, safePassingTask, targetById, truthCpa, truthThroughWater,
 } from "./session";
 
 /**
@@ -248,8 +248,10 @@ const EX5: ArpaExercise = {
 };
 
 // ---------------------------------------------------------------- 6
+/** Exercise 6: passing distance, NM (a placeholder). The exercise's `safeNm`: the briefing, the questions and the marking take it from there. */
+const TRIAL_SAFE_NM = 2;
 const EX6: ArpaExercise = {
-  id: "arpa-6", number: 6, title: "Trial manoeuvre", rangeNm: 12, safeNm: 2,
+  id: "arpa-6", number: 6, title: "Trial manoeuvre", rangeNm: 12, safeNm: TRIAL_SAFE_NM,
   aim: "Use the trial manoeuvre to find an alteration that clears every target, then carry it out.",
   scenario: open("arpa-6", "ARPA 6: trial manoeuvre", { heading: 0, speed: 14 }, [
     ship(1, "Ship Q", 42, 9, 276, 13),
@@ -259,18 +261,18 @@ const EX6: ArpaExercise = {
   briefing: [
     "Visibility is good and the ships are in sight. Ship Q is crossing from starboard on a collision course: own ship gives way.",
     "Acquire all three ships. Switch the trial on (it starts with present course and speed).",
-    "Try alterations to starboard until every target clears by 2 NM or more. Check that the new course does not create a problem with Ship R.",
+    `Try alterations to starboard until every target clears by ${TRIAL_SAFE_NM} NM or more. Check that the new course does not create a problem with Ship R.`,
     "Answer the question, switch the trial off, then make the alteration with the Course control. Resume course when Ship Q is past and clear.",
   ],
   tasks: [
     { id: "acq", kind: "action", prompt: "All three ships tracked", done: allTracked([1, 2, 3]) },
     { id: "trial", kind: "action", prompt: "Trial manoeuvre used", done: (c) => c.obs.trialUsed },
     {
-      id: "alt", kind: "number", prompt: "Smallest alteration to starboard, to the nearest 10°, made now, that clears every ship by 2 NM", unit: "°",
-      truth: (c) => (c.obs.manoeuvre ? null : minimalStarboardAlteration(c.w, 2)), tol: () => 10,
+      id: "alt", kind: "number", prompt: `Smallest alteration to starboard, to the nearest 10°, made now, that clears every ship by ${TRIAL_SAFE_NM} NM`, unit: "°",
+      truth: (c) => (c.obs.manoeuvre ? null : minimalStarboardAlteration(c.w, EX6.safeNm)), tol: () => 10,
     },
     { id: "act", kind: "outcome", prompt: "Action taken, large enough to be readily apparent (timing: the assessor judges)", judge: judgeAction(false) },
-    { id: "safe", kind: "outcome", prompt: "Every ship passed at 2 NM or more", judge: (c) => judgeSafePassing(EX6)(c), rule: (cfg) => judgeSafePassing(EX6).rule?.(cfg) ?? "" },
+    safePassingTask(() => EX6, `Every ship passed at ${TRIAL_SAFE_NM} NM or more`),
   ],
   script: [],
   debrief: [
@@ -360,8 +362,10 @@ const EX8: ArpaExercise = {
 };
 
 // ---------------------------------------------------------------- 9
+/** Exercise 9: passing distance, NM (a placeholder). The exercise's `safeNm`: the marked item and the marking take it from there. */
+const FOG_SAFE_NM = 2;
 const EX9: ArpaExercise = {
-  id: "arpa-9", number: 9, title: "Collision avoidance in restricted visibility", rangeNm: 12, safeNm: 2,
+  id: "arpa-9", number: 9, title: "Collision avoidance in restricted visibility", rangeNm: 12, safeNm: FOG_SAFE_NM,
   aim: "Make a full appraisal of several ships by ARPA and take action that complies with Rule 19.",
   scenario: open(
     "arpa-9", "ARPA 9: restricted visibility", { heading: 0, speed: 12 },
@@ -384,7 +388,7 @@ const EX9: ArpaExercise = {
     { id: "who", kind: "choice", prompt: "With which ship is a close-quarters situation developing (smallest CPA)?", choices: ["Ship X", "Ship Y", "Ship Z", "Ship AA"], correct: (c) => (c.obs.manoeuvre ? 0 : mostDangerous(c, [1, 2, 3, 4])) },
     { id: "trial", kind: "action", prompt: "Trial manoeuvre used before acting", done: (c) => c.obs.trialUsed },
     { id: "act", kind: "outcome", prompt: "Action complied with Rule 19(d) and was large enough (Rule 8)", judge: judgeAction(true) },
-    { id: "safe", kind: "outcome", prompt: "Every ship passed at 2 NM or more", judge: (c) => judgeSafePassing(EX9)(c), rule: (cfg) => judgeSafePassing(EX9).rule?.(cfg) ?? "" },
+    safePassingTask(() => EX9, `Every ship passed at ${FOG_SAFE_NM} NM or more`),
   ],
   script: [],
   debrief: [

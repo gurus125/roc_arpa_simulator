@@ -1,4 +1,5 @@
 import { Scenario } from "../engine/index";
+import { ROC_LIMITS } from "../roc/index";
 import { Observation, SessionRecord } from "./record";
 import { ScoringConfig } from "./session";
 import { defaultScoring } from "./institute";
@@ -139,6 +140,17 @@ const isRecord = (r: unknown): r is SessionRecord => {
 
 export const pairKey = (students: string[]): string => [...students].map((s) => s.trim().toLowerCase()).filter(Boolean).sort().join(" + ");
 
+/**
+ * Scoring settings that were saved (in this browser, a backup or on the classroom server) laid over the starting
+ * values: tolerances, points and ROC limits added in later versions keep their starting values, and settings saved
+ * before the ROC limits existed take the starting ones.
+ */
+export function mergeScoring(def: ScoringConfig, saved: Partial<ScoringConfig>): ScoringConfig {
+  const out: ScoringConfig = { ...def, ...saved, tol: { ...def.tol, ...(saved.tol ?? {}) }, points: { ...def.points, ...(saved.points ?? {}) } };
+  if (saved.roc) out.roc = { ...ROC_LIMITS, ...(def.roc ?? {}), ...saved.roc };
+  return out;
+}
+
 export class Store {
   data: StoreData;
   private kv: KeyValue | null;
@@ -151,10 +163,8 @@ export class Store {
       if (raw) {
         const d = JSON.parse(raw) as Partial<StoreData>;
         if (d && d.version === 1) {
-          // Tolerances and points added in later versions keep their placeholders.
-          const def = emptyStore().scoring;
-          const sc: Partial<ScoringConfig> = d.scoring ?? {};
-          this.data = { ...emptyStore(), ...d, scoring: { ...def, ...sc, tol: { ...def.tol, ...(sc.tol ?? {}) }, points: { ...def.points, ...(sc.points ?? {}) } } };
+          // Tolerances, points and limits added in later versions keep their starting values.
+          this.data = { ...emptyStore(), ...d, scoring: mergeScoring(emptyStore().scoring, d.scoring ?? {}) };
         }
       }
     } catch {
@@ -274,10 +284,9 @@ export class Store {
     const x = s as Partial<ClassState> | null;
     if (!x || !Array.isArray(x.batches) || !x.batches.every((b) => b && typeof b.id === "string" && typeof b.name === "string" && Array.isArray(b.students) && Array.isArray(b.assigned))) return false;
     const def = emptyStore();
-    const sc: Partial<ScoringConfig> = x.scoring ?? {};
     const d = this.data;
     d.batches = x.batches;
-    d.scoring = { ...def.scoring, ...sc, tol: { ...def.scoring.tol, ...(sc.tol ?? {}) }, points: { ...def.scoring.points, ...(sc.points ?? {}) } };
+    d.scoring = mergeScoring(def.scoring, x.scoring ?? {});
     d.pairSeconds = x.pairSeconds && typeof x.pairSeconds === "object" ? x.pairSeconds : {};
     d.maxStudentsPerDisplay = typeof x.maxStudentsPerDisplay === "number" ? Math.min(4, Math.max(1, Math.round(x.maxStudentsPerDisplay))) : def.maxStudentsPerDisplay;
     d.targetHoursPerPair = typeof x.targetHoursPerPair === "number" ? x.targetHoursPerPair : null;

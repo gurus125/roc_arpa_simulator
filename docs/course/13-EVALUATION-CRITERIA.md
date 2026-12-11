@@ -55,9 +55,10 @@ marks of the written test, are evidence for that decision. They do not make it.
 An examination counts as passed on the score only when every part is finished and the pass mark is
 reached over all parts (M1; `src/train/marking.ts`, `examTotal`).
 
-Values in part 1 of the form (M1 to M53) are entered at the station or in the institute profile.
-Values in part 2 (M54 to M136) are fixed in the program. A different figure needs a software change
-and a new version. This includes every tolerance of the six ROC exercises.
+Values in part 1 of the form (M1 to M66) are entered at the station or in the institute profile.
+This includes every tolerance and limit of the six ROC exercises (M54 to M66). Values in part 2
+(M67 to M136) are fixed in the program. A different figure needs a software change and a new
+version.
 
 ## 3. ARPA course
 
@@ -195,7 +196,8 @@ Program placeholder: none (the oral is outside the simulator).
 | Pass mark | Percentage of points (the ROC plotting exercise is worth 90 points with the program's points) | M1 | [institute to set] % | none |
 
 Note: the ROC tolerances differ from the ARPA ones (for example CPA 0.2 NM against 0.5 NM, course 3°
-against 7°). Both are placeholders. The ROC ones can be changed only by a software change.
+against 7°). Both are placeholders, and the institute sets both, at the station or in the institute
+profile.
 
 ### 4.3 Part R3: practical demonstration
 
@@ -275,12 +277,12 @@ the program. How they count towards the result is part of the overall pass rule 
 
 | Form row | Examination | Institute's parts | Program placeholder, not a recommendation |
 |---|---|---|---|
-| M149 | ROC practical examination | [institute to set] | 22, 13, 15, ROC position fixing, 10 |
-| M150 | ARPA practical examination | [institute to set] | 1, 5, 6, 8, 31 |
+| M149 | ROC practical examination | [institute to set] | 22, ROC plotting, 13, 15, ROC position fixing, 10 |
+| M150 | ARPA practical examination | [institute to set] | 22, 23, 24, 1, 5 |
 
-The program's ARPA parts do not cover display set-up (22), own ship's position (23) or parallel
-indexing (10, 24), which are Circular 5/2004 demonstration items. See `03-ASSESSMENT-PROCEDURE.md`,
-section 8.2.
+The program's ARPA parts cover each Circular 5/2004 demonstration item: display set-up (22), own
+ship's position (23), parallel indexing (24) and target information from the ARPA (1, 5). They are
+still a placeholder, not from any syllabus. See `03-ASSESSMENT-PROCEDURE.md`, section 8.2.
 
 ## 8. Approval
 

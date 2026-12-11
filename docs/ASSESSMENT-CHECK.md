@@ -51,7 +51,8 @@ and none has been tried with trainees.
    group (`traineeConflicts`): more No than Yes about that trainee, fewer than half of the own
    answers right, or never at the controls with nothing observed.
 3. **The points of the ROC exercises** (`rocCriteria`): a value or a choice 10, an action 10, an
-   outcome 20, as in the other exercises; the limits are those of `ROC_PLACEHOLDERS`. The first
+   outcome 20, as in the other exercises; the limits are those in force when the exercise starts
+   (the "ROC" fields of the scoring settings, which start at `ROC_PLACEHOLDERS`). The first
    check of the answers counts, and a fix is marked when first completed with two charted objects.
 4. **The debrief questions** (`debriefPack`): one for each of the first three moments flagged NOW,
    one about the first action or the lack of one, one for each of the first two outcomes not met,

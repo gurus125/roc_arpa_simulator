@@ -5,7 +5,7 @@ import { advanceLeg, routeLegs } from "../core/route";
 import { crossTrackError } from "../core/nav";
 import { TssScheme } from "../core/tss";
 import { AREA_TIDES, AREA_TIDE_NOTE, MUMBAI_APPROACH, Scenario, TARGET_TYPES, cameBackAt, currentVelocity, targetFromType } from "../engine/index";
-import { ArpaExercise, OutcomeJudge, TaskCtx, judgeAction, judgeSafePassing, truthCpa } from "./session";
+import { ArpaExercise, OutcomeJudge, TaskCtx, judgeAction, safePassingTask, truthCpa } from "./session";
 
 /**
  * Exercises added on 18 Nov 2026: monitoring a planned route, a traffic separation scheme, man overboard and
@@ -22,6 +22,8 @@ export const NAV_LIMITS = {
   routeXteNm: 0.25,
   /** Exercise 28: seconds in all that own ship may be in the separation zone or going against the flow of a lane. */
   tssGraceSec: 30,
+  /** Exercise 28: passing distance, NM (the exercise's `safeNm`). */
+  tssSafeNm: 0.5,
   /** Exercise 29: the MOB key pressed within this many seconds of the report. */
   mobKeySec: 30,
   /** Exercise 29: own ship brought back to within this distance of the person, NM, at not more than this speed, knots. */
@@ -30,6 +32,8 @@ export const NAV_LIMITS = {
   /** Exercise 30: the speed to come down to, knots, within this many minutes of the visibility closing. */
   safeSpeedKn: 8,
   safeSpeedByMin: 8,
+  /** Exercise 30: passing distance, NM (the exercise's `safeNm`). */
+  fogSafeNm: 0.5,
   /** Exercise 31: minutes allowed (a track needs about three minutes to settle). */
   timedAcqMin: 8,
   /** Exercise 32: passing distance, NM; after she first comes back, a further alteration of this many degrees or the
@@ -44,6 +48,8 @@ export const NAV_LIMITS = {
   tideXteNm: 0.4,
   tideHeightTolM: 0.3,
   streamCheckSec: 1500,
+  /** Exercise 33: passing distance, NM (the exercise's `safeNm`). */
+  tideSafeNm: 0.5,
 };
 
 type Tgt = Scenario["targets"][number];
@@ -85,7 +91,7 @@ const EX27: ArpaExercise = {
     "Press Finish when the last waypoint is passed.",
   ],
   tasks: [
-    { id: "cts", kind: "number", prompt: "Course to steer now to make good the track of the leg you are on", unit: "°", circular: true, truth: (c) => courseToSteer(offRoute(ROUTE_27, c.w.own.pos).track, Math.max(1, c.w.own.speedThroughWater), c.w.env.current)?.heading ?? null, tol: (cfg) => cfg.tol.courseDeg },
+    { id: "cts", kind: "number", prompt: "Course to steer now to make good the track of the leg you are on", unit: "°", circular: true, truth: (c) => courseToSteer(offRoute(ROUTE_27, c.w.own.pos).track, Math.max(1, c.w.own.speedThroughWater), c.w.env.current)?.heading ?? null, tol: (cfg) => cfg.tol.bearingDeg },
     { id: "side", kind: "choice", prompt: "On the first leg (040°) with the current setting 110°, where does the ship go if she steers 040°?", choices: ["To starboard of the track", "To port of the track", "She stays on the track but goes faster", "She stays on the track but goes slower"], correct: () => 0 },
     { id: "xtdmean", kind: "choice", prompt: "The panel shows XTD 0.20 S. What does it mean?", choices: ["The ship is 0.2 NM to starboard of the leg: steer to port of the track to come back", "The next waypoint is 0.2 NM to starboard", "The ship must alter 20° to starboard", "The current is 0.2 kn to starboard"], correct: () => 0 },
     { id: "kept", kind: "outcome", prompt: `Kept within ${NAV_LIMITS.routeXteNm} NM of the route`, rule: () => `never more than ${NAV_LIMITS.routeXteNm} NM off the leg being sailed`, judge: (c) => ({ ok: c.obs.maxXte <= NAV_LIMITS.routeXteNm, detail: `greatest distance off the route ${c.obs.maxXte.toFixed(2)} NM` }) },
@@ -111,7 +117,7 @@ const judgeLane: OutcomeJudge = Object.assign((c: TaskCtx) => {
 }, { rule: () => `in a lane with the flow, and not more than ${NAV_LIMITS.tssGraceSec} s in all in the separation zone or against the flow` });
 
 const EX28: ArpaExercise = {
-  id: "radar-28", number: 28, group: "Radar", title: "Traffic separation scheme with dense traffic", rangeNm: 6, safeNm: 0.5,
+  id: "radar-28", number: 28, group: "Radar", title: "Traffic separation scheme with dense traffic", rangeNm: 6, safeNm: NAV_LIMITS.tssSafeNm,
   aim: "Take the ship through a traffic separation scheme in dense traffic: the correct lane, the flow of traffic, a crossing vessel and a slower ship ahead (rule 10 with rules 13 and 15).",
   scenario: {
     id: "radar-28", name: "Radar 28: traffic separation scheme", description: "A traffic separation scheme running north and south, with traffic in both lanes, a crossing ferry and fishing boats.",
@@ -131,7 +137,7 @@ const EX28: ArpaExercise = {
     "The scheme runs north and south and is drawn on the radar: the separation zone in the middle, a lane 2 NM wide either side, and an arrow for the flow in each lane. Own ship is bound north at 12 knots.",
     "Stay in the lane for northbound traffic and go with the flow. Keep out of the separation zone.",
     "Acquire the ships. A ferry is crossing the lanes from the east; a slower ship is ahead in your lane; a faster one is coming up astern. Rule 10 does not take away any other rule: decide who gives way in each case and act in good time, staying in your lane if you can.",
-    `Pass every vessel at ${0.5} NM or more (a placeholder). Press Finish when the ferry and the slow ship are past and clear.`,
+    `Pass every vessel at ${NAV_LIMITS.tssSafeNm} NM or more (a placeholder). Press Finish when the ferry and the slow ship are past and clear.`,
   ],
   tasks: [
     { id: "trk", kind: "action", prompt: "The crossing ferry and the slow ship ahead tracked", done: allTracked([1, 2]) },
@@ -140,7 +146,7 @@ const EX28: ArpaExercise = {
     { id: "ferry", kind: "choice", prompt: "The ferry is crossing from own ship's starboard side with risk of collision. Who keeps out of the way?", choices: ["Own ship: rule 15 applies, a traffic lane gives no right of way", "The ferry, because own ship is following a traffic lane", "Both must alter to port", "Neither: each keeps her course and speed"], correct: () => 0 },
     { id: "cross", kind: "choice", prompt: "How should a vessel that has to cross the lanes do it?", choices: ["On a heading as nearly as practicable at right angles to the flow", "At a small angle to the flow, to stay in the lane longer", "Along the separation zone until a gap appears", "Against the flow of the nearer lane"], correct: () => 0 },
     { id: "kept", kind: "outcome", prompt: "Kept in the northbound lane with the flow, clear of the separation zone", judge: judgeLane },
-    { id: "safe", kind: "outcome", prompt: "Every vessel passed at a safe distance", judge: judgeSafePassing({ safeNm: 0.5 }) },
+    safePassingTask(() => EX28, "Every vessel passed at a safe distance"),
   ],
   script: [],
   debrief: [
@@ -217,7 +223,7 @@ const judgeSafeSpeed: OutcomeJudge = Object.assign((c: TaskCtx) => {
 }, { rule: () => `speed over the ground down to ${NAV_LIMITS.safeSpeedKn} kn or less within ${NAV_LIMITS.safeSpeedByMin} min of the visibility closing` });
 
 const EX30: ArpaExercise = {
-  id: "radar-30", number: 30, group: "Radar", title: "Safe speed in restricted visibility", rangeNm: 6, safeNm: 0.5,
+  id: "radar-30", number: 30, group: "Radar", title: "Safe speed in restricted visibility", rangeNm: 6, safeNm: NAV_LIMITS.fogSafeNm,
   aim: "Judge a safe speed when the visibility closes in rain with small craft about: what the radar can and cannot show, and how far the ship needs to stop.",
   scenario: {
     id: "radar-30", name: "Radar 30: safe speed", description: "Full sea speed towards a rain area with fishing boats in it.",
@@ -233,7 +239,7 @@ const EX30: ArpaExercise = {
     "Own ship 000° at 16 knots, sea speed. A rain area lies ahead and fishing boats were reported in it. On X band the rain hides small echoes and weakens every echo beyond it.",
     "A few minutes after the start the bridge reports that the visibility has closed. From then on rule 19 applies: a safe speed for the conditions, engines ready for immediate manoeuvre.",
     `Bring the speed down. For this exercise the safe speed is taken as ${NAV_LIMITS.safeSpeedKn} knots or less, reached within ${NAV_LIMITS.safeSpeedByMin} minutes (placeholders: on board it is the master's judgement of the ship, the traffic and how far the radar can be relied on).`,
-    "Use the radar to find the boats: try S band, a shorter pulse, the rain clutter control and a shorter range scale. Pass every vessel at 0.5 NM or more.",
+    `Use the radar to find the boats: try S band, a shorter pulse, the rain clutter control and a shorter range scale. Pass every vessel at ${NAV_LIMITS.fogSafeNm} NM or more.`,
     "Press Finish when the fishing boats are past and clear.",
   ],
   tasks: [
@@ -241,7 +247,7 @@ const EX30: ArpaExercise = {
     { id: "r19", kind: "choice", prompt: "In restricted visibility a power-driven vessel shall have her engines:", choices: ["Ready for immediate manoeuvre", "Stopped", "At full sea speed to clear the area quickly", "On slow ahead at all times"], correct: () => 0 },
     { id: "rain", kind: "choice", prompt: "Why may a fishing boat inside the rain not be seen on X band?", choices: ["Her echo is weaker than the rain clutter round her, and the rain weakens it further", "Rain bends the radar beam upwards over her", "X band cannot see wooden boats", "The rain clutter control removes all small echoes"], correct: () => 0 },
     { id: "speed", kind: "outcome", prompt: `Speed down to ${NAV_LIMITS.safeSpeedKn} kn or less within ${NAV_LIMITS.safeSpeedByMin} min of the visibility closing`, judge: judgeSafeSpeed },
-    { id: "safe", kind: "outcome", prompt: "Every vessel passed at 0.5 NM or more", judge: judgeSafePassing({ safeNm: 0.5 }) },
+    safePassingTask(() => EX30, `Every vessel passed at ${NAV_LIMITS.fogSafeNm} NM or more`),
   ],
   // The visibility closes to 0.8 NM: the bridge reports it (see train/lookout.ts), and from then on vessels within it are reported as they come into sight.
   script: [{ atSeconds: FOG_AT_SEC, note: "The visibility closes to 0.8 NM (reported to the trainee).", run: (w) => void (w.env.visibilityNm = FOG_VISIBILITY_NM) }],
@@ -309,7 +315,7 @@ const EX32: ArpaExercise = {
     } },
     { id: "rule", kind: "choice", prompt: "You have given way, but Ship K keeps coming back towards you. What do the rules ask of you now?", choices: ["Take further action, boldly, and keep checking until she is past and clear: slow down or stop if need be (Rules 2 and 8)", "Hold your new course: you have done your part", "Turn to port across her bow", "Call her on VHF and wait for her answer before doing anything"], correct: () => 0 },
     { id: "sig", kind: "choice", prompt: "Which sound signal says you are in doubt about another ship's intentions?", choices: ["At least five short and rapid blasts (Rule 34(d))", "One short blast", "Two prolonged blasts", "Three short blasts"], correct: () => 0 },
-    { id: "safe", kind: "outcome", prompt: `Every vessel passed at ${NAV_LIMITS.keepsComingSafeNm} NM or more`, judge: (c) => judgeSafePassing(EX32)(c), rule: (cfg) => judgeSafePassing(EX32).rule?.(cfg) ?? "" },
+    safePassingTask(() => EX32, `Every vessel passed at ${NAV_LIMITS.keepsComingSafeNm} NM or more`),
   ],
   script: [],
   debrief: [
@@ -396,7 +402,7 @@ const rowA = (h: number): string => {
 };
 
 const EX33: ArpaExercise = {
-  id: "radar-33", number: 33, group: "Radar", title: "Tidal streams: course to steer from the tidal diamonds", rangeNm: 12, safeNm: 0.5,
+  id: "radar-33", number: 33, group: "Radar", title: "Tidal streams: course to steer from the tidal diamonds", rangeNm: 12, safeNm: NAV_LIMITS.tideSafeNm,
   aim: "Work the tidal stream from the tidal diamonds and the height of the tide by the rule of twelfths, steer the course that makes good the track across the stream, and check the stream on the radar as the passage goes on.",
   scenario: {
     ...MUMBAI_APPROACH,
@@ -416,7 +422,7 @@ const EX33: ArpaExercise = {
     `The tidal stream table is under WEATHER, "Tidal stream table", and diamond A is on the area map (switch the area map on). Diamond A, the one nearest the start of the track: ${[-4, -3, -2, -1].map(rowA).join("; ")} (set, springs / neaps). ${AREA_TIDE_NOTE}`,
     "Find the stream at diamond A now, work the course to steer that makes good the track to the buoy, and steer it. Work the height of the tide at the start by the rule of twelfths from the heights below the table.",
     `As the passage goes on the stream changes, by the hour and from diamond to diamond. After about ${Math.round(NAV_LIMITS.streamCheckSec / 60)} minutes, find the set and rate of the stream from own ship's data (heading and speed through the water against course and speed over the ground), or from the bulk carrier at anchor, and correct the course to steer.`,
-    `Keep within ${NAV_LIMITS.tideXteNm} NM of the track (a placeholder) and pass every vessel at 0.5 NM or more. Press Finish when the buoy is reached.`,
+    `Keep within ${NAV_LIMITS.tideXteNm} NM of the track (a placeholder) and pass every vessel at ${NAV_LIMITS.tideSafeNm} NM or more. Press Finish when the buoy is reached.`,
   ],
   tasks: [
     { id: "aSet", kind: "number", prompt: "Diamond A at HW−3, springs: set of the stream (from the table)", unit: "°", circular: true, truth: () => STREAM_A_33.course, tol: (cfg) => cfg.tol.setDeg },
@@ -449,7 +455,7 @@ const EX33: ArpaExercise = {
     },
     { id: "kept", kind: "outcome", prompt: `Kept within ${NAV_LIMITS.tideXteNm} NM of the track`, rule: () => `never more than ${NAV_LIMITS.tideXteNm} NM off the track to the buoy`, judge: (c) => ({ ok: c.obs.maxXte <= NAV_LIMITS.tideXteNm, detail: `greatest distance off the track ${c.obs.maxXte.toFixed(2)} NM` }) },
     { id: "done", kind: "outcome", prompt: "The fairway buoy reached", rule: () => "the end of the track passed", judge: (c) => ({ ok: c.obs.trackDone, detail: c.obs.trackDone ? "the buoy was reached" : "the buoy was not reached" }) },
-    { id: "safe", kind: "outcome", prompt: "Every vessel passed at 0.5 NM or more", judge: judgeSafePassing({ safeNm: 0.5 }) },
+    safePassingTask(() => EX33, `Every vessel passed at ${NAV_LIMITS.tideSafeNm} NM or more`),
   ],
   script: [],
   debrief: [

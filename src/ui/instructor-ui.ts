@@ -5,7 +5,7 @@ import { EXERCISES } from "../roc/index";
 import {
   ARPA_EXERCISES, RADAR_EXERCISES, PLOTTING_EXERCISES, SELF_TEST_EXERCISES, SelfTestRow, selfTestExercise, markingSheetsHtml, examSheetsHtml, DEFAULT_EXAMS, Observation, rankFlags, bookmarks, controlsShare,
   ChecklistItem, parseChecklist, checklistLines, DEBRIEF_STEPS, debriefPack, debriefPackHtml, evidenceHtml, traineeTableHtml, decisionConflicts, traineeConflicts, assessorStats,
-  parseTrackText, hasPin, traineeKeys, traineeAttempts, progressHtml, batchMatrix, batchMatrixHtml, lightRecord, recordMark, textMark, classComparison, traineeNames, traineeFileHtml, exerciseSheetHtml, exerciseSheetsHtml, rocSheetHtml, syllabusRefs, MAX_RECORDS, PLACEHOLDER_SCORING, defaultScoring, withLetterhead, SETUP_LIMITS, ScoringConfig, SessionRecord, Store, frameAt, frameInterpolated, REPLAY_SPEEDS, PICTURE_INTERVAL_SEC, PictureFrame, pictureAt, recordsCsv, resultCsv, scenarioFromJson, scenarioToJson,
+  parseTrackText, hasPin, traineeKeys, traineeAttempts, progressHtml, batchMatrix, batchMatrixHtml, lightRecord, recordMark, textMark, classComparison, traineeNames, traineeFileHtml, exerciseSheetHtml, exerciseSheetsHtml, rocSheetHtml, rocLimits, syllabusRefs, MAX_RECORDS, PLACEHOLDER_SCORING, defaultScoring, withLetterhead, SETUP_LIMITS, ScoringConfig, SessionRecord, Store, frameAt, frameInterpolated, REPLAY_SPEEDS, PICTURE_INTERVAL_SEC, PictureFrame, pictureAt, recordsCsv, resultCsv, scenarioFromJson, scenarioToJson,
 } from "../train/index";
 import { AppState, rewind } from "./app";
 import { deletePictures, loadPictures } from "./picture-store";
@@ -1706,6 +1706,28 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       get: (c: ScoringConfig): number | null => (c.setup ?? SETUP_LIMITS)[k],
       set: (c: ScoringConfig, v: number | null): void => {
         c.setup = { ...(c.setup ?? SETUP_LIMITS), [k]: v ?? (c.setup ?? SETUP_LIMITS)[k] };
+      },
+    })),
+    // The six ROC exercises: the limits they are marked with.
+    ...([
+      ["rocCrs", "ROC plot: course tolerance (°)", "plotCourseDeg"],
+      ["rocSpd", "ROC plot: speed tolerance (kn)", "plotSpeedKn"],
+      ["rocCpa", "ROC plot: CPA tolerance (NM)", "plotCpaNm"],
+      ["rocTcpa", "ROC plot: TCPA tolerance (min)", "plotTcpaMin"],
+      ["rocAsp", "ROC plot: aspect tolerance (°)", "aspectToleranceDeg"],
+      ["rocFix", "ROC fix: largest error (NM)", "fixErrorNm"],
+      ["rocCut", "ROC fix: least angle of cut (°)", "minAngleOfCut"],
+      ["rocSet", "ROC set and drift: set tolerance (°)", "setToleranceDeg"],
+      ["rocDrift", "ROC set and drift: drift tolerance (kn)", "driftToleranceKn"],
+      ["rocXte", "ROC pilotage: cross-track limit (NM)", "pilotageXteLimitNm"],
+      ["rocTurn", "ROC traffic: least alteration (°)", "minAlterationDeg"],
+      ["rocActR", "ROC traffic: early action, range (NM)", "minActionRangeNm"],
+      ["rocActT", "ROC traffic: early action, TCPA (min)", "minActionTcpaMin"],
+    ] as const).map(([key, label, k]) => ({
+      key, label,
+      get: (c: ScoringConfig): number | null => rocLimits(c)[k],
+      set: (c: ScoringConfig, v: number | null): void => {
+        c.roc = { ...rocLimits(c), [k]: v ?? rocLimits(c)[k] };
       },
     })),
   ];

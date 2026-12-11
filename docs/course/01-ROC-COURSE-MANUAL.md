@@ -571,7 +571,7 @@ course guideline].
 | Review | Questions from the trainees; points from the debriefs | — | [ ] |
 | Objective test | [if required by the DGS course guideline] Theory (R1 to R6) | Outside the simulator | [ ] |
 | Manual plotting test | [if required] One manual plotting exercise held back from the sessions (suggested 19 or 21) | Marked items and outcomes; ARPA and AIS locked off | [ ] |
-| Practical (simulator) | Set-up, position fixing, parallel indexing, plotting and avoiding action | The ROC practical examination at the station (EXERCISES, Examinations). The parts in the simulator now (22, 13, 15, ROC position fixing, 10) are only a **proposal**; the institute sets its own parts and should not use exercises the trainees have already worked as the only test | [ ] |
+| Practical (simulator) | Set-up, position fixing, parallel indexing, plotting and avoiding action | The ROC practical examination at the station (EXERCISES, Examinations). The parts in the simulator now (22, ROC plotting, 13, 15, ROC position fixing, 10) are only a **proposal**; the institute sets its own parts and should not use exercises the trainees have already worked as the only test | [ ] |
 | Oral | Radar use and the collision regulations | Outside the simulator; assessor's record | [ ] |
 
 **Marking.** No pass mark, tolerance or points value is set in this manual. They are per the

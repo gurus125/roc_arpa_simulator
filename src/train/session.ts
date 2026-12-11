@@ -6,6 +6,7 @@ import { advanceLeg } from "../core/route";
 import { tssConduct } from "../core/tss";
 import { Scenario, Target, World, currentVelocity, inSight, ownGroundVelocity, radarTransmitting, visibilityNm } from "../engine/index";
 import { ArpaSystem } from "../arpa/index";
+import type { RocLimits } from "../roc/index";
 import type { RobotWhy } from "./robot-reasons";
 
 /**
@@ -25,6 +26,8 @@ export interface ScoringConfig {
   substantialSpeedCut: number;
   /** Limits for the setting-up exercise (radar 22); left out: SETUP_LIMITS. */
   setup?: SetupLimits;
+  /** Tolerances and limits of the six ROC exercises; left out (or any of them left out): ROC_LIMITS, the placeholders. Read with rocLimits. */
+  roc?: RocLimits;
   /**
    * Time limits set by the instructor, minutes of exercise time, by exercise id. An exercise with a limit gets
    * one more marked item, "Finished within the time allowed". Left out or null: the exercise's own limit, if it has one.
@@ -698,6 +701,16 @@ export function judgeSafePassing(def: Pick<ArpaExercise, "safeNm">): OutcomeJudg
     const more = still.length > 0 ? `; still closing inside ${def.safeNm} NM: ${still.map((id) => targetById(c.w, id)?.name).join(", ")}` : "";
     return { ok, detail: `closest: ${worst.t.name} ${worst.r.toFixed(2)} NM (needed ${def.safeNm} NM)${more}` };
   }, { rule });
+}
+
+/**
+ * The marked item "every vessel passed at the safe distance", judged with the exercise's own `safeNm`. `def` is called
+ * only when the item is judged or described, so that an exercise can name itself among its own tasks: the passing
+ * distance is then written once, in the exercise, and the marking follows it. The prompt should take its figure from
+ * the same place as the exercise's `safeNm`.
+ */
+export function safePassingTask(def: () => Pick<ArpaExercise, "safeNm">, prompt: string): OutcomeTask {
+  return { id: "safe", kind: "outcome", prompt, judge: (c) => judgeSafePassing(def())(c), rule: (cfg) => judgeSafePassing(def()).rule?.(cfg) ?? "" };
 }
 
 /**

@@ -77,8 +77,13 @@ These can be changed without a programmer.
 | Pass mark | None | The same |
 | "Large enough" action | A turn of 30°, or speed to 50% | The same |
 | Limits of exercise 22 | Speckle 0.02 to 0.25, tuning within 6, brilliance 40, clutter zero up to 5 | The same |
+| ROC plot tolerances | Course 3°, speed 0.5 kn, CPA 0.2 NM, TCPA 1.5 min, aspect 5° | The same, the fields beginning ROC |
+| ROC fix error; angle of cut | 0.15 NM; 30° | The same |
+| ROC set and drift tolerances | 10°, 0.3 kn | The same |
+| ROC pilotage: off the track | 0.4 NM | The same |
+| ROC traffic: large enough; in ample time | 30°; 4 NM or 12 min | The same |
 | Time limit of any of the 31 exercises | None (exercise 31: 8 minutes) | EXERCISES, Time limit |
-| Parts of the two examinations | ROC: 22, 13, 15, position fixing, 10. ARPA: 1, 5, 6, 8, 31 | EXERCISES, Examinations |
+| Parts of the two examinations | ROC: 22, ROC plotting, 13, 15, position fixing, 10. ARPA: 22, 23, 24, 1, 5 | EXERCISES, Examinations |
 | The observation checklist and its standards | Twelve items | CLASSROOM, Observe, Checklist items |
 | Students per display, hours per pair, changeover time | 2, none, none | BATCHES |
 
@@ -97,11 +102,8 @@ These need a developer to change. The name in the last column is where it is in 
 | Exercise 29: MOB key within; back to within; at not more than | 30 s; 0.1 NM; 5 kn | `NAV_LIMITS` |
 | Exercise 30: "safe speed", reached within | 8 kn, 8 min | `NAV_LIMITS` |
 | With the flow, against the flow in a lane | Within 45°; beyond 135° | `TSS_LIMITS` |
-| ROC plot tolerances | Course 3°, speed 0.5 kn, CPA 0.2 NM, TCPA 1.5 min, aspect 5° | `ROC_PLACEHOLDERS` |
-| ROC fix error; angle of cut | 0.15 NM; 30° | `ROC_PLACEHOLDERS` |
-| ROC set and drift tolerances | 10°, 0.3 kn | `ROC_PLACEHOLDERS` |
-| ROC pilotage: off the track | 0.4 NM | `ROC_PLACEHOLDERS` |
-| ROC traffic: large enough; in ample time | 30°; 4 NM or 12 min | `ROC_PLACEHOLDERS` |
+| ROC plot: points off a straight line (a warning only) | 0.1 NM | `ROC_PLACEHOLDERS` |
+| ROC safe passing distance; clearing range margin | 1 NM; 0.3 NM | `src/roc/exercises.ts` |
 | Attention flags | Urgent within 6 min; tracked by 12 min; land 0.3 NM; alert 60 s; route 0.3 NM; idle and paused 3 min; time left 2 min; gain 15, clutter 85 | `ATTENTION_LIMITS` |
 | "In sight" | Range not more than the visibility | `visibility.ts` |
 | Radar warm-up | 90 s | `RADAR_WARM_UP_SEC` |

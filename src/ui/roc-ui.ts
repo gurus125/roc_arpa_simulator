@@ -3,8 +3,8 @@ import { Vec2, length, normalizeDeg, sub } from "../core/vec";
 import { rangeBearing } from "../core/nav";
 import { formatAspect } from "../core/plot";
 import {
-  EXERCISES, ExerciseKind, Message, PlotReport, PlotAnswerInput, RocSession, SituationAnswer, computeFix,
-  evaluateClearing, evaluatePilotage, evaluatePlot, evaluateSetDrift, evaluateTraffic, exerciseById, FixResult, ROC_PLACEHOLDERS,
+  EXERCISES, ExerciseKind, Message, PlotReport, PlotAnswerInput, RocLimits, RocSession, SituationAnswer, computeFix,
+  evaluateClearing, evaluatePilotage, evaluatePlot, evaluateSetDrift, evaluateTraffic, exerciseById, FixResult,
 } from "../roc/index";
 import { RocMarked } from "../train/roc-score";
 import { AppState } from "./app";
@@ -26,6 +26,9 @@ const f1 = (x: number): string => x.toFixed(1);
 const f2 = (x: number): string => x.toFixed(2);
 const brg = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
 const mark = (ok: boolean | undefined): string => (ok === undefined ? "" : ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>');
+
+/** Said with every limit shown: the institute can set them (scoring settings, institute profile). */
+const PLACEHOLDER_UNLESS = "placeholders unless the institute has set its own";
 
 const SIT_LABEL: Record<SituationAnswer, string> = {
   "no-risk": "No risk",
@@ -136,14 +139,14 @@ export function initRocUi(api: RocUiApi): RocUi {
     const s = app.roc;
     if (!s || (s.ex.id !== "fix" && s.ex.id !== "setdrift")) return;
     let html = "";
-    for (let g = 1; g <= s.group; g++) html += fixHtml(computeFix(s.observations, s.charted, g));
-    html += `<p class="small">Largest acceptable fix error ${f2(ROC_PLACEHOLDERS.fixErrorNm)} NM (placeholder). The chart shows each fix as a cross.</p>`;
+    for (let g = 1; g <= s.group; g++) html += fixHtml(computeFix(s.observations, s.charted, g, s.limits));
+    html += `<p class="small">Largest acceptable fix error ${f2(s.limits.fixErrorNm)} NM (${PLACEHOLDER_UNLESS}). The chart shows each fix as a cross.</p>`;
     const first = Object.entries(marked.fixes).map(([g, f]) => `fix ${g} ${f2(f.result.errorNm ?? 0)} NM`);
     if (first.length > 0) html += `<p class="small">Points are given for each fix as it stood when first completed: ${first.join(", ")}.</p>`;
     setResult(html);
   }
 
-  function plotHtml(rep: PlotReport, st: PlotAnswerInput): string {
+  function plotHtml(rep: PlotReport, st: PlotAnswerInput, L: RocLimits): string {
     if (!rep.valid) return msgList(rep.messages);
     const a = rep.fromPlot!;
     const t = rep.truth!;
@@ -167,7 +170,7 @@ export function initRocUi(api: RocUiApi): RocUi {
       <p class="${consistent ? "ok" : "no"}">${consistent ? "Your answers agree with your own plot: the working is right." : "Your answers do not agree with your own plot: check the working."}</p>
       <p class="${accurate ? "ok" : "wn"}">${accurate ? "Your plot matches the true values: good observations." : "Your plot differs from the true values: check how you read the bearings and ranges."}</p>
       ${msgList(rep.messages)}
-      <p class="small">Tolerances are placeholders: course ±${ROC_PLACEHOLDERS.plotTolerances.courseDeg}°, speed ±${ROC_PLACEHOLDERS.plotTolerances.speedKn} kn, CPA ±${ROC_PLACEHOLDERS.plotTolerances.cpaNm} NM, TCPA ±${ROC_PLACEHOLDERS.plotTolerances.tcpaMinutes} min, aspect ±${ROC_PLACEHOLDERS.aspectToleranceDeg}°. "Vector triangle" shows the construction.</p>`;
+      <p class="small">Tolerances in force (${PLACEHOLDER_UNLESS}): course ±${L.plotCourseDeg}°, speed ±${L.plotSpeedKn} kn, CPA ±${L.plotCpaNm} NM, TCPA ±${L.plotTcpaMin} min, aspect ±${L.aspectToleranceDeg}°. "Vector triangle" shows the construction.</p>`;
   }
 
   function status(app: AppState): void {
@@ -201,7 +204,7 @@ export function initRocUi(api: RocUiApi): RocUi {
     else if (s.ex.id === "fix" || s.ex.id === "setdrift") {
       // A fix is marked as it stands when first completed: its error is shown from then on.
       if (!marked.fixes[s.group]) {
-        const f = computeFix(s.observations, s.charted, s.group);
+        const f = computeFix(s.observations, s.charted, s.group, s.limits);
         if (f.valid) marked.fixes[s.group] = { result: f, by: app.ctlName };
       }
       refreshFixResult(app);
@@ -248,13 +251,13 @@ export function initRocUi(api: RocUiApi): RocUi {
     };
     // Aspect: Red (own ship on the target's port side) is negative, Green positive.
     if (val("ansAsp").trim() !== "") st.aspect = Math.min(180, Math.max(0, Number(val("ansAsp")))) * (val("ansAspSide") === "green" ? 1 : -1);
-    const rep = evaluatePlot(s.observations, st, s.ex.safePassingNm);
+    const rep = evaluatePlot(s.observations, st, s.ex.safePassingNm, s.limits);
     lastPlot = rep;
     lastStudent = st;
     lastReport = { plot: rep, answer: st };
     const first = rep.valid && !marked.plot;
     if (first) marked.plot = { report: rep, answer: st, by: app.ctlName };
-    setResult(plotHtml(rep, st) + (rep.valid ? (first ? FIRST : LATER) : ""));
+    setResult(plotHtml(rep, st, s.limits) + (rep.valid ? (first ? FIRST : LATER) : ""));
     if (rep.valid) setView("tri");
   });
 
@@ -263,7 +266,7 @@ export function initRocUi(api: RocUiApi): RocUi {
     const s = app.roc;
     if (!s) return;
     const student = val("ansSet").trim() === "" || val("ansDrift").trim() === "" ? null : { set: Number(val("ansSet")), drift: Number(val("ansDrift")) };
-    const rep = evaluateSetDrift(s.observations, s.charted, app.world.env.current, student);
+    const rep = evaluateSetDrift(s.observations, s.charted, app.world.env.current, student, s.limits);
     lastReport = { setDrift: rep, answer: student };
     const first = rep.valid && !!student && !marked.setDrift;
     if (first) marked.setDrift = { report: rep, answer: student, by: app.ctlName };
@@ -277,7 +280,7 @@ export function initRocUi(api: RocUiApi): RocUi {
     html += `<table class="res"><thead><tr><th></th><th>You</th><th>From your fixes</th><th>Truth</th></tr></thead><tbody>
       <tr><td>Set °</td><td>${student ? f1(student.set) : "-"}</td><td>${f1(ft.set)} ${mark(rep.studentVsFixes?.setOk)}</td><td>${f1(tr.set)} ${mark(rep.studentVsTruth?.setOk)}</td></tr>
       <tr><td>Drift kn</td><td>${student ? f2(student.drift) : "-"}</td><td>${f2(ft.drift)} ${mark(rep.studentVsFixes?.driftOk)}</td><td>${f2(tr.drift)} ${mark(rep.studentVsTruth?.driftOk)}</td></tr></tbody></table>
-      ${msgList(rep.messages)}<p class="small">Tolerances are placeholders: set ±${ROC_PLACEHOLDERS.setToleranceDeg}°, drift ±${ROC_PLACEHOLDERS.driftToleranceKn} kn.</p>`;
+      ${msgList(rep.messages)}<p class="small">Tolerances in force (${PLACEHOLDER_UNLESS}): set ±${s.limits.setToleranceDeg}°, drift ±${s.limits.driftToleranceKn} kn.</p>`;
     setResult(html + (student ? (first ? FIRST : LATER) : ""));
   });
 
@@ -362,7 +365,7 @@ export function initRocUi(api: RocUiApi): RocUi {
         ? `<p>First significant action at <b>${f1(a.timeMin)} min</b>: ${a.kind === "course" ? `${f1(a.changeDeg)}° to ${a.direction}` : `speed change ${f1(a.changeKn)} kn`}${a.criticalTarget ? `, against ${a.criticalTarget} (${f1(a.rangeToCritical!)} NM, ${f1(a.tcpaToCritical!)} min to CPA)` : ""}.</p>`
         : "<p>No significant action was taken.</p>";
       html += msgList(r.advisories);
-      html += `<p class="small">Safe passing distance ${f1(s.ex.safePassingNm)} NM and the action limits are placeholders. These are advisory notes. Your instructor decides the official COLREG answer.</p>`;
+      html += `<p class="small">Safe passing distance ${f1(s.ex.safePassingNm)} NM (a placeholder). Action limits in force (${PLACEHOLDER_UNLESS}): a turn of ${s.limits.minAlterationDeg}° or more; late only when under ${s.limits.minActionRangeNm} NM and ${s.limits.minActionTcpaMin} min to CPA. These are advisory notes. Your instructor decides the official COLREG answer.</p>`;
       setView("board");
     } else {
       html += "<p>Use the Check button to see your result.</p>";
