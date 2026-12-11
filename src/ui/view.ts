@@ -194,17 +194,46 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
   // small the target is at this range (as a real display's dot makes it visible). Clutter and noise keep their true
   // size, so their grain stays fine. Display only: the radar picture's physics (beamwidth, pulse length) are unchanged.
   const spot = Math.max(4.5, R * 0.012);
-  const paintEcho = (lh: (typeof app.hits)[number]): { x: number; y: number } | null => {
-    const age = app.wall - lh.born;
-    // Land is painted dimmer than other echoes, so that the coast does not glare (the institute's choice).
-    const land = lh.hit.kind === "coast";
-    const a = Math.min(land ? 0.8 : 1, lh.hit.strength * brill * Math.exp(-age / (ECHO_LIFETIME_S * 0.38)));
-    if (a < 0.03) return null;
-    const p = px(worldToDisplayNm(w, ds, lh.hit.pos));
-    const s = lh.hit.size;
-    ctx.globalAlpha = a;
-    const colour = land ? landEchoColour(KIND_COLOUR[lh.hit.kind]) : echoColour(KIND_COLOUR[lh.hit.kind]);
+  // Echoes are drawn in batches: the shapes of one colour and one brightness level together, so that the canvas
+  // changes its colour and transparency a few dozen times a frame instead of once for every echo (thousands). Each
+  // shape is still filled on its own, so overlapping echoes still add up in brightness as before. The brightness is
+  // rounded to 1/64 (invisible); arcs are filled as ring sectors, the same shape as the stroked arc they replace.
+  /** Echoes fade with the time since they were painted (afterglow). */
+  const fade = 1 / (ECHO_LIFETIME_S * 0.38);
+  const LEVELS = 64;
+  /** Draw order: clutter and noise first, land next, then the rest, solid targets last (on top). */
+  const layer = (kind: HitKind): number => (kind === "sea-clutter" || kind === "rain-clutter" || kind === "noise" || kind === "interference" ? 0 : kind === "coast" ? 1 : kind === "target" ? 3 : 2);
+  type Batch = { colour: string; alpha: number; order: number; shapes: number[] };
+  const batches = new Map<number, Batch>();
+  const colourCache = new Map<HitKind, string>();
+  const colourOf = (kind: HitKind): string => {
+    let c = colourCache.get(kind);
+    if (c === undefined) {
+      c = kind === "coast" ? landEchoColour(KIND_COLOUR[kind]) : echoColour(KIND_COLOUR[kind]);
+      colourCache.set(kind, c);
+    }
+    return c;
+  };
+  const kindIndex = new Map<HitKind, number>();
+  /** Put one echo into its batch; returns its position on the screen, or null when it has faded out. */
+  const addEcho = (lh: (typeof app.hits)[number], into: Map<number, Batch>): { x: number; y: number } | null => {
     const h = lh.hit;
+    const land = h.kind === "coast";
+    const a = Math.min(land ? 0.8 : 1, h.strength * brill * Math.exp(-(app.wall - lh.born) * fade));
+    if (a < 0.03) return null;
+    const level = Math.min(LEVELS, Math.max(1, Math.round(a * LEVELS)));
+    let ki = kindIndex.get(h.kind);
+    if (ki === undefined) {
+      ki = kindIndex.size;
+      kindIndex.set(h.kind, ki);
+    }
+    const key = ki * (LEVELS + 1) + level;
+    let b = into.get(key);
+    if (!b) {
+      b = { colour: colourOf(h.kind), alpha: level / LEVELS, order: layer(h.kind) * 1000 + level, shapes: [] };
+      into.set(key, b);
+    }
+    const p = px(worldToDisplayNm(w, ds, h.pos));
     if (h.arcDeg !== undefined && h.depthNm !== undefined) {
       // Painted as the radar would: an arc as wide as the beam (plus the target), as deep as the pulse (plus the target).
       const dx = p.x - own.x;
@@ -215,21 +244,42 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
       const half = Math.max((h.arcDeg * Math.PI) / 360, (solid ? spot / 2 : 1.2) / Math.max(r, 1));
       const ang = Math.atan2(dy, dx);
       const rMid = Math.max(h.outward ? r + depth / 2 : r, depth / 2);
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = depth;
-      ctx.beginPath();
-      ctx.arc(own.x, own.y, rMid, ang - half, ang + half);
-      ctx.stroke();
+      b.shapes.push(1, rMid - depth / 2, rMid + depth / 2, ang - half, ang + half);
     } else {
-      ctx.fillStyle = colour;
-      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      const s = h.size;
+      b.shapes.push(0, p.x - s / 2, p.y - s / 2, s, s);
     }
     return p;
   };
+  const paintBatches = (list: Map<number, Batch>): void => {
+    for (const b of [...list.values()].sort((x, y) => x.order - y.order)) {
+      ctx.globalAlpha = b.alpha;
+      ctx.fillStyle = b.colour;
+      const sh = b.shapes;
+      ctx.beginPath();
+      for (let i = 0; i < sh.length; i += 5) {
+        if (sh[i] === 0) {
+          ctx.rect(sh[i + 1]!, sh[i + 2]!, sh[i + 3]!, sh[i + 4]!);
+        } else {
+          const ro = sh[i + 2]!, a0 = sh[i + 3]!, a1 = sh[i + 4]!;
+          ctx.moveTo(own.x + ro * Math.cos(a0), own.y + ro * Math.sin(a0));
+          ctx.arc(own.x, own.y, ro, a0, a1);
+          ctx.arc(own.x, own.y, Math.max(0, sh[i + 1]!), a1, a0, true);
+          ctx.closePath();
+        }
+      }
+      ctx.fill("nonzero");
+    }
+  };
+  const solidTargets = new Map<number, Batch>();
   for (const lh of app.hits) {
-    const p = paintEcho(lh);
-    if (p && lh.hit.kind === "target" && lh.hit.targetId !== undefined) named.set(lh.hit.targetId, p);
+    const p = addEcho(lh, batches);
+    if (p && lh.hit.kind === "target") {
+      if (lh.hit.targetId !== undefined) named.set(lh.hit.targetId, p);
+      addEcho(lh, solidTargets);
+    }
   }
+  paintBatches(batches);
   ctx.globalAlpha = 1;
 
   if (app.showNames) {
@@ -606,7 +656,7 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
   // The echoes of solid targets once more, over the ARPA and AIS symbols: a symbol must not hide the echo it marks
   // (IMO A.823(19) 3.4.7, IEC 62288: radar video is not to be obscured by graphics).
   if (app.arpa.settings.showData !== false) {
-    for (const lh of app.hits) if (lh.hit.kind === "target") paintEcho(lh);
+    paintBatches(solidTargets);
     ctx.globalAlpha = 1;
   }
 

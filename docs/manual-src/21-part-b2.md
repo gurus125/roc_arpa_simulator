@@ -13,8 +13,8 @@
 
 ## Where alerts are shown {#alerts-where}
 
-- **In the header:** a green light and `No Alarms`, or the number waiting: `3 ALARM` in red, or a count of warnings in orange.
-- **In the VRM / ARPA panel:** the alert box beside [[ALARM ACK]] shows the alert that is next to be acknowledged, and how many there are ({fig:panel-arpa-alarm}). The box is red for an alarm, orange for a warning and yellow for a caution. [[ALARM ACK]] flashes while an alert is waiting.
+- **In the header:** a green light and `No Alarms`, or the number waiting: `3 ALARM` in red, or a count of warnings in orange. The light flashes while an alert waits to be acknowledged; an acknowledged alarm or warning whose cause is still there is shown steady, as `ALARM (ACK)`.
+- **In the VRM / ARPA panel:** the alert box beside [[ALARM ACK]] shows the alert that is next to be acknowledged, and how many there are ({fig:panel-arpa-alarm}). The box is red for an alarm, orange for a warning and yellow for a caution; it flashes while the alert waits, and is steady once acknowledged, until the cause has gone. [[ALARM ACK]] flashes while an alert is waiting. `SOUND OFF` beside the box means the alert sounds are switched off (Audible alarms); `NO SOUND: CLICK THE PAGE` means the browser has not yet allowed sound.
 - **On the picture:** the target itself turns red (dangerous) or orange with a cross (lost) and flashes.
 - **Under [[MENU]], [[CPA/ALARM]]:** the list of all alerts with their times.
 

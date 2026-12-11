@@ -15,7 +15,8 @@
     "verify": "node scripts/verify-store.mjs",
     "package": "node scripts/package.mjs",
     "docs:pdf": "node scripts/docs-to-pdf.mjs",
-    "room-layout": "node scripts/make-room-layout.mjs"
+    "room-layout": "node scripts/make-room-layout.mjs",
+    "reset-password": "node scripts/reset-password.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.21.5",

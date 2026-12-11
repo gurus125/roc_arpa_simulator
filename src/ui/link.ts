@@ -102,7 +102,6 @@ export type Command =
   | { to: string; cmd: "shipRules"; mode: ShipBehaviour; ship?: number | null }
   /** Load this scenario (JSON text), join the linked exercise and start, on every display at the same moment. */
   | { to: string; cmd: "startLinked"; scenarioJson: string }
-  | { to: string; cmd: "fault"; gyroDeg: number; logKn: number }
   | { to: string; cmd: "target"; id: number; course?: number; speed?: number }
   /** The instructor station is watching this display's radar picture (sent every few seconds), or has stopped. */
   | { to: string; cmd: "watch"; on: boolean }
@@ -141,6 +140,8 @@ type Envelope = (
 const FAILS_BEFORE_OFFLINE = 3;
 const POLL_MS = 2000;
 const RETRY_MS = 10000;
+/** Messages kept for sending while the server is out of reach; the oldest go first beyond this. */
+export const MAX_QUEUED = 60;
 
 export class Link {
   readonly station = `S${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -168,6 +169,20 @@ export class Link {
   private seen: string[] = [];
   /** The page came from a web site that has no classroom server (a hosted copy): only the same-computer channel works. */
   private noServer = false;
+  /**
+   * Messages that must reach the server even when it was out of reach as they were sent: exercise records (the
+   * latest copy of each), new trainee accounts and the station's class settings (the latest only). They are sent
+   * when the server answers again. Commands, statuses and pictures are not kept: sent late, they would be stale
+   * (a "pause" arriving an hour later) or wrong.
+   */
+  private queue: Envelope[] = [];
+  /** When this page opened, by its own clock (only differences of it are used). */
+  private readonly openedAt = Date.now();
+  private flushing = false;
+  /** How many messages wait to be sent to the server. */
+  get waiting(): number {
+    return this.queue.length;
+  }
 
   constructor() {
     try {
@@ -180,6 +195,8 @@ export class Link {
     this.http = typeof location !== "undefined" && location.protocol.startsWith("http");
     if (this.http) {
       this.mode = "server";
+      // At once, then every POLL_MS: the first contact decides which waiting commands are this page's.
+      setTimeout(() => void this.poll(), 0);
       setInterval(() => void this.poll(), POLL_MS);
     }
   }
@@ -205,10 +222,51 @@ export class Link {
     const m: Envelope = { ...m0, id: `${this.station}-${++this.sent}` };
     this.seen.push(m.id!);
     this.bc?.postMessage(m);
-    if (this.http && !this.noServer && this.fails < FAILS_BEFORE_OFFLINE) {
-      fetch("/api/post", { method: "POST", body: JSON.stringify(m) }).then((r) => {
-        if (!r.ok) this.failed();
-      }).catch(() => this.failed());
+    if (!this.http || this.noServer) return;
+    const mustArrive = m.kind === "record" || m.kind === "config" || m.kind === "account";
+    if (this.fails >= FAILS_BEFORE_OFFLINE || (mustArrive && this.queue.length > 0)) {
+      // Out of reach, or older messages of this sort still wait: keep it, in order, for when the server answers.
+      // (A status or picture is simply not sent while out of reach: the next one will be.)
+      this.keep(m);
+      return;
+    }
+    this.post(m).then((ok) => {
+      if (!ok) {
+        this.failed();
+        this.keep(m);
+      }
+    });
+  }
+
+  /** Send one message to the server; true when it took it. */
+  private post(m: Envelope): Promise<boolean> {
+    return fetch("/api/post", { method: "POST", body: JSON.stringify(m) }).then((r) => r.ok, () => false);
+  }
+
+  /** Keep a message for later, if it is one that must arrive (see `queue`). */
+  private keep(m: Envelope): void {
+    if (m.kind === "record") this.queue = this.queue.filter((q) => !(q.kind === "record" && q.record.id === m.record.id));
+    else if (m.kind === "config") this.queue = this.queue.filter((q) => q.kind !== "config");
+    else if (m.kind !== "account") return;
+    this.queue.push(m);
+    while (this.queue.length > MAX_QUEUED) this.queue.shift();
+  }
+
+  /** Send what was kept, oldest first, until the server refuses one or all have gone. */
+  private async flush(): Promise<void> {
+    if (this.flushing) return;
+    this.flushing = true;
+    try {
+      while (this.queue.length > 0) {
+        const m = this.queue[0]!;
+        if (!(await this.post(m))) {
+          this.failed();
+          break;
+        }
+        if (this.queue[0] === m) this.queue.shift();
+      }
+    } finally {
+      this.flushing = false;
     }
   }
 
@@ -231,9 +289,10 @@ export class Link {
         return;
       }
       if (!r.ok) return this.failed();
-      const d = (await r.json()) as { seq: number; messages: Envelope[] };
+      const d = (await r.json()) as { seq: number; now?: number; messages: (Envelope & { serverAt?: number })[] };
       this.fails = 0;
-      this.mode = "server";
+      this.mode = this.queue.length > 0 ? `server (sending ${this.queue.length} kept message${this.queue.length === 1 ? "" : "s"})` : "server";
+      if (this.queue.length > 0) void this.flush();
       if (d.seq < this.since) {
         // The server was started again and counts from nothing: begin again from its start.
         this.since = 0;
@@ -242,8 +301,11 @@ export class Link {
       const first = !this.contacted;
       this.contacted = true;
       this.since = d.seq;
-      // On first contact skip the backlog of commands meant for earlier sessions.
-      for (const m of d.messages) if (!(first && m.kind === "command")) this.receive(m);
+      // On first contact skip the commands meant for earlier sessions: those the server took before this page opened
+      // (by the server's own clock: its time now less how long this page has been open, with a second to spare).
+      // A command sent after the page opened, before this first answer, is this page's and is carried out.
+      const openedAt = d.now !== undefined ? d.now - (Date.now() - this.openedAt) - 1000 : Infinity;
+      for (const m of d.messages) if (!(first && m.kind === "command" && !((m.serverAt ?? -Infinity) >= openedAt))) this.receive(m);
     } catch {
       this.failed();
     }

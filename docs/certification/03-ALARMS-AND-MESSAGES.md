@@ -381,6 +381,15 @@ without acknowledging anything. An unacknowledged alarm then sounds again (MSC.3
 
 ## 5. Differences found, and points for review
 
+> **Status in version 0.7.1.** Fixed since this list was drafted: D1 (help says two signals), D2 and D3 (the alert
+> box and the header flash while an alarm or warning is unacknowledged, and an acknowledged one stays shown, steady,
+> marked "(ACK)", until its cause has gone; `alertDisplay`, `src/ui/alerts-view.ts`), D4 to D6 (manual wording), D7 in
+> part (the label is now "Lost AIS target warning"), D8 in part (the manual describes "Audible alarms", and a display
+> whose alert sound is off shows **SOUND OFF** beside the alert box, or **NO SOUND: CLICK THE PAGE** while an alert
+> waits and the browser has not yet allowed sound), 5.2 (acknowledgement holds, version 0.7.0), the event log naming
+> warnings ALARM (0.7.0), and AIS alerts now written in the event log too (0.7.1). An unacknowledged warning is now
+> repeated every 5 real minutes, whatever the exercise speed. 5.3 is unchanged (the comment was corrected).
+
 ### 5.1 Manual and help text against the code
 
 | No. | Where | Says | Code does |

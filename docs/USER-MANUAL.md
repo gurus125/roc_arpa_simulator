@@ -39,7 +39,8 @@ The header along the top of the page has:
   DAY / NIGHT;
 - the ship's clock (UTC) with the date;
 - the state of the alerts: a green light and "No Alarms", or the number of alerts waiting, orange
-  for a warning and red (flashing) for an alarm;
+  for a warning and red for an alarm, the light flashing while it waits to be acknowledged; an acknowledged
+  alarm or warning whose cause is still there stays shown, steady, marked "(ACK)";
 - the gear (SETTINGS), **?** (help: a short explanation under every control; press it again to hide
   them) and the person (change students).
 
@@ -267,8 +268,13 @@ Alerts (IMO resolution MSC.302(87), IEC 62288 and IEC 62388) have three prioriti
 | Priority | When | Shown | Sound |
 |----------|------|-------|-------|
 | ALARM | A dangerous target (CPA and TCPA inside the limits) | Red, flashing until acknowledged, then steady until the danger has gone | Three short signals, repeated every 8 seconds until acknowledged |
-| WARNING | Lost target, new target in a zone, capacity exceeded, sensor failure and the rest | Orange, flashing until acknowledged | Two short signals; again every 5 minutes if left unacknowledged |
-| CAUTION | The tracker is nearly full (38 of 40 targets) | Yellow, steady | None; nothing to acknowledge |
+| WARNING | Lost target, new target in a zone, capacity exceeded, sensor failure and the rest | Orange, flashing until acknowledged, then steady until the cause has gone | Two short signals; again every 5 minutes (real minutes, whatever the exercise speed) if left unacknowledged |
+| CAUTION | The tracker is nearly full (38 of 40 targets), or the AIS display is nearly full (activated or all AIS targets) | Yellow, steady | None; nothing to acknowledge |
+
+The alert box beside ALARM ACK shows the alert next to be acknowledged, flashing; once acknowledged, an alert whose
+cause is still there is shown steady with "(ACK)" until the cause has gone; then "NO ALARM". When the alert sounds
+of the display are off ("Audible alarms" unticked under ARPA), **SOUND OFF** is shown beside the box; until the page
+has been clicked once the browser allows no sound, and "NO SOUND: CLICK THE PAGE" is shown while an alert waits.
 
 Alerts are acknowledged one at a time. Under **CPA/ALARM**, "Silence sound 30 s" stops the sound
 without acknowledging anything, and the lost target warning for tracked targets can be switched
@@ -356,7 +362,7 @@ Press **SHIP** (or use the ship control window).
   1 kn over the ground: take the way off first, with the engine astern if need be. At anchor the
   engine is stopped, the AIS sends "At anchor" and the key reads **WEIGH ANCHOR**. The anchor can
   drag (an instructor's fault, or in exercise 24): the ARPA's anchor watch on a fixed echo then gives
-  its alarm.
+  its warning.
 - **Depth** (OWN SHIP DATA, in the four real areas): the echo sounder's reading, the approximate depth
   of water where the ship is and, when the draught is known, the water under the keel. It comes from
   the same relief model as the area map's contours (cells of about 450 m, taken as charted depths): a
@@ -370,7 +376,7 @@ Press **SHIP** (or use the ship control window).
 - **Waves**: a ship slows down in a heavy sea, most when heading into it, and a sea on the beam pushes her
   sideways a little. Watch SOG and COG against STW and HDG.
 - **If the GNSS (EPFS) fails** there is no position anywhere: the position reads NO FIX, the cursor
-  gives no latitude and longitude, COG and SOG are blank, and the ARPA warns EPFS INPUT ABSENT. Fix
+  gives no latitude and longitude, COG and SOG show `---.-` and `--.-`, and the ARPA warns EPFS INPUT ABSENT. Fix
   the position by radar (exercise 23).
 
 The OWN SHIP DATA panel always shows heading, speed, course and speed made good, rudder, rate of

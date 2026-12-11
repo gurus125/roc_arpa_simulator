@@ -11,6 +11,8 @@ export type Urgency = "none" | "warning" | "danger";
 export interface AlarmSound {
   update: (urgency: Urgency, wallSeconds: number) => void;
   setEnabled: (on: boolean) => void;
+  /** "on"; "off" (switched off with Audible alarms); "waiting" (the browser allows no sound until the page is clicked). */
+  state: () => "on" | "off" | "waiting";
 }
 
 export function createAlarmSound(): AlarmSound {
@@ -52,6 +54,7 @@ export function createAlarmSound(): AlarmSound {
     setEnabled: (on) => {
       enabled = on;
     },
+    state: () => (!enabled ? "off" : unlocked ? "on" : "waiting"),
     update: (urgency, wall) => {
       // An alarm's pattern runs from the moment the alarm signal begins; a warning's two signals are
       // played once each time a warning becomes due, and are finished even if the call ends early.

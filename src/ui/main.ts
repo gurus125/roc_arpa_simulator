@@ -1132,7 +1132,6 @@ function setup(): void {
       }
       return;
     }
-    if (c.cmd === "fault") app.world.sensors.target = { gyroErrorDeg: c.gyroDeg, logErrorKn: c.logKn };
     if (c.cmd === "target") {
       const t = app.world.targets.find((x) => x.id === c.id);
       if (t) {
@@ -1981,6 +1980,19 @@ window.addEventListener("beforeunload", () => store.save());
 // Hook for the screen test (scripts/screen-test.mjs): where the first target's echo is on the picture, CSS pixels.
 (window as unknown as { __simTest: unknown }).__simTest = {
   targetCount: (): number => app.world.targets.length,
+  /** Draw the radar picture n times now and return the milliseconds taken (for the performance tests). */
+  drawBench: (n: number, withoutEchoes = false): number => {
+    const keep = app.hits;
+    if (withoutEchoes) app.hits = [];
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) drawPpi(ctx, cssSize, app);
+    ctx.getImageData(0, 0, 1, 1);
+    const ms = performance.now() - t0;
+    app.hits = keep;
+    return ms;
+  },
+  /** Echoes now held for the picture. */
+  hitCount: (): number => app.hits.length,
   /** The targets that are buoys, beacons and lights of a real area (numbered from SEA_MARK_FIRST_ID). */
   seaMarkCount: (): number => app.world.targets.filter((t) => t.id >= SEA_MARK_FIRST_ID).length,
   /** The depth contours drawn by the area map: how many lines there are in the area. */
