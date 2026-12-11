@@ -1,6 +1,6 @@
 {
   "name": "radar-arpa-simulator",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "type": "module",
   "description": "ROC + ARPA radar training simulator (study use only, not for navigation)",

@@ -3,6 +3,40 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.7.1 (11 Dec 2026): bug fixes and faster drawing
+
+Alerts (MSC.302(87) 7.3, 7.4; IEC 62288 Table 2)
+- The alert box and the header flash while an alarm or warning waits to be acknowledged; an acknowledged one stays
+  shown, steady, marked "(ACK)", until its cause has gone. Before, an acknowledged alarm read "NO ALARM" and the
+  header "No Alarms" while the danger was still there.
+- A display whose alert sounds are off shows SOUND OFF beside the alert box (and, until the page has been clicked,
+  NO SOUND: CLICK THE PAGE while an alert waits).
+- An unacknowledged warning repeats every 5 real minutes; before, every 5 minutes of exercise time (every 30 s at 10x).
+- AIS alerts are written in the exercise record, so the replay and the debrief show them.
+
+Classroom link and server
+- A display ignored the commands sent in its first two seconds (taken for an old backlog): the server now stamps each
+  message with its time and the display keeps the commands sent after it opened. This was the intermittent failure of
+  the linked-exercise test.
+- Records, new trainee accounts and the station's class settings sent while the server was out of reach were lost;
+  they are now kept and sent when the server answers again.
+- "Check the records" showed a head of the chain that was already stale; it now shows the head after its own log line.
+- A forgotten administrator password can be reset on the server's computer: `node scripts/reset-password.mjs`.
+- The unused "fault" command was removed.
+
+Marking (every value still a placeholder for the institute)
+- The ROC exercises' tolerances can be set at the station and in the institute profile (`scoring.roc`), like the others.
+- Exercise 27's course to steer uses the same tolerance as every other course to steer (bearing / course to steer).
+- The ROC heavy-traffic record carries its own time allowed (40 min), as its sheet does.
+- Each exercise's passing distance is written once; the marking, the prompt and the briefing take it from there.
+- The proposed examinations cover the DG Shipping demonstration items: ARPA 22, 23, 24, 1, 5; ROC 22, ROC plotting,
+  13, 15, ROC position fixing, 10.
+
+Faster
+- Echoes are drawn in batches (one fill per colour and brightness): a full redraw of the radar picture takes about
+  10.5 ms instead of 19 ms, measured without graphics hardware; the picture looks the same.
+- The side panels are refitted when a panel changes size, not on every change of text on the page.
+
 ## 0.7.0 (30 Nov 2026): Phase 10, toward DNV-ST-0033 Class S
 
 - Instructor station: move own ship by a distance on a bearing, with a new heading and speed (2.2.1.2 a);
