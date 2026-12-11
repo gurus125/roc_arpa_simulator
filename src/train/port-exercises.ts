@@ -4,7 +4,7 @@ import { latLonOf } from "../core/nav";
 import {
   GOA_APPROACH, KOCHI_APPROACH, KUTCH_APPROACH, MUMBAI_APPROACH, Scenario, TARGET_TYPES, currentVelocity, setAnchorDrag, targetFromType,
 } from "../engine/index";
-import { ArpaExercise, TaskCtx, judgeAction, judgeSafePassing, truthCpa } from "./session";
+import { ArpaExercise, TaskCtx, judgeAction, safePassingTask, truthCpa } from "./session";
 
 /**
  * Radar exercises in the four real areas (real coastline and land heights; see
@@ -192,8 +192,11 @@ const EX24: ArpaExercise = {
 
 // ---------------------------------------------------------------- 25: Kochi, collision avoidance in restricted visibility
 
+/** Exercise 25: passing distance, NM (a placeholder). The exercise's `safeNm`: the briefing, the marked item and the marking take it from there. */
+const KOCHI_SAFE_NM = 1;
+
 const EX25: ArpaExercise = {
-  id: "radar-25", number: 25, group: "Radar", title: "Kochi: collision avoidance in restricted visibility off a low coast", rangeNm: 12, safeNm: 1,
+  id: "radar-25", number: 25, group: "Radar", title: "Kochi: collision avoidance in restricted visibility off a low coast", rangeNm: 12, safeNm: KOCHI_SAFE_NM,
   aim: "Use radar and ARPA to avoid close-quarters situations in restricted visibility (COLREG Rule 19), with small craft in rain and a low coast ahead.",
   scenario: {
     ...KOCHI_APPROACH, id: "radar-25", name: "Radar 25: Kochi in restricted visibility",
@@ -213,7 +216,7 @@ const EX25: ArpaExercise = {
     "Acquire the container ship and the LNG carrier, and the fishing boats when they show. There are rain squalls to the north-east: a small boat may be hidden in the rain clutter; use the rain clutter control with care.",
     "Find each ship's CPA and TCPA. Use the trial manoeuvre before you act.",
     "Take action in good time: substantial, and in line with Rule 19(d): no alteration to port for a vessel forward of the beam (other than one being overtaken), and none towards a vessel abeam or abaft the beam.",
-    "Every vessel must pass at 1 NM or more (a placeholder distance). The coast ahead is low: watch when it first shows.",
+    `Every vessel must pass at ${KOCHI_SAFE_NM} NM or more (a placeholder distance). The coast ahead is low: watch when it first shows.`,
   ],
   tasks: [
     { id: "acq", kind: "action", prompt: "Container ship and LNG carrier tracked", done: allTracked([1, 2]) },
@@ -231,7 +234,7 @@ const EX25: ArpaExercise = {
       correct: () => 0,
     },
     { id: "action", kind: "outcome", prompt: "Action substantial and in line with Rule 19(d)", judge: judgeAction(true) },
-    { id: "safe", kind: "outcome", prompt: "Every vessel passed at 1 NM or more", judge: judgeSafePassing({ safeNm: 1 }) },
+    safePassingTask(() => EX25, `Every vessel passed at ${KOCHI_SAFE_NM} NM or more`),
   ],
   script: [],
   debrief: [
@@ -244,8 +247,11 @@ const EX25: ArpaExercise = {
 
 // ---------------------------------------------------------------- 26: Gulf of Kutch, tidal stream and ground stabilisation
 
+/** Exercise 26: passing distance, NM (a placeholder). The exercise's `safeNm`: the briefing, the marked item and the marking take it from there. */
+const KUTCH_SAFE_NM = 1;
+
 const EX26: ArpaExercise = {
-  id: "radar-26", number: 26, group: "Radar", title: "Gulf of Kutch: tidal stream, ground stabilisation and a meeting ship", rangeNm: 12, safeNm: 1,
+  id: "radar-26", number: 26, group: "Radar", title: "Gulf of Kutch: tidal stream, ground stabilisation and a meeting ship", rangeNm: 12, safeNm: KUTCH_SAFE_NM,
   aim: "Find the tidal stream with a fixed echo as the ARPA's ground reference, tell motion through the water from motion over the ground, and pass a meeting ship safely.",
   scenario: {
     ...KUTCH_APPROACH, id: "radar-26", name: "Radar 26: Gulf of Kutch with the flood stream",
@@ -263,7 +269,7 @@ const EX26: ArpaExercise = {
     "Acquire the tanker at anchor, the outbound container ship and the VLCC. A ship at anchor is fixed over the ground, so sea stabilised her true vector shows the stream reversed: read the set and rate of the stream from it.",
     "Then select the tanker and choose Ground stabilisation: she becomes the fixed reference, and true vectors show motion OVER THE GROUND.",
     "Compare the vectors in the two modes. Through the water they show each ship's heading (her aspect, which the collision regulations use); over the ground they show where she is actually going.",
-    "The container ship is meeting you nearly end on. Act in time, as the collision regulations require, so that every vessel passes at 1 NM or more (a placeholder distance).",
+    `The container ship is meeting you nearly end on. Act in time, as the collision regulations require, so that every vessel passes at ${KUTCH_SAFE_NM} NM or more (a placeholder distance).`,
   ],
   tasks: [
     { id: "acq", kind: "action", prompt: "Tanker at anchor, container ship and VLCC tracked", done: allTracked([1, 2, 3]) },
@@ -283,7 +289,7 @@ const EX26: ArpaExercise = {
       correct: () => 0,
     },
     { id: "action", kind: "outcome", prompt: "Action large enough to be readily apparent", judge: judgeAction(false) },
-    { id: "safe", kind: "outcome", prompt: "Every vessel passed at 1 NM or more", judge: judgeSafePassing({ safeNm: 1 }) },
+    safePassingTask(() => EX26, `Every vessel passed at ${KUTCH_SAFE_NM} NM or more`),
   ],
   script: [],
   debrief: [

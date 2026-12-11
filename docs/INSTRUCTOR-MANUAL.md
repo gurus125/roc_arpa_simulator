@@ -513,8 +513,19 @@ closest vessel and the flags of each, for a debrief of the whole class.
 
 Station, EXERCISES, "Scoring settings (placeholders)". None of the values comes from an approved marking
 scheme. Enter the academy's own tolerances and pass mark, or leave the pass mark blank to report
-scores without pass or fail. "Radar bearing / course to steer tolerance" applies to the radar
-exercises' bearings and courses to steer (exercises 10, 11, 23 and 24).
+scores without pass or fail. "Radar bearing / course to steer tolerance" applies to the bearings
+taken by EBL and to every course to steer (exercises 10, 11, 23, 24, 27, 31 and 33); "Course
+tolerance" applies to the courses of other ships.
+
+The fields that begin "ROC" are the limits of the six ROC exercises: the plotting tolerances
+(course, speed, CPA, TCPA and aspect), the largest fix error and the least angle of cut, the set and
+drift tolerances, the cross-track limit of the blind pilotage, and for the heavy traffic the least
+alteration and the range and time to CPA under which the first action counts as late. They start
+at the placeholders (course 3°, speed 0.5 kn, CPA 0.2 NM, TCPA 1.5 min, aspect 5°, fix 0.15 NM,
+cut 30°, set 10°, drift 0.3 kn, track 0.4 NM, alteration 30°, 4 NM and 12 min). An ROC exercise is
+marked with the values in force when it starts; the trainee's screen and the record show them, and
+the exercise sheets show the values set now. The ROC safe passing distance (1 NM) and the clearing
+range margin (0.3 NM) stay fixed in the program.
 
 Station, EXERCISES, "Marking sheets": choose one exercise or all of them and print (or save as PDF). Each is
 one A4 page: the items the simulator checks, how it judges each, and the value it uses now (the
@@ -573,7 +584,8 @@ exercise, type the minutes allowed, press "Set this time limit". The exercise th
 marked item, "Finished within the time allowed", worth a safety outcome's points, and the trainee
 sees the time left. Blank takes the limit away (exercise 31 then keeps its own 8 minutes). The
 limit is exercise time and does not run while the exercise is paused. It is not offered for the
-six ROC exercises.
+six ROC exercises; the ROC heavy traffic exercise ends by itself after its own 40 minutes, which
+its sheet and its record give as the time allowed.
 
 **Examinations** (station, EXERCISES, Examinations): the ROC practical examination and the ARPA
 practical examination are each a list of exercises worked one after the other. Choose the parts
@@ -582,8 +594,11 @@ examination" or "Start the ARPA examination". The display starts part 1; when th
 Finish it offers the next part. Each part is recorded and marked as usual and tagged as part of
 that sitting. "Examination results" prints one page for each examination taken: the parts with
 their points, the total, the pass mark if one is set, and room for the assessor's decision. The
-six ROC exercises now give points as well as their report, and count in the total (below). The parts proposed (ROC: 22, 13, 15, ROC position fixing, 10; ARPA: 1, 5, 6, 8, 31) are only
-a proposal: no syllabus read for this project lists the parts of either examination.
+six ROC exercises now give points as well as their report, and count in the total (below). The parts proposed (ROC: 22, ROC plotting, 13, 15, ROC position fixing, 10; ARPA: 22, 23, 24, 1, 5) are only
+a proposal: no syllabus read for this project lists the parts of either examination. The ARPA
+parts cover the four items DG Shipping Circular 5 of 2004 assesses by simulator demonstration
+(`docs/SYLLABUS-MATRIX.md`, section 3): display set-up (22), plotting own ship's position (23),
+parallel indexing (24) and target information from the ARPA (1, 5).
 
 **Points for the six ROC exercises.** Each ROC exercise ends with a table of points under its
 report, worked from that same report. Plotting: the six values, the aspect, the risk and the
@@ -595,7 +610,8 @@ action large enough (60). What counts for the plot and for the set and drift is 
 of the answers, and a fix is marked as it stands when first completed (two charted objects),
 because the report then shows the real values. In the traffic exercise the notes about the
 collision regulations stay advice and carry no points. All these limits and points are
-placeholders.
+placeholders: the limits above are the starting values of the "ROC" fields of the scoring
+settings (section 9), and the points are those of the other exercises.
 
 ## 10. Checking the exercises: the self-test
 

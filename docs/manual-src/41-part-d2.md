@@ -196,14 +196,15 @@ The display starts part 1. When the trainee presses Finish it offers the next pa
 [[Examination results (print or save as PDF)]] prints one page for each examination taken: the parts with their points, the total, the pass mark if one is set, and room for the assessor's decision.
 
 !!! placeholder "The proposed parts"
-    The parts proposed are: ROC, exercises 22, 13 and 15, the ROC position fixing exercise and exercise 10; ARPA, exercises 1, 5, 6, 8 and 31. This is only a proposal: no syllabus read for this project lists the parts of either examination.
+    The parts proposed are: ROC, exercise 22, the ROC plotting exercise, exercises 13 and 15, the ROC position fixing exercise and exercise 10; ARPA, exercises 22, 23, 24, 1 and 5, which cover the four items DG Shipping Circular 5 of 2004 assesses by simulator demonstration (display set-up, own ship's position, parallel indexing, target information from the ARPA). This is only a proposal: no syllabus read for this project lists the parts of either examination.
 
 ## Scoring settings {#scoring-settings}
 
 **Scoring settings (placeholders)**: the tolerances, the points and the pass mark the simulator marks with ({ref:marking-tolerances}). Type the institute's own values and press [[Save scoring]]. [[Reset to the starting values]] puts back the institute profile's values, or the placeholders when there is no profile.
 
 - Leave **Pass mark %** blank to report scores without pass or fail.
-- "Radar bearing / course to steer tolerance" applies to the bearings and courses to steer of exercises 10, 11, 23 and 24.
+- "Radar bearing / course to steer tolerance" applies to the bearings and courses to steer of exercises 10, 11, 23, 24, 27, 31 and 33.
+- The fields that begin **ROC** are the limits of the six ROC exercises: the plotting tolerances, the fix error and the angle of cut, the set and drift tolerances, the cross-track limit of the blind pilotage, and the least alteration and the "ample time" range and time of the heavy traffic. An ROC exercise is marked with the values in force when it starts.
 - The five **Set-up** fields are the limits of exercise 22: the lightest and the heaviest noise speckle that count as a light speckle, how far from the best the tuning may be, the least brilliance, and the sea and rain settings that count as zero.
 - Tolerances that are fixed in an exercise, such as the 0.25 NM track limit of exercises 10 and 24, are listed on the sheets and can be changed in the program only.
 

@@ -5,6 +5,7 @@ import { classifyEncounter, ColregHint } from "../core/colreg";
 import { Target, World } from "../engine/types";
 import { ownGroundVelocity } from "../engine/world";
 import { ExerciseDef } from "./exercises";
+import { ROC_LIMITS, RocLimits } from "./evaluate";
 
 export interface TruthSnapshot {
   time: number;
@@ -224,7 +225,8 @@ export class RocSession {
   private nextId = 1;
   readonly charted: ChartedObject[];
 
-  constructor(readonly ex: ExerciseDef, world: World) {
+  /** `limits`: what the exercise is marked with, as in force when it starts (the institute's, or the placeholders). */
+  constructor(readonly ex: ExerciseDef, world: World, readonly limits: RocLimits = ROC_LIMITS) {
     this.log = new RunLog(world, ex.clearingObjectId);
     this.charted = chartedObjects(world);
   }

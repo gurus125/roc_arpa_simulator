@@ -8,7 +8,7 @@ import { aisFilterLabel } from "../ais/index";
 import { HARD_OVER_SECONDS, SHIP_TYPES, TELEGRAPH, shipTypeById } from "../core/shipmodel";
 import { BAND_DATA, BEHAVIOUR_LABELS, ShipBehaviour, setShipBehaviour, currentVelocity, pulseFor, prfChoices, addTypedTarget, addRandomTraffic, RANDOM_TRAFFIC_DEFAULT, RADAR_RANGES, SCENARIOS, Scenario, orderTarget, setTargetRoute, clearTargetRoute, setShipModel, autoRainFtc, autoSeaStc, displayNmToWorld, worldToDisplayNm, measuredHeading, ownCogSog, tuningFactor, radarPower, radarTransmitting, visibilityNm, MAX_VISIBILITY_NM, setRadarTransmit, switchRadarOff, switchRadarOn, letGoAnchor, weighAnchor, ANCHOR_MAX_SOG_KN, depthAt, waterDepthAt, tideHeightNow, tideClockH, echoSounderText, SEA_MARK_FIRST_ID, depthGridById, depthContours } from "../engine/index";
 import { ExerciseDef, ExerciseKind, RocSession, exerciseById } from "../roc/index";
-import { ARPA_EXERCISES, PLOTTING_EXERCISES, PLOT_RULES, RADAR_EXERCISES, ArpaExSession, ArpaExercise, Lookout, checkLogin, explainTask, hasPin, traineeAttempts, progressHtml, AttemptRow, attentionFlags, progressReport, evidenceOf, criteriaSnapshot, rocCriteria, rocResult, Recorder, RemoteShip, Store, applyRemoteShips, remoteId, scenarioFromJson } from "../train/index";
+import { ARPA_EXERCISES, PLOTTING_EXERCISES, PLOT_RULES, RADAR_EXERCISES, ArpaExSession, ArpaExercise, Lookout, checkLogin, explainTask, hasPin, traineeAttempts, progressHtml, AttemptRow, attentionFlags, progressReport, evidenceOf, criteriaSnapshot, rocCriteriaSnapshot, rocLimits, rocResult, Recorder, RemoteShip, Store, applyRemoteShips, remoteId, scenarioFromJson } from "../train/index";
 import { initTrainUi, resultHtml } from "./train-ui";
 import { initInstructorUi } from "./instructor-ui";
 import { FAULT_IDS, Link } from "./link";
@@ -748,15 +748,15 @@ function loadScenario(sc: Scenario, opts: { roc?: ExerciseDef; arpa?: ArpaExerci
   if (ex) {
     // Exercises start with the receiver tuned and the clock stopped so the student can set up.
     setSlider("tuning", app.world.radar.tuningOptimum);
-    app.roc = new RocSession(ex, app.world);
+    const scoring = JSON.parse(JSON.stringify(store.data.scoring)) as typeof store.data.scoring;
+    app.roc = new RocSession(ex, app.world, rocLimits(scoring));
     app.onRocFinish = () => rocUi.showFinish(a);
     app.running = false;
     setText("run", "Run");
     setRange(app, ex.rangeNm);
     setSelect("range", String(ex.rangeNm));
     startRecorder(`roc-${ex.id}`, `ROC: ${ex.name}`, "roc");
-    if (app.recorder) app.recorder.rec.criteria = { atIso: app.recorder.rec.startedIso, rows: rocCriteria(ex.id, store.data.scoring), passPercent: store.data.scoring.passPercent, timeLimitMin: null };
-    const scoring = JSON.parse(JSON.stringify(store.data.scoring)) as typeof store.data.scoring;
+    if (app.recorder) app.recorder.rec.criteria = rocCriteriaSnapshot(ex, scoring, app.recorder.rec.startedIso);
     app.onRocFinish = () => {
       rocUi.showFinish(a);
       if (a.recorder) a.recorder.rec.summary = $("rocResult").innerText.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 30);

@@ -142,10 +142,17 @@ ${exs.map((e) => sheet(e, cfg)).join("\n")}
  * A practical examination is a set of exercises worked one after the other on one display. The two sets below
  * are a PROPOSAL for the institute to change (instructor station, EXERCISES, Examinations): no syllabus or
  * circular read for this project lists the parts of the ROC or the ARPA practical examination.
+ *
+ * DG Shipping Training Circular 5 of 2004 assesses the ARPA course by a simulator demonstration of display set-up,
+ * plotting own ship's position, parallel indexing and target information from the ARPA (docs/SYLLABUS-MATRIX.md,
+ * section 3). The ARPA set covers each, with the exercises docs/course/03-ASSESSMENT-PROCEDURE.md (section 8)
+ * suggests: 22 set-up, 23 own ship's position, 24 parallel indexing, 1 and 5 target information. The ROC set adds
+ * the ROC plotting exercise that document suggests to set-up (22), manual plotting with avoiding action (13, 15),
+ * ROC position fixing and parallel indexing (10).
  */
 export const DEFAULT_EXAMS: Record<"roc" | "arpa", { name: string; parts: string[] }> = {
-  roc: { name: "ROC practical examination", parts: ["radar-22", "plot-02", "plot-04", "roc-fix", "radar-10"] },
-  arpa: { name: "ARPA practical examination", parts: ["arpa-1", "arpa-5", "arpa-6", "arpa-8", "arpa-31"] },
+  roc: { name: "ROC practical examination", parts: ["radar-22", "roc-plot", "plot-02", "plot-04", "roc-fix", "radar-10"] },
+  arpa: { name: "ARPA practical examination", parts: ["radar-22", "radar-23", "radar-24", "arpa-1", "arpa-5"] },
 };
 
 const escE = (s: string): string => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);

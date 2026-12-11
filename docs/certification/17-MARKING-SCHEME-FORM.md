@@ -33,8 +33,9 @@ apply it.
 
 ## Part 1. Values the institute can set without a software change
 
-Source: `src/train/session.ts`, `PLACEHOLDER_SCORING` and `SETUP_LIMITS`. Station: EXERCISES,
-"Scoring settings (placeholders)". Profile: the `scoring` block (part 5).
+Source: `src/train/session.ts`, `PLACEHOLDER_SCORING` and `SETUP_LIMITS`; for the six ROC exercises
+(1d), `src/roc/evaluate.ts`, `ROC_PLACEHOLDERS`. Station: EXERCISES, "Scoring settings
+(placeholders)". Profile: the `scoring` block (part 5).
 
 ### 1a. Pass mark, answer tolerances and points
 
@@ -43,13 +44,13 @@ Source: `src/train/session.ts`, `PLACEHOLDER_SCORING` and `SETUP_LIMITS`. Statio
 | M1 | Pass mark | Percentage of the points needed to pass. With none, results show no pass or fail | Every marked exercise 1 to 33; the six ROC exercises; an examination total (a pass needs every part finished and the pass mark over all parts: `src/train/marking.ts`, `examTotal`) | none (no pass or fail shown) | |
 | M2 | CPA tolerance | Largest error of a CPA answer | 1, 3, 25 (two answers), 26, 28, 31; manual plotting 12 to 21 | 0.5 NM | |
 | M3 | TCPA tolerance | Largest error of a TCPA answer | 1, 25, 26, 31; 12 to 21 | 2 min | |
-| M4 | Course tolerance | Largest error of a target's course, and of the course to steer in exercise 27 | 1, 2, 3, 7 (two answers), 27; 12 to 21 | 7° | |
+| M4 | Course tolerance | Largest error of a target's course | 1, 2, 3, 7 (two answers); 12 to 21 | 7° | |
 | M5 | Speed tolerance | Largest error of a target's speed | 2; 12 to 21 | 1.5 kn | |
 | M6 | Range tolerance | Largest error of a range answer. Also used, in minutes of arc, for own latitude in exercise 23, and for longitude as M6 ÷ cos 18.9° (0.53' now) | 5 (bow crossing range), 11, 23 (range, latitude, longitude), 31 | 0.5 NM | |
 | M7 | Gyro error tolerance | Largest error of the gyro error answer | 8 | 1° | |
 | M8 | Drift / log tolerance | Largest error of a drift or tidal rate answer | 7 (drift), 26 (rate), 33 (two rates) | 0.7 kn | |
 | M9 | Set tolerance | Largest error of a set answer | 7, 26, 33 (two sets) | 15° | |
-| M10 | Radar bearing / course to steer tolerance | Largest error of a radar bearing or a course to steer | 10, 11, 23, 24, 31, 33 | 3° | |
+| M10 | Radar bearing / course to steer tolerance | Largest error of a radar bearing or a course to steer | 10, 11, 23, 24, 27, 31, 33 (every course to steer: 10, 24, 27, 33) | 3° | |
 | M11 | Points per question | Points for each number or choice item answered right | Every number and choice item in 1 to 33; ROC number and choice items | 10 | |
 | M12 | Points per action | Points for each action seen done | Every action item in 1 to 33; ROC blind pilotage "reached the last waypoint" | 10 | |
 | M13 | Points per safety outcome | Points for each outcome judged at the end, and for "Finished within the time allowed" | Every outcome item in 1 to 33; every timed exercise; ROC outcome items | 20 | |
@@ -73,7 +74,8 @@ Source: `src/train/session.ts`, `SETUP_LIMITS`; used in `src/train/radar-exercis
 Source: `src/train/session.ts`, `timeLimitMin`. A time limit adds one marked item, "Finished within
 the time allowed", worth M13. It is exercise time and stops while paused. Blank: no limit, or the
 exercise's own. Time limits are **not offered for the six ROC exercises** (`docs/INSTRUCTOR-MANUAL.md`,
-section 9c).
+section 9c). The ROC heavy traffic exercise ends by itself after its own duration (M72), which its
+sheet and its record give as the time allowed.
 
 | No. | Exercise (id) | Program now | Institute's value (min) |
 |---|---|---|---|
@@ -111,20 +113,14 @@ section 9c).
 | M52 | 32 A ship that keeps coming (`arpa-32`) | none | |
 | M53 | 33 Tidal streams: course to steer from the tidal diamonds (`radar-33`) | none | |
 
----
+### 1d. The six ROC exercises
 
-## Part 2. Values fixed in the program (a software change is needed)
-
-These values are not in the scoring settings and not in the institute profile. To use a different
-figure, send this form to the supplier. The change makes a new version, which needs new tests and,
-for a certified simulator, DNV's view on whether it alters performance (DNV-ST-0033 1.5.3.3).
-
-### 2a. The six ROC exercises
-
-Sources: `src/roc/evaluate.ts`, `ROC_PLACEHOLDERS`; `src/core/assess.ts`, `PLACEHOLDER_TOLERANCES`;
-`src/roc/exercises.ts`; `src/roc/session.ts`; `src/train/roc-score.ts`. The points per item use M11
-to M13. What counts is the **first** check of the answers. Note that these tolerances differ from the
-ARPA ones in part 1 (for example CPA 0.2 NM here, 0.5 NM in M2).
+Source: `src/roc/evaluate.ts`, `ROC_PLACEHOLDERS` (the starting values, `ROC_LIMITS`);
+`src/core/assess.ts`, `PLACEHOLDER_TOLERANCES`; marked in `src/train/roc-score.ts`. Station: the
+fields of the scoring settings that begin "ROC". Profile: `scoring.roc` (part 5). The points per item
+use M11 to M13. What counts is the **first** check of the answers. An ROC exercise is marked with the
+values in force when it starts. Note that these tolerances differ from the ARPA ones above (for
+example CPA 0.2 NM here, 0.5 NM in M2).
 
 | No. | Value | What it measures | Exercises that use it | Program now | Institute's value |
 |---|---|---|---|---|---|
@@ -141,12 +137,28 @@ ARPA ones in part 1 (for example CPA 0.2 NM here, 0.5 NM in M2).
 | M64 | Least alteration | First alteration counts as large enough at this turn or more. Any change of speed counts too (unlike M15) | ROC heavy traffic | 30° | |
 | M65 | Early action: range | The first action is "late" only when the critical ship is closer than this **and** M66 | ROC heavy traffic | 4 NM | |
 | M66 | Early action: TCPA | See M65 | ROC heavy traffic | 12 min | |
+
+---
+
+## Part 2. Values fixed in the program (a software change is needed)
+
+These values are not in the scoring settings and not in the institute profile. To use a different
+figure, send this form to the supplier. The change makes a new version, which needs new tests and,
+for a certified simulator, DNV's view on whether it alters performance (DNV-ST-0033 1.5.3.3).
+
+### 2a. The six ROC exercises: what stays fixed
+
+Sources: `src/roc/evaluate.ts`, `ROC_PLACEHOLDERS`; `src/roc/exercises.ts`; `src/roc/session.ts`;
+`src/core/plot.ts`. The tolerances and limits of these exercises, M54 to M66, are in part 1 (1d).
+
+| No. | Value | What it measures | Exercises that use it | Program now | Institute's value |
+|---|---|---|---|---|---|
 | M67 | Plot straight-line check | Points further than this off a straight line give a warning (no points) | ROC plotting | 0.1 NM | |
 | M68 | Safe passing distance | Risk of collision exists when the CPA is under this and the range closes; every ship must pass at this or more | All six ROC exercises (plotting: risk answer; heavy traffic: "every ship passed at a safe distance" and the critical ship) | 1.0 NM | |
 | M69 | Clearing range margin | Clearing range needed = distance from the object to the shoal + shoal radius + this | ROC clearing range | 0.3 NM | |
 | M70 | Echo matching | An EBL and VRM reading is matched to an echo within 3° of bearing or 0.15 NM, whichever is larger | Every ROC observation | 3° / 0.15 NM | |
 | M71 | End of the channel | The last waypoint counts as reached within this distance | ROC blind pilotage | 0.3 NM | |
-| M72 | Heavy traffic duration | The exercise ends by itself after this time. The ROC sheet prints it as the time allowed; it is not a marked item | ROC heavy traffic | 40 min | |
+| M72 | Heavy traffic duration | The exercise ends by itself after this time. The ROC sheet prints it, and the record keeps it, as the time allowed; it is not a marked item | ROC heavy traffic | 40 min | |
 | M73 | Significant first action | The first action is the first course change of this much or more, or speed change of this much or more | ROC heavy traffic | 5° / 2 kn | |
 | M74 | Observation interval (guidance) | Suggested time between observations; not marked | ROC plotting 6, fixing 1, set and drift 15, clearing 1, pilotage 1, traffic 6 | as listed (min) | |
 | M75 | Steady bearing | Bearing change at or below this gives "constant bearing, decreasing range" (advice only) | ROC plotting (`src/core/plot.ts`) | 1.0° | |
@@ -172,8 +184,9 @@ Source: `safeNm` of each exercise in `src/train/arpa-exercises.ts`, `radar-exerc
 `port-exercises.ts`, `nav-exercises.ts`. Marked: used by an outcome "every vessel passed at ... or
 more", and it decides which vessels Rule 19(d) is checked against. Sheet only: printed on the exercise
 sheet as "safe passing distance", used in the instructor's attention flags and evidence, not marked.
-In 25, 26, 28, 30 and 33 the marked figure is also written separately in the outcome itself: both
-places must be changed together.
+Each figure is written once: the marked outcome judges with the exercise's own `safeNm`
+(`src/train/session.ts`, `safePassingTask`), and its wording and the briefing take the same figure
+from where it is written (the name in brackets where it is not in the exercise itself).
 
 | No. | Exercise | Use | Program now | Institute's value |
 |---|---|---|---|---|
@@ -182,24 +195,24 @@ places must be changed together.
 | M84 | 3 | Sheet only | 1 NM | |
 | M85 | 4 | Sheet only | 0.5 NM | |
 | M86 | 5 | Sheet only | 2 NM | |
-| M87 | 6 | Marked (every ship at 2 NM; Rule 8 threats) | 2 NM | |
+| M87 | 6 | Marked (every ship at 2 NM; Rule 8 threats; the smallest alteration asked for clears every ship by it; `TRIAL_SAFE_NM`) | 2 NM | |
 | M88 | 7 | Sheet only | 1 NM | |
 | M89 | 8 | Sheet only | 0.5 NM | |
-| M90 | 9 | Marked (every ship at 2 NM; Rule 19(d) threats) | 2 NM | |
+| M90 | 9 | Marked (every ship at 2 NM; Rule 19(d) threats; `FOG_SAFE_NM`) | 2 NM | |
 | M91 | 10 | Sheet only | 0.5 NM | |
 | M92 | 11 | Sheet only | 0.2 NM | |
 | M93 | 22 | Sheet only | 1 NM | |
 | M94 | 23 | Sheet only | 1 NM | |
 | M95 | 24 | Sheet only | 0.5 NM | |
-| M96 | 25 | Marked (every vessel at 1 NM; Rule 19(d) threats) | 1 NM | |
-| M97 | 26 | Marked (every vessel at 1 NM; Rule 8 threats) | 1 NM | |
+| M96 | 25 | Marked (every vessel at 1 NM; Rule 19(d) threats; `KOCHI_SAFE_NM`) | 1 NM | |
+| M97 | 26 | Marked (every vessel at 1 NM; Rule 8 threats; `KUTCH_SAFE_NM`) | 1 NM | |
 | M98 | 27 | Sheet only | 0.5 NM | |
-| M99 | 28 | Marked (every vessel at 0.5 NM) | 0.5 NM | |
+| M99 | 28 | Marked (every vessel at 0.5 NM; `NAV_LIMITS.tssSafeNm`) | 0.5 NM | |
 | M100 | 29 | Sheet only | 0.2 NM | |
-| M101 | 30 | Marked (every vessel at 0.5 NM) | 0.5 NM | |
+| M101 | 30 | Marked (every vessel at 0.5 NM; `NAV_LIMITS.fogSafeNm`) | 0.5 NM | |
 | M102 | 31 | Sheet only | 1 NM | |
 | M103 | 32 | Marked (every vessel at 1 NM; `NAV_LIMITS.keepsComingSafeNm`) | 1 NM | |
-| M104 | 33 | Marked (every vessel at 0.5 NM) | 0.5 NM | |
+| M104 | 33 | Marked (every vessel at 0.5 NM; `NAV_LIMITS.tideSafeNm`) | 0.5 NM | |
 
 Exercises 12 to 21 use M76.
 
@@ -279,8 +292,8 @@ The twelve items are a proposal, not from a syllabus (`src/train/marking.ts`,
 
 | No. | Value | Where | Program now | Institute's value |
 |---|---|---|---|---|
-| M149 | Parts of the ROC practical examination | Station, EXERCISES, Examinations (`DEFAULT_EXAMS`) | 22, 13, 15, ROC position fixing, 10 (a proposal) | |
-| M150 | Parts of the ARPA practical examination | As M149 | 1, 5, 6, 8, 31 (a proposal) | |
+| M149 | Parts of the ROC practical examination | Station, EXERCISES, Examinations (`DEFAULT_EXAMS`) | 22, ROC plotting, 13, 15, ROC position fixing, 10 (a proposal) | |
+| M150 | Parts of the ARPA practical examination | As M149 | 22, 23, 24, 1, 5 (a proposal: one or more parts for each demonstration item of DGS Circular 5/2004) | |
 | M151 | Students per display | Station, BATCHES | 2 (1 to 4 allowed) | |
 | M152 | Hours per pair at a display | Station, BATCHES | not set | |
 | M153 | Changeover at the controls | Station, BATCHES, "Change over at the controls every ... minutes" | not set (by hand) | |
@@ -333,6 +346,19 @@ starting scoring settings of a new station, and the values that the station's re
 | M19 | `setup.minBrilliance` | as above |
 | M20 | `setup.clutterZero` | as above |
 | M21 to M53 | `timeLimits."<exercise id>"` (the id in brackets in 1c) | minutes, more than 0, or `null` |
+| M54 | `roc.plotCourseDeg` | number, 0 or more |
+| M55 | `roc.plotSpeedKn` | as above |
+| M56 | `roc.plotCpaNm` | as above |
+| M57 | `roc.plotTcpaMin` | as above |
+| M58 | `roc.aspectToleranceDeg` | as above |
+| M59 | `roc.fixErrorNm` | as above |
+| M60 | `roc.minAngleOfCut` | as above |
+| M61 | `roc.setToleranceDeg` | as above |
+| M62 | `roc.driftToleranceKn` | as above |
+| M63 | `roc.pilotageXteLimitNm` | as above |
+| M64 | `roc.minAlterationDeg` | as above |
+| M65 | `roc.minActionRangeNm` | as above |
+| M66 | `roc.minActionTcpaMin` | as above |
 
 The shape of the block (the names in angle brackets are the form rows; write the institute's numbers
 in their place):
@@ -346,6 +372,10 @@ in their place):
   "substantialTurnDeg": <M14>,
   "substantialSpeedCut": <M15>,
   "setup":  { "speckleMin": <M16>, "speckleMax": <M17>, "tuningTol": <M18>, "minBrilliance": <M19>, "clutterZero": <M20> },
+  "roc":    { "plotCourseDeg": <M54>, "plotSpeedKn": <M55>, "plotCpaNm": <M56>, "plotTcpaMin": <M57>,
+              "aspectToleranceDeg": <M58>, "fixErrorNm": <M59>, "minAngleOfCut": <M60>, "setToleranceDeg": <M61>,
+              "driftToleranceKn": <M62>, "pilotageXteLimitNm": <M63>, "minAlterationDeg": <M64>,
+              "minActionRangeNm": <M65>, "minActionTcpaMin": <M66> },
   "timeLimits": { "arpa-31": <M51> }
 }
 ```
@@ -356,7 +386,8 @@ in their place):
   errors. Check the header after installing.
 - A station that already has saved scoring settings keeps them. After installing the profile, press
   "Reset to the starting values" (called "Reset to placeholders" before version 0.7.0) under Scoring settings: it loads the profile's values (`defaultScoring`,
-  `src/train/institute.ts`).
+  `src/train/institute.ts`). Settings saved before the ROC limits (M54 to M66) could be set take
+  those from the profile without a reset.
 - The station sends its scoring settings to every display every few seconds
   (`docs/INSTRUCTOR-MANUAL.md`, section 1).
 - Each record keeps the criteria in force on its day, so a later change does not alter old results
@@ -371,30 +402,38 @@ started from then on. Field labels: M1 "Pass mark % (blank = none)"; M2 "CPA tol
 "Radar bearing / course to steer tolerance (°)"; M11 to M13 "Points per question / action / safety
 outcome"; M14 "Substantial turn (°)"; M15 "Substantial speed cut (0-1)"; M16 to M20 "Set-up: ...".
 Time limits (M21 to M53): "Time limit for the exercise", "Minutes allowed", "Set this time limit".
+ROC (M54 to M66): "ROC plot: course tolerance (°)", "ROC plot: speed tolerance (kn)", "ROC plot: CPA
+tolerance (NM)", "ROC plot: TCPA tolerance (min)", "ROC plot: aspect tolerance (°)", "ROC fix:
+largest error (NM)", "ROC fix: least angle of cut (°)", "ROC set and drift: set tolerance (°)", "ROC
+set and drift: drift tolerance (kn)", "ROC pilotage: cross-track limit (NM)", "ROC traffic: least
+alteration (°)", "ROC traffic: early action, range (NM)", "ROC traffic: early action, TCPA (min)".
 Part 3 lists: see each row.
 
 ### 5c. Only by a software change
 
-All of part 2 (M54 to M136). The profile has no keys for them and the station has no fields for them.
-The six ROC exercises' tolerances (M54 to M75) are among these.
+All of part 2 (M67 to M136). The profile has no keys for them and the station has no fields for them.
+The six ROC exercises' fixed values (M67 to M75) are among these; their tolerances and limits (M54
+to M66) are not.
 
 ---
 
 ## Part 6. Points to settle with the supplier (found while preparing this form)
 
-1. The ROC tolerances (M54 to M75) cannot be set by the institute without a software change, unlike
-   the ARPA ones. The ROC plotting and ARPA tolerances differ (CPA 0.2 NM against 0.5 NM, course 3°
-   against 7°).
+1. Settled on 11 Dec 2026: the ROC tolerances and limits (M54 to M66) are now set by the institute at
+   the station or in the profile (`scoring.roc`), like the ARPA ones. The ROC plotting and ARPA
+   tolerances still start at different placeholders (CPA 0.2 NM against 0.5 NM, course 3° against
+   7°): the institute sets both.
 2. "Large enough" differs: ROC heavy traffic counts any change of speed (M64); the other exercises
    need the speed brought to 50% (M15). The first action is also detected differently (5° or 2 kn
    in ROC, M73; 5° or 1 kn elsewhere, M128).
-3. Courses to steer use M10 in exercises 10, 24 and 33, but M4 in exercise 27. The instructor
-   manual (section 9) lists M10 for exercises 10, 11, 23 and 24 only; it is also used in 31 and 33.
-4. The ROC heavy traffic sheet prints 40 min as the time allowed (`src/train/roc-score.ts`), but the
-   record of an ROC exercise stores "no limit" (`src/ui/main.ts`), and the 40 min is not marked.
+3. Settled on 11 Dec 2026: every course to steer (exercises 10, 24, 27 and 33) uses M10, and the
+   instructor manual (section 9) lists every exercise that uses M10: 10, 11, 23, 24, 27, 31 and 33.
+4. Settled on 11 Dec 2026: the record of the ROC heavy traffic exercise keeps its 40 min as the time
+   allowed, as its sheet prints it (`src/train/roc-score.ts`, `rocCriteriaSnapshot`). The 40 min is
+   still not a marked item.
 5. The station's button "Reset to the starting values" (called "Reset to placeholders" before version 0.7.0) loads the institute profile's values when one is
    installed, not the placeholders.
-6. In exercises 25, 26, 28, 30 and 33 the passing distance is written twice (part 2c).
+6. Settled on 11 Dec 2026: the passing distance of each exercise is written once (part 2c).
 
 ---
 

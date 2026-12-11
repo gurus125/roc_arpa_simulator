@@ -157,7 +157,8 @@ Scoring settings, "Time limit for the exercise"). It adds one marked item, "Fini
 time allowed". It counts exercise time and stops while the exercise is paused. It is not offered for
 the six ROC exercises. At present no exercise has a time limit except exercise 31, whose own
 8 minutes is a program placeholder, not a recommendation (`docs/certification/17-MARKING-SCHEME-FORM.md`,
-M21 to M53).
+M21 to M53). The ROC heavy traffic exercise ends by itself after 40 minutes, which its sheet and its
+record give as the time allowed; it is not a marked item (M72).
 
 ## 6. Part A1 / R1: the objective (theory) test
 
@@ -214,14 +215,15 @@ Exercise numbers are those of `docs/SYLLABUS-MATRIX.md`, section 3.
 1. Station, EXERCISES, Examinations. Choose the parts of the ROC practical examination and of the
    ARPA practical examination (hold Ctrl or Cmd and click), then "Save the parts".
 2. The parts are the institute's: ROC [list of exercises]; ARPA [list of exercises]. The program's
-   proposal (ROC: 22, 13, 15, ROC position fixing, 10; ARPA: 1, 5, 6, 8, 31) is a placeholder, not
-   from any syllabus. **Note:** the proposed ARPA parts do not include exercise 22 (display
-   set-up), 23 (own ship's position) or 10 / 24 (parallel indexing), which are demonstration items
-   of Circular 5/2004. The proposed ROC parts include no position fixing on a real coast (23). The
-   institute should set parts that cover every demonstration item, for example ARPA: 22, 23, 10 or
-   24, 1 or 2, 5, and [further parts]; ROC: 22, ROC position fixing, 10 or ROC blind pilotage,
-   ROC plotting, [further parts]. This is a suggestion for the institute to consider, not a
-   requirement.
+   proposal (ROC: 22, ROC plotting, 13, 15, ROC position fixing, 10; ARPA: 22, 23, 24, 1, 5) is a
+   placeholder, not from any syllabus. It follows the suggestion below: the proposed ARPA parts
+   cover each demonstration item of Circular 5/2004, display set-up (22), own ship's position (23),
+   parallel indexing (24) and target information from the ARPA (1, 5); the proposed ROC parts
+   cover set-up, plotting, position fixing and parallel indexing. **Note:** the proposed ROC parts
+   include no position fixing on a real coast (23). The institute should set parts that cover
+   every demonstration item, for example ARPA: 22, 23, 10 or 24, 1 or 2, 5, and [further parts];
+   ROC: 22, ROC position fixing, 10 or ROC blind pilotage, ROC plotting, [further parts]. This is a
+   suggestion for the institute to consider, not a requirement.
 3. Choose the candidate's display and press "Start the ROC examination" or "Start the ARPA
    examination". The display starts part 1. When the candidate presses Finish, it offers the next
    part. Target names are switched off.
@@ -464,8 +466,8 @@ The candidate's assessment file (section 15) is kept in [place, locked] for [per
 ## 18. Points for the institute to settle
 
 1. Whether the ROC course has an objective test and a separate manual plotting test (section 3.2).
-2. The parts of each practical examination (section 8.2). The program's proposal does not cover
-   every demonstration item of Circular 5/2004.
+2. The parts of each practical examination (section 8.2). The program's proposal covers each
+   demonstration item of Circular 5/2004, but it is a placeholder, not from any syllabus.
 3. Every duration, pass mark, tolerance and time limit (`13-EVALUATION-CRITERIA.md`).
 4. Individual or group assessment (section 5.3).
 5. The retention period, the export interval and the place where exports are kept, since the

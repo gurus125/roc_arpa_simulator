@@ -191,8 +191,11 @@ each ROC exercise also gives points (`src/train/roc-score.ts`; `docs/INSTRUCTOR-
 
 ### C.2 Placeholder values
 
-These ROC values are fixed in the program (`src/roc/evaluate.ts`, `ROC_PLACEHOLDERS`;
-`src/core/assess.ts`, `PLACEHOLDER_TOLERANCES`) and are not in the station's scoring settings.
+These ROC values are placeholders (`src/roc/evaluate.ts`, `ROC_PLACEHOLDERS`; `src/core/assess.ts`,
+`PLACEHOLDER_TOLERANCES`). The tolerances and limits of C8, C11 and C12 (and the cross-track limit
+and the action limits of the blind pilotage and heavy traffic exercises) start at them and can be
+changed in the station's scoring settings (the fields beginning "ROC") or the institute profile;
+the others are fixed in the program.
 
 | No. | Source | Do on the simulator | Look for | Agrees | Does not agree | Comment |
 |---|---|---|---|---|---|---|
@@ -371,7 +374,7 @@ on `17-MARKING-SCHEME-FORM.md`.
 
 | No. | Source | Do on the simulator | Look for | Agrees | Does not agree | Comment |
 |---|---|---|---|---|---|---|
-| E20 | P5-8 values | Station, EXERCISES, "Scoring settings (placeholders)" | Answer tolerances in the ARPA and radar exercises: CPA 0.5 NM, TCPA 2 min, course 7°, speed 1.5 kn, range 0.5 NM; radar bearing / course to steer 3° (`src/train/session.ts`, `PLACEHOLDER_SCORING`). Note: not the ROC tolerances of C8 | [ ] | [ ] | |
+| E20 | P5-8 values | Station, EXERCISES, "Scoring settings (placeholders)" | Answer tolerances in the ARPA and radar exercises: CPA 0.5 NM, TCPA 2 min, course 7°, speed 1.5 kn, range 0.5 NM; radar bearing / course to steer 3° (`src/train/session.ts`, `PLACEHOLDER_SCORING`). Note: the ROC tolerances of C8 are separate fields, beginning "ROC" | [ ] | [ ] | |
 | E21 | P5-8 values | As E20; exercises 7, 8, 26, 33 | Gyro error 1°; drift / log 0.7 kn; set 15° | [ ] | [ ] | |
 | E22 | P5-8 values | As E20 | Points: question 10, action 10, safety outcome 20 | [ ] | [ ] | |
 | E23 | P5-8 values; P5-8 Q2 (merged) | As E20, "Pass mark % (blank = none)" | No pass mark set: scores without pass or fail. What is the marking scheme and pass mark? | [ ] | [ ] | |
@@ -417,7 +420,7 @@ not that each item is marked.
 | E49 | Cov. 158 to 161 | Station, CLASSROOM, "Targets on a display, while the exercise runs" | Alter, add, remove a vessel on a trainee's display during the exercise; programmed tracks typed as bearing / range | [ ] | [ ] | |
 | E50 | Cov. 163 | Station, CLASSROOM, "Set this weather"; "Send the weather to" one display | Sea state, rain and intensity, propagation, interference, wind and current to all or one display | [ ] | [ ] | |
 | E51 | Cov. 164, 165 | Station, EXERCISES, Scoring settings, "Time limit for the exercise"; exercise 31 | Time limit on any marked exercise (not ROC); time left shown; exercise 31 has its own 8 min | [ ] | [ ] | |
-| E52 | Cov. 170, 171 | Station, EXERCISES, Examinations: start the ROC and the ARPA examination | A list of exercises worked one after another, one result sheet. Proposed parts: ROC 22, 13, 15, ROC position fixing, 10; ARPA 1, 5, 6, 8, 31 (`src/train/marking.ts`, `DEFAULT_EXAMS`). A proposal only | [ ] | [ ] | |
+| E52 | Cov. 170, 171 | Station, EXERCISES, Examinations: start the ROC and the ARPA examination | A list of exercises worked one after another, one result sheet. Proposed parts: ROC 22, ROC plotting, 13, 15, ROC position fixing, 10; ARPA 22, 23, 24, 1, 5, one or more for each demonstration item of DGS Circular 5/2004 (`src/train/marking.ts`, `DEFAULT_EXAMS`). A proposal only | [ ] | [ ] | |
 | E53 | Cov. "still limited" | Station, CLASSROOM, "Back 2 min" / "Back 5 min" on a card; MENU, WEATHER, "Visibility" | Programmed tracks and taking a display back in time now exist (not in ROC exercises). No view out of the window: visibility is told in words and a look-out reports vessels | [ ] | [ ] | |
 | E54 | Cov. "still limited" | Exercise 28; scenario editor | Separation schemes are straight and set in a scenario file; the editor does not draw one; no real scheme in the simulator | [ ] | [ ] | |
 | E55 | Cov. "read this first" | Overall | Many items (fog, night, fishing traffic, target swap and others) are set up by the instructor and judged by the instructor, not marked. Acceptable for the institute's exercise list? | [ ] | [ ] | |
