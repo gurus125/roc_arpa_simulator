@@ -343,12 +343,12 @@ Neither is a chart. There are no depths, lights or buoys.
 
 ```
 npm install          once, to fetch the tools
-npm test             the 844 tests of the calculations
+npm test             the 1084 tests of the calculations
 npm run typecheck    the TypeScript check
 npm run build        builds dist/radar-simulator.html
-npm run test:screen  354 checks of the built page in a browser (needs Playwright)
-npm run test:link    34 checks of a station and four displays through the server
-npm run test:boxes   checks of a simulated ship control unit and control panel
+npm run test:screen  373 checks of the built page in a browser (needs Playwright)
+npm run test:link    41 checks of a station and four displays through the server
+npm run test:boxes   48 checks of a simulated ship control unit and control panel
 npm run selftest     the three robots, from the command line
 npm run serve        the classroom server
 ```
