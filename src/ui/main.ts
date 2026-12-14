@@ -28,6 +28,8 @@ import { MAX_ROUTE_WAYPOINTS, monitorRoute } from "../core/route";
 import { expandingSquare, sectorSearch } from "../core/search";
 import { outlineSheetHtml } from "./outline-sheet";
 import { PanelUi, initPanel } from "./panel";
+import { ShipPanel, initShipPanel } from "./ship-panel";
+import { readGamepads, readGamepadsAlsoFrom } from "./gamepads";
 import { savePictures } from "./picture-store";
 import { MAX_PICTURES, PICTURE_INTERVAL_SEC, PICTURE_QUALITY, PICTURE_SIZE_PX } from "../train/index";
 
@@ -1761,7 +1763,29 @@ function updateReadouts(): void {
   consoleUi?.tick(app);
   trainUi.tick(app);
   instrUi.tick(app);
+}
+
+/** Read the control boxes: on every frame, and every 10 ms between frames, so that a short press (one click of a knob) is not missed. */
+function pollControls(): void {
   panelUi?.tick();
+  shipPanel?.tick();
+}
+
+/** Blasts given on the whistle key of the ship control unit: shown, written in the record, and taken as a signal when they make one. */
+function whistleKeySignal(id: SignalId | null, text: string): void {
+  setText("whistleMsg", `Whistle key: ${text}`);
+  app.recorder?.note(app.world, `Sound signal (whistle key): ${text}`, false);
+  if (id) app.arpaEx?.signal(app.world, id);
+}
+
+/** The emergency stop key of the ship control unit: the exercise on this display stops, as with PAUSE, and the record says so. */
+function emergencyStop(): void {
+  if (!app.running && app.advanceTo === null) return;
+  app.advanceTo = null;
+  app.running = false;
+  $("run").textContent = "Run";
+  app.recorder?.note(app.world, "Exercise stopped with the emergency stop key.", true);
+  banner("Exercise stopped with the emergency stop key. Press Run to go on.");
 }
 
 /** The radar and ARPA settings in use, as short lines for the instructor's live view. */
@@ -1849,6 +1873,7 @@ function heartbeat(): void {
 }
 
 let panelUi: PanelUi | null = null;
+let shipPanel: ShipPanel | null = null;
 let last = performance.now();
 /** While an exercise is being recorded, keep a small copy of the radar picture every few seconds for the replay. */
 const pictureCanvas = document.createElement("canvas");
@@ -1883,6 +1908,7 @@ function step(now: number): void {
   const dt = (now - last) / 1000;
   last = now;
   lastStepAt = now;
+  pollControls();
   advance(app, dt);
   {
     // What the exercise's script tells the trainee (a report from the look-out, for example).
@@ -1947,7 +1973,21 @@ consoleUi = initConsoleUi(setTab, freeLines, STATION, (key) => {
   else return false;
   return true;
 });
-panelUi = initPanel(store);
+readGamepadsAlsoFrom(() => ship.window());
+const ownShipPanel = initShipPanel(store, {
+  pads: readGamepads,
+  whistleHz: () => whistleFrequencyHz(app.world.own.model ? shipTypeById(app.world.own.model.typeId).lengthM : 150),
+  signal: whistleKeySignal,
+  stop: emergencyStop,
+});
+shipPanel = ownShipPanel;
+panelUi = initPanel(store, {
+  pads: readGamepads,
+  claims: () => ownShipPanel.claims(),
+  busy: () => ownShipPanel.learning(),
+  shipAct: (id, down) => ownShipPanel.act(id, down),
+});
+setInterval(pollControls, 10);
 (window as unknown as { __panelAct: unknown }).__panelAct = (id: string, down?: boolean): void => panelUi?.act(id, down);
 setRole("student");
 if (STATION) {
@@ -2006,6 +2046,16 @@ window.addEventListener("beforeunload", () => store.save());
   targets: (): { id: number; name: string; course: number; speed: number; onTrack: boolean }[] => app.world.targets.map((t) => ({ id: t.id, name: t.name, course: Math.round(t.motion?.orderedCourse ?? t.course), speed: t.motion?.orderedSpeed ?? t.speed, onTrack: !!t.route })),
   /** Exercise time now, seconds. */
   time: (): number => app.world.time,
+  /** Own ship's orders now (for the control box tests): engine order, autopilot course, steering, rudder order, steering pumps. */
+  ownOrders: () => ({
+    speed: app.world.own.ordered.speed,
+    course: app.world.own.ordered.course,
+    steering: app.world.own.model?.steering ?? null,
+    rudderOrder: app.world.own.model?.rudderOrder ?? null,
+    pumps: app.world.own.model?.steeringUnits ?? null,
+    running: app.running,
+    notes: app.recorder ? app.recorder.rec.events.map((e) => e.text) : [],
+  }),
   /** Whether trainees must log in with a PIN, and whether this display knows a PIN for a trainee of a batch. */
   requireLogin: (): boolean => !!store.data.requireLogin,
   pinSet: (batch: string, name: string): boolean => {

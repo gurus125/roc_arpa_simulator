@@ -133,6 +133,7 @@ published specification and used as typical values (`src/engine/band.ts`: X band
 | Wind, current and tidal stream set the ship | Yes | `docs/STANDARD-GAP-ANALYSIS.md` 2.1.2 |
 | Anchor (let go under 1 kn SOG, weigh), MOB mark | Yes | `docs/USER-MANUAL.md` section 7 |
 | Whistle signals of rules 34 and 35, automatic fog signal (own ship only) | Yes | `docs/STANDARD-GAP-ANALYSIS.md` DNV 2.14 C1 p |
+| Ship controls from a hardware unit: wheel, engine telegraph, course knob, AUTO / HAND, whistle held as long as pressed and read as a signal, pump 2, emergency stop (since 0.8.0) | Yes, tried with simulated inputs only; blast lengths are placeholders | `docs/USER-MANUAL.md` 7c; `docs/certification/19-WINDOWS-TEST-SHEET.md` Part H |
 | Ship control window for a second screen | Yes | `docs/USER-MANUAL.md` section 7 |
 
 ### 2.6 Targets

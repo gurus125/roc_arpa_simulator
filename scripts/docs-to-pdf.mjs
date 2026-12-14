@@ -7,6 +7,21 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Placeholders written in the text, such as <name>, <server> or <title>, are words, not HTML. Passed on as tags they
+// vanished from the PDF, and a <title> swallowed the rest of the document. So a tag inside a paragraph passes only if
+// it is one the documents use for markup; HTML blocks (the room drawing's SVG and styles) pass as they are.
+const INLINE_TAGS = new Set(["a", "abbr", "b", "br", "code", "del", "em", "i", "img", "ins", "kbd", "mark", "small", "span", "strong", "sub", "sup", "u", "wbr"]);
+const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+marked.use({
+  renderer: {
+    html(html, block) {
+      if (block) return false; // the default: as written
+      const tag = /^<\/?([A-Za-z][A-Za-z0-9-]*)/.exec(html)?.[1]?.toLowerCase();
+      return tag !== undefined && INLINE_TAGS.has(tag) ? false : escapeHtml(html);
+    },
+  },
+});
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_DIRS = ["docs/certification", "docs/course", "docs/legal"];
 const DEFAULT_FILES = ["docs/USER-MANUAL.md", "docs/INSTRUCTOR-MANUAL.md", "docs/INSTALL.md"];

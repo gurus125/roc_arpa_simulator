@@ -29,8 +29,8 @@ SHADE = colors.HexColor("#EEF3F9")
 MUTED = colors.HexColor("#55657A")
 
 REF = "[Institute reference]"
-DATE = "4 December 2026"
-VERSION = "1.0"
+DATE = "14 December 2026"
+VERSION = "1.1"
 
 base = ParagraphStyle("base", fontName="Sans", fontSize=9.2, leading=13, textColor=colors.black, alignment=TA_LEFT)
 small = ParagraphStyle("small", parent=base, fontSize=8, leading=10.5, textColor=MUTED)
@@ -296,26 +296,38 @@ def build():
         "with no driver (axes and buttons). The ship control monitor (4.3) may be built into it.")]
     s.append(table([
         ["Control", "Type", "Requirement"],
-        ["Steering", "Wheel (about 25 cm) or tiller lever", "Hand steering, ±35° rudder, centre detent; analogue axis"],
-        ["Autopilot course", "Rotary encoder with push", "Set the course to steer; push to confirm; keys or button + axis"],
-        ["Steering mode", "Selector, 2 positions", "AUTO / HAND"],
+        ["Steering", "Wheel (about 25 cm) or tiller lever", "Hand steering, ±35° rudder, centre detent; one analogue axis "
+                                                              "over the whole travel"],
+        ["Autopilot course", "Rotary encoder with push", "Set the course to steer; push to confirm. Each click one press of a "
+                                                        "button (one button for each direction), lasting at least 50 ms with "
+                                                        "at least 50 ms between presses; the push a third button"],
+        ["Steering mode", "Selector, 2 positions", "AUTO / HAND: a button held pressed in one position, or one button for "
+                                                  "each position"],
         ["Engine telegraph", "Lever with detents", "10 positions: FULL ASTERN to FULL AHEAD with STOP in the middle; analogue axis "
                                                     "or one button per position"],
-        ["Whistle", "Push button", "Ship's whistle (sound signals of the collision regulations)"],
-        ["Steering gear", "Key", "Second steering pump on / off"],
-        ["Emergency stop of the exercise", "Key, guarded", "For the instructor's use"],
+        ["Whistle", "Push button, momentary", "Ship's whistle (sound signals of the collision regulations): sounds while "
+                                              "held, so the button must give a clean press and release"],
+        ["Steering gear", "Key, momentary", "Second steering pump on / off"],
+        ["Emergency stop of the exercise", "Key, guarded, momentary", "For the instructor's use"],
     ], [34, 44, 92]))
     s += [Spacer(1, 2 * mm), P(
-        "The radar control panel (section 8) is supported by the simulator now. Support for the ship control unit's "
-        "wheel, telegraph, autopilot knob and whistle will be added to the simulator by the institute before delivery; "
-        "the supplier shall give the axis and button numbering of the unit offered.", small)]
+        "The radar control panel (section 8) and, since version 0.8.0 of the simulator (December 2026), the ship control "
+        "unit are supported. Each control of the unit is learnt on the institute's PC at commissioning, so the order of "
+        "the axes and buttons does not matter; the supplier shall still give the axis and button numbering of the unit "
+        "offered. All the controls of the unit shall be on one USB game controller (it may also carry the radar control "
+        "panel's knobs and keys). The 50 ms of the course knob is the institute's own cautious figure, so that no click is "
+        "lost between two readings of the unit; an interface board that lets the pulse length be set is preferred. The "
+        "support has so far been tried with simulated inputs only: commissioning on the real unit is part of acceptance "
+        "(section 10).", small)]
 
     # ------------------------------------------------------------------ 10
     s += [P("10. Delivery, installation, warranty and support", h1)] + bullets([
         "<b>Installation:</b> the supplier installs and connects all equipment, the network and the cabling, labels "
         "every cable, and hands over a drawing of the layout and the network.",
         "<b>Commissioning:</b> in the presence of the institute, every panel key, knob and the trackball is shown to "
-        "work in the simulator, on every station. The institute will then run its own Windows installation test.",
+        "work in the simulator, on every station, and every control of the ship control unit is learnt and shown to "
+        "work (wheel to both hard-over positions, every telegraph position, the course knob turned fast and slow). The "
+        "institute will then run its own Windows installation test.",
         "<b>Warranty:</b> at least <b>3 years on site</b> for computers, monitors and UPS; at least 2 years for the "
         "control panels and ship control units, with repair or replacement within [5] working days.",
         "<b>Spares:</b> one complete radar control panel and one ship control unit as spares (price separately), and a "

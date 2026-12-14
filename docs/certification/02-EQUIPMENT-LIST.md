@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
-| Date | 30 Nov 2026 |
+| Version | 0.8.0 (drafted on 0.6.0; features added since are noted in the text) |
+| Date | 30 Nov 2026; ship control unit and server version added 14 Dec 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 1.8.2.4 (instrument and equipment list) and the module list of 1.8.2.5 |
 | Scope | Radar and ARPA (with the AIS targets the ARPA shows). Class S (NAV) |
@@ -22,7 +22,8 @@ not state.
 The simulator is software only. It is one web page, `dist/radar-simulator.html`, that runs in a
 browser, and an optional classroom server, `server/server.mjs`, that runs under Node.js. There is no
 special hardware: the radar console is drawn on an ordinary PC screen and worked with the mouse and
-keyboard, or with an optional USB control panel.
+keyboard, or with an optional USB control panel; the ship can also be worked with an optional USB
+ship control unit (wheel, engine telegraph, course knob), since version 0.8.0.
 
 The same page is every station. How it is opened decides what it is (`README.md`, "See it running";
 `docs/INSTRUCTOR-MANUAL.md` section 1):
@@ -43,6 +44,7 @@ The same page is every station. How it is opened decides what it is (`README.md`
 | Monitor, trainee display | 1 per display | The radar picture and its data panels | No size or resolution is stated by the project. The book check notes a display "at least 250 mm across (320 mm over 10 000 gt)" and leaves it to the instructor to check the monitor (`docs/BOOK-CHECK-RADAR-ARPA-MANUAL.md`, row 2.8.4.1). **To be determined** | as stated |
 | Second monitor, trainee display (optional) | 0 or 1 per display | The ship control window (steering, engine telegraph, anchor, own ship's data, the exercise) | None stated. Pop-up windows must be allowed for the page. Tried in a test browser only, not on the academy's PCs | `docs/INSTRUCTOR-MANUAL.md` section 11a; `src/ui/ship-window.ts` |
 | Control panel or knob box (optional) | 0 or 1 per display | Keys and knobs for the radar functions | USB, no driver. Either a panel that acts as a keyboard (keys and rotary encoders that send key presses) or one that acts as a game controller (first four knobs: gain, sea clutter, rain clutter, brilliance; buttons in a fixed order). Keys can be changed under SETTINGS, Control panel. **No real panel has been tried** | `src/ui/panel-map.ts`; `src/ui/panel.ts` (browser Gamepad API, `navigator.getGamepads`); `README.md` |
+| Ship control unit (optional, since 0.8.0) | 0 or 1 per display | Works the ship: steering wheel (hand steering), engine telegraph (ten positions), autopilot course knob with push, AUTO / HAND selector, whistle, steering pump 2, emergency stop of the exercise | USB, no driver: a unit that acts as a game controller. Any numbering of axes and buttons: each control is learnt at the display (SETTINGS, Ship control unit). The wheel and the telegraph lever on an axis each, or the telegraph as one button per position. A course knob that gives a button press per click, long enough to be read (the page reads the unit about every 10 ms). A unit that acts as a keyboard can work the buttons and the knob, not the wheel or the lever. **No real unit has been tried**: only simulated inputs (`npm run test:boxes`) | `src/ui/ship-panel.ts`; `src/ui/ship-panel-map.ts`; `src/ui/gamepads.ts`; `docs/USER-MANUAL.md` 7c; `docs/procurement/HARDWARE-REQUIREMENT-SPECIFICATION.pdf` section 9 |
 | Speakers or headphones | 1 per display and 1 at the station | Alert signals (IEC 62288 Table 2 patterns) and COLREG sound signals | None stated. Sound is made in the browser (Web Audio). The browser stays silent until the page has been clicked or a key pressed | `src/ui/alarm-sound.ts`; `src/ui/whistle.ts` |
 | Microphone or headset | See note | Voice messages ("Hold to talk") | Added to the source after the 0.6.0 build; **not in release 0.6.0**. Needs a secure page (see section 6) | `src/ui/voice.ts`; `docs/INSTALL.md` |
 | Network | 1 classroom network | Carries HTTP between the server PC and every other PC | A private classroom network. Plain HTTP on one TCP port (8080 by default; `-Port` in the installer, `PORT` otherwise). The Windows installer opens that port for private networks only. No internet connection is needed in use. Bandwidth: **to be determined by test** | `server/server.mjs` (`PORT`); `install/windows/install-server.ps1`; `docs/INSTALL.md` |
@@ -155,6 +157,7 @@ Vitest (^2.1.0; 2.1.9 installed). Playwright is needed only for `npm run test:li
 | Trainee display PC | Edge or Chrome with the page served by the server at `/` (or the file). Kiosk shortcut made by `install-display.ps1` | The browser's local storage: its own copy of each record, display settings, control panel keys; IndexedDB: replay pictures |
 | Second monitor | The ship control window of the same page (no separate program) | None |
 | Control panel | None (it is read by the page) | Key assignments in the display's browser storage |
+| Ship control unit | None (it is read by the page) | What was learnt for each control, in the display's browser storage (`shipPanel` in `src/train/store.ts`), for the shortcut's browser profile and the server's address |
 
 The display shortcuts use a browser profile of their own (`%LOCALAPPDATA%\RadarSimBrowser`). In the
 current source of `install-display.ps1` that profile treats the server's address as a secure page,
@@ -164,7 +167,9 @@ for the microphone; the 0.6.0 release copy of the script has no microphone setti
 
 - Minimum PC, monitor, browser and operating-system versions: to be determined by test on the
   academy's PCs. The project states none.
-- Separate PCs on a classroom network, the Windows scripts and a real control panel: not yet tried.
+- Separate PCs on a classroom network, the Windows scripts, a real control panel and a real ship
+  control unit: not yet tried (`19-WINDOWS-TEST-SHEET.md` Parts A to H).
 - The server modules have no version of their own in the code. They are identified by the release
-  and by their SHA-256. DNV may want a version shown by the server itself; the server does not
-  report one today.
+  and by their SHA-256. Since version 0.7.0 the server prints its version when it starts ("Radar
+  simulator classroom server 0.8.0 running.") and gives it as `serverVersion` at `/api/licence`,
+  taken from the release's `package.json` (`SERVER_VERSION` in `server/server.mjs`).

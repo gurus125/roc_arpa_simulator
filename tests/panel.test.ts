@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { AXIS_CONTROLS, BUTTON_ACTIONS, PANEL_ACTIONS, assignKey, axisToValue, keyFor, keyMap, keyName, movedAxes } from "../src/ui/panel-map";
+import { AXIS_CONTROLS, BUTTON_ACTIONS, PANEL_ACTIONS, SHIP_KEY_ACTIONS, assignKey, axisToValue, keyFor, keyMap, keyName, movedAxes } from "../src/ui/panel-map";
 
 describe("control panel key and knob mapping", () => {
-  it("every function has its own starting key, and every knob and button works a real control", () => {
-    const keys = PANEL_ACTIONS.map((a) => a.key);
+  it("every radar function has its own starting key, and every knob and button works a real control", () => {
+    const ship: readonly string[] = SHIP_KEY_ACTIONS;
+    const keys = PANEL_ACTIONS.filter((a) => !ship.includes(a.id)).map((a) => a.key);
+    expect(keys.every((k) => k !== "")).toBe(true);
     expect(new Set(keys).size).toBe(keys.length);
+    // The ship controls' keys are set only when a box that acts as a keyboard is used.
+    for (const id of SHIP_KEY_ACTIONS) expect(PANEL_ACTIONS.find((a) => a.id === id)?.key).toBe("");
+    expect(PANEL_ACTIONS.find((a) => a.id === "whistle")).toMatchObject({ hold: true, once: true });
     expect(new Set(PANEL_ACTIONS.map((a) => a.id)).size).toBe(PANEL_ACTIONS.length);
     for (const b of BUTTON_ACTIONS) expect(PANEL_ACTIONS.some((a) => a.id === b)).toBe(true);
     expect(AXIS_CONTROLS).toEqual(["gain", "stc", "ftc", "brill"]);

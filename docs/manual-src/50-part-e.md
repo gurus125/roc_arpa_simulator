@@ -58,7 +58,7 @@
 - The radar pictures of a replay stay in the browser of the display that recorded them.
 - The live picture of a display at the station is a small copy every two seconds: enough to follow, not to measure.
 - A track for a target on a trainee's display is typed as bearings and ranges, not clicked on a picture.
-- The hardware control panel has been tried with simulated inputs only.
+- The hardware control panel and the ship control unit have been tried with simulated inputs only.
 - Two screens and kiosk mode have been checked in a test browser, not on a classroom's own computers.
 
 # Placeholders: figures to set or check {#placeholders}
@@ -115,6 +115,7 @@ These need a developer to change. The name in the last column is where it is in 
 | Loss of echo in rain | By band and intensity | `signal.ts` |
 | Ship handling of three ship types; the target catalogue; the response to the sea | Estimates | `shipmodel.ts`, `targets.ts`, `seaway.ts` |
 | The robot student's levels: the chance and size of each mistake | Chosen for the demonstration ({ref:robot-levels}) | `ROBOT_LEVELS` |
+| Whistle key: a short blast; a prolonged blast; a press ignored; the end of a signal | Up to 2 s; 4 to 6 s; under 0.15 s; after 3 s of silence | `BLAST_TIMING` |
 
 The rules of the manual plotting exercises (plot for 12 minutes, 1 NM, 80%, 30° a minute and 3 knots a minute) follow the plotting trainer the institute supplied as a reference.
 
@@ -186,6 +187,7 @@ The rules of the manual plotting exercises (plot for 12 minutes, 1 NM, 80%, 30°
 | [[LET GO ANCHOR]] does nothing | She must be making less than 1 knot over the ground |
 | [[MOB]] places no mark | The position-fixing system has failed |
 | The position reads `NO FIX` | The GNSS has failed: fix by radar |
+| The wheel, telegraph or course knob of the ship control unit does nothing | [[SETTINGS]], Ship control unit: press a button of the unit and watch "Now". "not connected": plug it in again and press a button. "not learnt": learn it ({ref:ship-unit}). The wheel works in hand steering only, the knob on the autopilot only |
 
 ## Exercises {#trouble-exercises}
 
@@ -346,6 +348,7 @@ npm run typecheck    the TypeScript check
 npm run build        builds dist/radar-simulator.html
 npm run test:screen  354 checks of the built page in a browser (needs Playwright)
 npm run test:link    34 checks of a station and four displays through the server
+npm run test:boxes   checks of a simulated ship control unit and control panel
 npm run selftest     the three robots, from the command line
 npm run serve        the classroom server
 ```

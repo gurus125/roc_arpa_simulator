@@ -57,7 +57,7 @@ reached over all parts (M1; `src/train/marking.ts`, `examTotal`).
 
 Values in part 1 of the form (M1 to M66) are entered at the station or in the institute profile.
 This includes every tolerance and limit of the six ROC exercises (M54 to M66). Values in part 2
-(M67 to M136) are fixed in the program. A different figure needs a software change and a new
+(M67 to M137) are fixed in the program. A different figure needs a software change and a new
 version.
 
 ## 3. ARPA course

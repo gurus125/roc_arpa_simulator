@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
-| Date | 30 Nov 2026 |
+| Version | 0.8.0 (drafted on 0.6.0; features added since are noted in the text; Part H added for 0.8.0) |
+| Date | 30 Nov 2026; Part H 14 Dec 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 2.1.1.6 (PC-based instruments: start-up and lock-down); evidence for `08-TEST-PROGRAMME.md` TP-02, TP-03, TP-07 and TP-41 |
 
@@ -32,7 +32,8 @@ expected, Fail when not, and copy any error text exactly into section 11.
 - For part F, column "assigned access": a Windows account set up for assigned access (kiosk) by the
   PC's administrator. **The repository has no steps for this**; follow Microsoft's documentation for
   the Windows edition in use and write down the steps used in section 11.
-- The release zip `radar-sim-0.7.0.zip` from the supplier.
+- The release zip `radar-sim-0.8.0.zip` from the supplier.
+- For Part H: the ship control unit, and the radar control panel if one is fitted, with their USB cables.
 - The classroom network, and a second PC on it to test from.
 
 ## 3. The PCs tested
@@ -58,8 +59,8 @@ In each table, "Win 10" and "Win 11" take Pass, Fail or Not done.
 |----|----|----------|--------|--------|-------|
 | A-01 | `node --version` in PowerShell | v18 or later | | | |
 | A-02 | `Get-NetConnectionProfile`; if the classroom network is Public, set it to Private in Windows settings | NetworkCategory: Private | | | |
-| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.7.0` with 18 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, `scripts\verify-store.mjs`, three in `server\` | | | |
-| A-04 | In the unpacked folder, check the files against `SHA256SUMS.txt` (the one-line check is in `09-ANNUAL-TEST-PROCEDURE.md` section 4; not yet tried on Windows) | 17 lines "ok", none "DIFF". If the one-liner fails, use `Get-FileHash <file> -Algorithm SHA256` per file and record the failure | | | |
+| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.8.0` with 19 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, two in `scripts\` (`reset-password.mjs`, `verify-store.mjs`), three in `server\` | | | |
+| A-04 | In the unpacked folder, check the files against `SHA256SUMS.txt` (the one-line check is in `09-ANNUAL-TEST-PROCEDURE.md` section 4; not yet tried on Windows) | 18 lines "ok", none "DIFF". If the one-liner fails, use `Get-FileHash <file> -Algorithm SHA256` per file and record the failure | | | |
 | A-05 | Open PowerShell **not** as Administrator in the folder; run `powershell -ExecutionPolicy Bypass -File install\windows\install-server.ps1` | Stops with: "Run PowerShell as Administrator (right-click, Run as administrator), then run this again." `C:\RadarSim` is not made | | | |
 | A-06 | (Only on a PC without Node.js.) Run as Administrator | Stops with: "Node.js is not installed. Install the LTS version from https://nodejs.org, then run this again." | | | |
 | A-07 | Open PowerShell **as Administrator**, `cd` to the unpacked folder, run `powershell -ExecutionPolicy Bypass -File install\windows\install-server.ps1`. Note how long it takes | No red error. At the end: "The classroom server is running." in green; "Program: C:\RadarSim    Records: C:\RadarSim\data"; for each IPv4 address "Displays: http://<ip>:8080/" and "Instructor station: http://<ip>:8080/instructor"; "The station key is in C:\RadarSim\data\station-key.txt."; the licence and profile line; the line about the Private network. If instead the yellow "The server did not answer yet. Look in C:\RadarSim\data\server-console.txt." appears, record it and go on to A-13 after one minute | | | |
@@ -200,6 +201,39 @@ Write in each cell what happened (for example "Start menu opened", "nothing", "b
 | G-07 | Restart the PC; try `/api/licence` from the display PC | No answer: the server no longer starts | | | |
 | G-08 | Install again (A-07); run `verify-store` | Installs; the old records are still there and pass the check | | | |
 
+## 10a. Part H: the ship control unit and the control panel (real hardware)
+
+Since version 0.8.0 the simulator reads a ship control unit (wheel, engine telegraph, course knob
+with push, AUTO / HAND selector, whistle, pump 2 and emergency stop) that acts as a USB game
+controller, besides the radar control panel. Both have been tried only with simulated inputs in a
+test browser (`npm run test:boxes`); this part is the first trial with the real hardware. Run it on a
+display PC, in the trainees' Windows account, with the simulator opened by its shortcut (Part D):
+what is learnt is kept in that shortcut's browser for the server's address. Write the unit's maker
+and model in the notes of H-01.
+
+| ID | Do | Expected | Win 10 | Win 11 | Notes |
+|----|----|----------|--------|--------|-------|
+| H-01 | Plug the unit into a USB port. Run `joy.cpl` (Windows "Game Controllers"), Properties, and work each control | The unit is listed; each control moves an axis or lights a button. Record the name shown, the numbers of axes and buttons, and which control is which | | | |
+| H-02 | Open the simulator with its shortcut. MENU, SETTINGS, "Ship control unit". Press a button of the unit | "Connected: 1. "<name>", n axes, m buttons." Record whether the unit was listed before a button was pressed | | | |
+| H-03 | LEARN the wheel: amidships, hard to port, hard to starboard, RECORD THIS POSITION at each | "learnt as axis n of ..."; Now reads "amidships" at the centre mark, "port 35°" and "starboard 35°" hard over. Turned slowly, the figure changes one degree at a time; with the wheel still, it does not change. Record the reading at the centre mark after coming back from each side | | | |
+| H-04 | LEARN the telegraph at each of its ten positions | "learnt as axis n" or "buttons ..."; Now names each position as the lever is put there, FULL AST to SEA FULL. Record any position read as its neighbour | | | |
+| H-05 | LEARN the selector at AUTO, then at HAND | Now reads AUTO and HAND as the selector is moved | | | |
+| H-06 | LEARN the course knob clockwise and anticlockwise (one click each) and its push; the whistle, pump 2 and the emergency stop (press each) | Each "learnt as button n"; Now reads PRESSED while a button is held (a knob click may be too short to see there) | | | |
+| H-07 | Close the menu; AUTOPILOT. Turn the knob ten clicks clockwise slowly, then ten anticlockwise quickly; push it | "Course knob: NNN° set. Push the knob to steer it." goes up by 10, then back; the push makes SET COURSE that course. Record the clicks lost when turned quickly (a click shorter than about 10 ms can be missed: `docs/INSTRUCTOR-MANUAL.md` section 11b) | | | |
+| H-08 | HAND STEERING. Turn the wheel to 10° port, then 20° starboard, then amidships | The rudder order follows the wheel (ship control window, "Order", minus is port); the rudder follows the order | | | |
+| H-09 | Wheel at 15° starboard. Selector to AUTO, then to HAND | AUTO: AUTOPILOT, the wheel does nothing. HAND: HAND STEERING, the order at once 15° starboard | | | |
+| H-10 | Move the telegraph lever slowly through all ten positions and back | The lit telegraph key and the engine order follow the lever, one change for each position | | | |
+| H-11 | Whistle: three presses of about 1 s; wait 3 s | Heard from the speakers while held. VHF/SIGNAL: "Whistle key: 3 short blasts (...): I am operating astern propulsion (Rule 34)." | | | |
+| H-12 | Pump 2, twice | "Pumps 2 running", then "Pumps 1 running" (ship control window) | | | |
+| H-13 | Start an exercise and press Run; press the emergency stop | The exercise stops; "Exercise stopped with the emergency stop key. Press Run to go on."; the record has that note. Run goes on | | | |
+| H-14 | Open the ship control window and click in it; turn the wheel, move the telegraph, press the whistle | They still work while the ship control window is in front. Record for Edge, and for Chrome if used (a browser may give the unit's readings only to the window in front) | | | |
+| H-15 | Hold the whistle and unplug the unit | The whistle stops; Now reads "not connected". Plug it in again and press a button: it works without learning again | | | |
+| H-16 | Close the browser; open the shortcut again | The learnt controls are still listed, and work | | | |
+| H-17 | Open the simulator another way (another Windows user, or the address typed in a normal Edge window) | The controls are not learnt there: they are kept for the shortcut's browser and the address. Record | | | |
+| H-18 | Radar control panel, if fitted: three keys (for example range up, gain, ALARM ACK); the first four knobs | Each works its function (SETTINGS, Control panel) | | | |
+| H-19 | If the radar's knobs are on the same unit: tick "The radar control panel's knobs and buttons are on the same box"; turn the wheel; turn the gain knob | The wheel moves no radar control; the gain knob works the gain | | | |
+| H-20 | Run a 20-minute exercise giving every ship order with the unit | No control stops working. Record any stuck, missed or doubled input | | | |
+
 ## 11. Error messages and notes
 
 Copy every error exactly, with the step ID. Add pages as needed.
@@ -264,6 +298,7 @@ Copy every error exactly, with the step ID. Add pages as needed.
 | F Lock-down, kiosk only | | | |
 | F Lock-down, assigned access | | | |
 | G Removal | | | |
+| H Ship control unit and control panel | | | |
 
 | | Name | Signature | Date |
 |---|------|-----------|------|

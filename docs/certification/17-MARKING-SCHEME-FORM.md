@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
-| Date | 30 Nov 2026 |
+| Version | 0.8.0 (drafted on 0.6.0; features added since are noted in the text) |
+| Date | 30 Nov 2026; M137 (whistle key) added 14 Dec 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025) 2.2.1.5 (a scoring method can be set up); `PLAN.md`, open question 1 |
 
@@ -257,6 +257,7 @@ Exercises 12 to 21 use M76.
 | M134 | No aspect | A target slower than this has no aspect (`src/core/plot.ts`, `ASPECT_MIN_SPEED_KN`) | ROC plotting | 0.3 kn | |
 | M135 | Decision against the record | The station asks for a written reason when "Competent" is given with a safety outcome failed, a NOW flag, a score below the pass mark, or more No than Yes ticks; or "Not yet competent" with nothing against (`src/train/assess.ts`). Rules, not figures | Every recorded exercise | the four tests | |
 | M136 | Records kept on a station | Newest records with replay, then older ones in short (`src/train/store.ts`, `MAX_RECORDS`, `MAX_ARCHIVE`) | All | 60 / 300 | |
+| M137 | Whistle key: blast lengths | How the blasts of a ship control unit's whistle button are read as a signal of rules 34 and 35: a short blast lasts up to the first figure, a prolonged one between the second and third, a press shorter than the fourth is ignored, and the signal ends after the fifth of silence (`src/core/signals.ts`, `BLAST_TIMING`). Rule 32 gives "about one second" for a short blast and "from four to six seconds" for a prolonged one; the 2 s, 0.15 s and 3 s are the program's own. The signal read counts where an exercise marks one | 32 (five short blasts); written in the record in every exercise | short ≤ 2 s; prolonged 4–6 s; ignored < 0.15 s; ends after 3 s | |
 
 ---
 
@@ -411,7 +412,7 @@ Part 3 lists: see each row.
 
 ### 5c. Only by a software change
 
-All of part 2 (M67 to M136). The profile has no keys for them and the station has no fields for them.
+All of part 2 (M67 to M137). The profile has no keys for them and the station has no fields for them.
 The six ROC exercises' fixed values (M67 to M75) are among these; their tolerances and limits (M54
 to M66) are not.
 

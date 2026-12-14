@@ -12,8 +12,12 @@
 export interface PanelAction {
   id: string;
   label: string;
-  /** Default key, as a KeyboardEvent.code (the physical key, whatever the keyboard language). */
+  /** Default key, as a KeyboardEvent.code (the physical key, whatever the keyboard language). "" = no key until one is set. */
   key: string;
+  /** Works while the key is held: told when it goes down and when it comes up. */
+  hold?: true;
+  /** A key held down does not repeat it (a switch, not a step). */
+  once?: true;
 }
 
 export const PANEL_ACTIONS: PanelAction[] = [
@@ -43,8 +47,21 @@ export const PANEL_ACTIONS: PanelAction[] = [
   { id: "bandS", label: "S band", key: "F4" },
   { id: "rings", label: "Range rings on / off", key: "F7" },
   { id: "dayNight", label: "Day / night", key: "F8" },
-  { id: "headingLineOff", label: "Heading line and graphics off (while held)", key: "KeyH" },
+  { id: "headingLineOff", label: "Heading line and graphics off (while held)", key: "KeyH", hold: true, once: true },
+  // Ship controls on a box that acts as a keyboard (a course knob that sends one key per click, push buttons).
+  // No starting keys: they are set when such a box is used. A box that acts as a game controller is learnt
+  // under "Ship control unit" instead (ship-panel-map.ts).
+  { id: "courseUp", label: "Ship: autopilot course 1° to starboard (course knob)", key: "" },
+  { id: "courseDown", label: "Ship: autopilot course 1° to port (course knob)", key: "" },
+  { id: "courseSet", label: "Ship: steer the course set on the knob (knob push)", key: "", once: true },
+  { id: "modeAuto", label: "Ship: steering on the autopilot", key: "", once: true },
+  { id: "modeHand", label: "Ship: hand steering", key: "", once: true },
+  { id: "whistle", label: "Ship: whistle (sounds while held)", key: "", hold: true, once: true },
+  { id: "pump2", label: "Ship: steering pump 2 on / off", key: "", once: true },
+  { id: "stop", label: "Ship: emergency stop of the exercise", key: "", once: true },
 ];
+/** The ship controls among PANEL_ACTIONS: worked by the ship control unit (ship-panel.ts). */
+export const SHIP_KEY_ACTIONS = ["courseUp", "courseDown", "courseSet", "modeAuto", "modeHand", "whistle", "pump2", "stop"] as const;
 
 /** Knobs of a game-controller panel, in order: the slider each one sets. */
 export const AXIS_CONTROLS = ["gain", "stc", "ftc", "brill"] as const;

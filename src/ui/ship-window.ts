@@ -26,6 +26,8 @@ export interface ShipWindow {
   /** Whether this element is shown in the ship control window now. */
   holds: (el: Element) => boolean;
   tick: (app: AppState) => void;
+  /** The window, while it is open (the control boxes are read through it while it has the focus). */
+  window: () => Window | null;
 }
 
 export interface ShipWindowOpts {
@@ -400,5 +402,6 @@ export function initShipWindow(opts: ShipWindowOpts): ShipWindow {
     },
     holds: (e) => isOpen() && e.ownerDocument === doc(),
     tick,
+    window: () => (isOpen() ? win : null),
   };
 }

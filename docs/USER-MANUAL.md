@@ -412,6 +412,58 @@ acts as a keyboard works the radar with these keys; press "Set" to give a functi
 A box of knobs that acts as a game controller is found by itself: its first four knobs are gain,
 sea clutter, rain clutter and brilliance. The keys do nothing while you type in a box.
 
+## 7c. A ship control unit: wheel, telegraph, course knob and whistle
+
+A box with a steering wheel, an engine telegraph lever, an autopilot course knob and push buttons,
+plugged in by USB as a game controller, works the ship. Set it up once on each display, under
+**SETTINGS**, "Ship control unit":
+
+1. Plug the box in and press one of its buttons: a browser shows a box only after that. The line at
+   the top lists the boxes found, numbered ("Connected: 1. ...").
+2. Press **LEARN** in a control's row and do what the box under the table says, pressing RECORD THIS
+   POSITION at each step. The wheel is learnt amidships, hard to port and hard to starboard; the
+   telegraph at each of its ten positions, FULL AST to SEA FULL (a lever, or one button per position:
+   the simulator finds which); the steering selector at AUTO and at HAND. A button, or one click of
+   the course knob, is learnt by pressing it (turning the knob one click that way). CANCEL stops.
+3. "Learnt as" shows the input and the box's number (rest the mouse on it for the box's name). The
+   maker's numbering of the axes and buttons does not matter. An input already learnt for another
+   control is taken from that control, and the message under the table says so.
+4. Work each control and watch **Now**: the wheel's angle, the telegraph's position, AUTO or HAND,
+   PRESSED. Learn a control again if it reads wrong. FORGET clears one control; "Forget all ship
+   controls" clears them all, after a question.
+5. If the radar's knobs and keys (7b) are on the same box, tick "The radar control panel's knobs and
+   buttons are on the same box". Otherwise a box with ship controls on it does not work the radar.
+
+What is learnt is kept in the browser of that computer, for the address the page was opened from. On
+a classroom display, set it up through the display's own shortcut (the one the trainees use), and
+again if the server's address changes.
+
+How the controls work:
+
+- **Wheel**: steers in hand steering only, up to 35° each way, in whole degrees. It takes over from the
+  screen's rudder keys when it is turned. When the steering changes to hand (by the selector or the
+  HAND STEERING key) the rudder order goes at once to where the wheel is: put the wheel amidships
+  before changing over.
+- **Telegraph lever**: takes over from the screen's telegraph keys when it is put at another position.
+- **Steering selector**: changes between AUTOPILOT and HAND STEERING when it is moved. The screen keys
+  still work.
+- **Course knob**: with its push learnt, each click sets a course one degree that way, shown under SET
+  COURSE ("Course knob: 047° set. Push the knob to steer it."), and the push gives it to the
+  autopilot. Without a push learnt, each click changes the autopilot's course at once. In hand
+  steering the knob does nothing.
+- **Whistle**: sounds while its button is held. Three seconds after the last blast the blasts are read
+  as a signal of rule 34 or 35 and shown under VHF/SIGNAL (for example "Whistle key: 5 short blasts
+  (...): In doubt about your intentions or action (Rule 34)."), written in the exercise record, and
+  marked in an exercise that asks for a signal (exercise 32). A blast of up to 2 s counts as short,
+  one of 4 to 6 s as prolonged. These timings are placeholders for the institute to confirm.
+- **Pump 2**: starts or stops the second steering gear pump.
+- **Emergency stop** (the instructor's key): stops the exercise on this display, as PAUSE does, and
+  writes so in the record. Press Run to go on.
+
+A box that acts as a keyboard is set up with the "Ship:" keys under Control panel (7b): the course
+knob each way, its push, AUTO, HAND, the whistle, pump 2 and the emergency stop. Only simulated boxes
+have been tried so far: check a real one with the "Now" column before a course.
+
 ## 8. Other keys
 
 - **VHF/SIGNAL**: typed VHF messages to the instructor and other stations, and voice messages: hold

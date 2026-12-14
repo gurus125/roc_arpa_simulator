@@ -292,7 +292,7 @@ The instructor can give the instruments faults without telling the trainees ({re
 
 # Settings and the control panel {#settings}
 
-<p class="lead">The gear at the top right, or SETTINGS in the menu, holds the things that are set once: the default state, two stored settings, the colours, own ship's particulars and the keys of a hardware panel.</p>
+<p class="lead">The gear at the top right, or SETTINGS in the menu, holds the things that are set once: the default state, two stored settings, the colours, own ship's particulars, the keys of a hardware panel and the controls of a ship control unit.</p>
 
 ## Default settings {#settings-default}
 
@@ -335,6 +335,34 @@ A box of knobs that acts as a game controller needs no setting up: it is found w
 
 !!! note "Not yet tried with a real panel"
     The starting keys are this simulator's own choice, not those of any maker's radar. No real panel has been plugged in: only simulated inputs have been tried.
+
+## The ship control unit {#ship-unit}
+
+A ship control unit is a box with a steering wheel, an engine telegraph lever, an autopilot course knob and push buttons, plugged in by USB as a game controller. It works the ship as the keys of the ship control window do. Set it up once on each display, under [[SETTINGS]], "Ship control unit":
+
+1. Plug the unit in and press one of its buttons: a browser shows a game controller only after that. The line at the top lists the boxes found, numbered.
+2. Press [[LEARN]] in a control's row and do what the box under the table says, pressing [[RECORD THIS POSITION]] at each step: the wheel amidships, hard to port and hard to starboard; the telegraph at each of its ten positions, FULL AST to SEA FULL (a lever, or one button per position: the simulator finds which); the steering selector at AUTO and at HAND. A button, or one click of the course knob, is learnt by pressing it. [[CANCEL]] stops.
+3. "Learnt as" shows the input and the box's number; rest the mouse on it for the box's name. The maker's numbering of the axes and buttons does not matter. An input already learnt for another control is taken from that control, and the message says so.
+4. Work each control and watch "Now": the wheel's angle, the telegraph's position, AUTO or HAND, PRESSED. Learn a control again if it reads wrong.
+5. If the radar's knobs and keys are on the same box, tick "The radar control panel's knobs and buttons are on the same box". Otherwise a box with ship controls on it does not work the radar.
+
+What is learnt is kept in the browser of that computer, for the address the page was opened from: on a classroom display, set it up through the display's own shortcut.
+
+@cols 26 74
+| Control | What it does |
+|---|---|
+| Wheel | Steers in hand steering only, up to 35° each way, in whole degrees. It takes over from the rudder keys when it is turned. When the steering changes to hand, the rudder order goes at once to where the wheel is: put it amidships before changing over |
+| Telegraph lever | Takes over from the telegraph keys when it is put at another position |
+| Steering selector | Changes between autopilot and hand steering when it is moved |
+| Course knob | With its push learnt, each click sets a course one degree that way ("Course knob: 047° set. Push the knob to steer it." under SET COURSE) and the push gives it to the autopilot. Without a push learnt, each click changes the autopilot's course at once. In hand steering it does nothing |
+| Whistle | Sounds while held. Three seconds after the last blast the blasts are read as a signal of rule 34 or 35, shown under VHF/SIGNAL, written in the record and marked where an exercise asks for a signal (exercise 32). Short is up to 2 s, prolonged 4 to 6 s: placeholders ({ref:placeholders-program}) |
+| Pump 2 | Starts or stops the second steering gear pump |
+| Emergency stop | The instructor's key: stops the exercise on this display, as PAUSE does, and writes so in the record. Run goes on |
+
+A box that acts as a keyboard is set up with the "Ship:" keys of the control panel: the course knob each way, its push, AUTO, HAND, the whistle, pump 2 and the emergency stop.
+
+!!! note "Not yet tried with a real unit"
+    Only simulated boxes have been tried. Check a real unit with the "Now" column, control by control, before a course.
 
 # Free practice scenarios {#scenarios}
 

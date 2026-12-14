@@ -48,7 +48,7 @@ const ALL_KEYS: Key[] = [
   { key: "trial", label: "TRIAL", sections: ["Trial manoeuvre"], tab: "arpa" },
   { key: "ais", label: "AIS LIST", sections: ["AIS targets"], tab: "arpa" },
   { key: "arpa", label: "ARPA", sections: ["ARPA operation"], tab: "arpa" },
-  { key: "set", label: "SETTINGS", sections: ["Settings", "Own ship data", "Control panel"], tab: "top" },
+  { key: "set", label: "SETTINGS", sections: ["Settings", "Own ship data", "Control panel", "Ship control unit"], tab: "top" },
   { key: "comm", label: "VHF/SIGNAL", sections: ["Communications (VHF, typed)", "Sound signals"], tab: "top" },
   { key: "env", label: "WEATHER", sections: ["Environment"], tab: "radar" },
   { key: "scen", label: "SCENARIO", sections: ["Free practice", "Linked own ships", "Study aids"], tab: "radar" },

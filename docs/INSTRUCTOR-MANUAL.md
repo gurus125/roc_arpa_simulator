@@ -746,6 +746,36 @@ other: press SHIP CONTROL in the header and drag the window across, or allow the
 record, the score and the replay are the same as with one window. Allow pop-up windows for the page
 once on each PC. This has been checked in a test browser, not yet on the academy's PCs and screens.
 
+## 11b. The ship control unit (wheel, telegraph, course knob, whistle)
+
+A ship control unit that acts as a USB game controller is set up on each display under SETTINGS,
+"Ship control unit" (`docs/USER-MANUAL.md` section 7c): LEARN at each control, then check every
+control in the "Now" column. Do this once on each display, through the display's own shortcut, as
+the setting is kept in that browser for that address (set it up again if the server's address
+changes). Points for the instructor:
+
+- The **emergency stop** key stops the exercise on that display, as PAUSE does, and the record notes
+  "Exercise stopped with the emergency stop key." (marked as the instructor's). Press Run to go on.
+- The **whistle** sounds while it is held. Three seconds after the last blast the blasts are read as a
+  signal of rule 34 or 35 and written in the record; a recognised signal counts in an exercise that
+  marks one (exercise 32: five short blasts). Blast lengths: short up to 2 s, prolonged 4 to 6 s, at
+  least 0.15 s to count, and 3 s of silence ends the signal (`BLAST_TIMING` in `src/core/signals.ts`).
+  **These are placeholders for the institute to confirm**; rule 32 gives "about one second" for a
+  short blast and four to six seconds for a prolonged one.
+- The **wheel** works in hand steering only and takes over from the screen keys when turned. On a
+  change to hand steering the rudder order goes at once to the wheel's angle, as on a ship with a
+  follow-up wheel: a trainee who leaves the wheel hard over and changes to hand gets that rudder.
+- A **telegraph lever** takes over from the screen keys when it is moved to another position. A lever
+  read on one axis gives the nearer position (it changes a little past half-way, so that it does not
+  flicker); a lever with one button per position keeps the last position while it is between two.
+- The **course knob** is read about every 10 ms. A knob whose click is a shorter pulse than that can
+  lose clicks when turned fast: check it at commissioning (`docs/certification/19-WINDOWS-TEST-SHEET.md`,
+  Part H).
+- If the radar's knob box and the ship controls are one box, tick "The radar control panel's knobs
+  and buttons are on the same box"; then the inputs learnt for the ship are kept off the radar.
+
+Only simulated boxes have been tried (`npm run test:boxes`), not a real unit.
+
 ## 12. Locking a classroom PC to the simulator (kiosk mode)
 
 A trainee should not be able to leave the simulator for other programs during an assessment. The
@@ -816,7 +846,9 @@ mode (which screen it opens on) has not been tried either.
 - Random traffic is placed round own ship without regard to land: on a coast, look at it before
   using it.
 - A hardware control panel is supported by keys and by knob-box inputs (SETTINGS, Control panel),
-  but no real panel has been plugged in: only simulated inputs have been tried.
+  and a ship control unit (wheel, telegraph, course knob, selector, whistle, pump 2, emergency stop)
+  by learning its inputs (SETTINGS, Ship control unit), but no real panel or unit has been plugged in:
+  only simulated inputs have been tried. The whistle's blast lengths are placeholders (section 11b).
 - Symbols follow IMO SN.1/Circ.243/Rev.2 and IEC 62288 Annex A; alerts follow IMO MSC.302(87) and
   IEC 62288 Table 2. The alert history (ARPA menu, Alarms, "Alert history") holds the last 200 alert events of
   the exercise and starts again with each exercise; it is not a 24-hour history.

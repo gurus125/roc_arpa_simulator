@@ -1,6 +1,7 @@
 import { Store } from "../train/index";
 import { $, esc, query } from "./dom";
 import { AXIS_CONTROLS, BUTTON_ACTIONS, PANEL_ACTIONS, assignKey, axisToValue, keyFor, keyMap, keyName, movedAxes } from "./panel-map";
+import { Claims, padKey, padRefs } from "./ship-panel-map";
 
 /** Hardware control panel: keys and knobs work the same controls as the mouse does (see panel-map.ts). */
 export interface PanelUi {
@@ -10,7 +11,19 @@ export interface PanelUi {
   act: (actionId: string, down?: boolean) => void;
 }
 
-export function initPanel(store: Store): PanelUi {
+/** What the radar panel needs to know of the ship control unit, which may share the box or use a box of its own. */
+export interface PanelHooks {
+  /** The game controllers connected now (gamepads.ts). */
+  pads?: () => Gamepad[];
+  /** Inputs the ship controls use, and whether the radar's knobs and buttons are on the same box. */
+  claims?: () => Claims & { shared: boolean };
+  /** True while a ship control is being learnt: the boxes then work nothing on the radar. */
+  busy?: () => boolean;
+  /** A ship control's key (see SHIP_KEY_ACTIONS): returns true when it took it. */
+  shipAct?: (id: string, down: boolean) => boolean;
+}
+
+export function initPanel(store: Store, hooks: PanelHooks = {}): PanelUi {
   const canvas = $<HTMLCanvasElement>("ppi");
   let lastPointer: { x: number; y: number } | null = null;
   canvas.addEventListener("pointermove", (ev) => (lastPointer = { x: ev.clientX, y: ev.clientY }));
@@ -36,6 +49,7 @@ export function initPanel(store: Store): PanelUi {
   };
 
   const act = (id: string, down = true): void => {
+    if (hooks.shipAct?.(id, down)) return;
     if (id === "headingLineOff") return pointer($("hlOff"), down ? "pointerdown" : "pointerup");
     if (!down) return;
     switch (id) {
@@ -92,11 +106,12 @@ export function initPanel(store: Store): PanelUi {
     const id = keyMap(store.data.panelKeys).get(ev.code);
     if (!id) return;
     ev.preventDefault();
-    if (ev.repeat && id === "headingLineOff") return;
+    if (ev.repeat && PANEL_ACTIONS.find((a) => a.id === id)?.once) return;
     act(id, true);
   });
   window.addEventListener("keyup", (ev) => {
-    if (keyMap(store.data.panelKeys).get(ev.code) === "headingLineOff") act("headingLineOff", false);
+    const id = keyMap(store.data.panelKeys).get(ev.code);
+    if (id && PANEL_ACTIONS.find((a) => a.id === id)?.hold) act(id, false);
   });
   $("pnKeys").addEventListener("click", (ev) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>("button[data-pn]");
@@ -117,28 +132,52 @@ export function initPanel(store: Store): PanelUi {
   let prevAxes: number[] = [];
   let prevButtons: boolean[] = [];
   let padSig = "";
+  const readPads = (): Gamepad[] => {
+    if (hooks.pads) return hooks.pads();
+    const list = typeof navigator.getGamepads === "function" ? navigator.getGamepads() : [];
+    return [...list].filter((p): p is Gamepad => !!p);
+  };
   const tick = (): void => {
-    const pads = typeof navigator.getGamepads === "function" ? navigator.getGamepads() : [];
+    // The radar's box: the first box the ship control unit does not use, or the one it shares with the radar.
+    const pads = readPads();
+    const refs = padRefs(pads);
+    const cl = hooks.claims?.();
     let pad: Gamepad | null = null;
-    for (const p of pads) if (p) { pad = p; break; }
-    const sig = pad ? `Control box connected: ${pad.id} (${pad.axes.length} knobs, ${pad.buttons.length} buttons).` : "No control box found. A box of knobs is found when it is plugged in and one of its buttons is pressed.";
+    let key = "";
+    let shipOnly = false;
+    pads.forEach((p, i) => {
+      const k = padKey(refs[i]!);
+      if (pad) return;
+      if (!cl || cl.shared || !cl.pads.has(k)) {
+        pad = p;
+        key = k;
+      } else shipOnly = true;
+    });
+    const found = pad as Gamepad | null;
+    const sig = found
+      ? `Control box connected: ${found.id} (${found.axes.length} knobs, ${found.buttons.length} buttons).`
+      : shipOnly
+        ? "No control box for the radar: the box connected is the ship control unit (see below)."
+        : "No control box found. A box of knobs is found when it is plugged in and one of its buttons is pressed.";
     if (sig !== padSig) {
       padSig = sig;
       $("pnPad").textContent = sig;
-      prevAxes = pad ? [...pad.axes] : [];
-      prevButtons = pad ? pad.buttons.map((b) => b.pressed) : [];
+      prevAxes = found ? [...found.axes] : [];
+      prevButtons = found ? found.buttons.map((b) => b.pressed) : [];
       return;
     }
-    if (!pad) return;
-    const axes = [...pad.axes];
+    if (!found) return;
+    const busy = hooks.busy?.() ?? false;
+    const mine = (kind: "a" | "b", i: number): boolean => !busy && !(cl?.inputs.has(`${key}|${kind}${i}`) ?? false);
+    const axes = [...found.axes];
     for (const i of movedAxes(prevAxes, axes)) {
       const id = AXIS_CONTROLS[i];
-      if (id) setSlider(id, axisToValue(axes[i]!, Number(slider(id).min), Number(slider(id).max)));
+      if (id && mine("a", i)) setSlider(id, axisToValue(axes[i]!, Number(slider(id).min), Number(slider(id).max)));
       prevAxes[i] = axes[i]!;
     }
-    pad.buttons.forEach((b, i) => {
+    found.buttons.forEach((b, i) => {
       const id = BUTTON_ACTIONS[i];
-      if (id && b.pressed !== (prevButtons[i] ?? false)) act(id, b.pressed);
+      if (id && b.pressed !== (prevButtons[i] ?? false) && mine("b", i)) act(id, b.pressed);
       prevButtons[i] = b.pressed;
     });
   };

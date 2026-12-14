@@ -3,6 +3,43 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.8.0 (14 Dec 2026): the ship control unit
+
+Ship control unit (hardware specification, section 9)
+- A box that acts as a USB game controller can work the ship: steering wheel, engine telegraph (a lever on one
+  axis, or one button per position), autopilot course knob with push, AUTO / HAND selector, whistle, steering
+  pump 2 and an emergency stop of the exercise. Each control is learnt on the display (SETTINGS, "Ship control
+  unit", LEARN), so the maker's numbering of axes and buttons does not matter; "Now" shows what each control
+  reads, for checking at commissioning. What is learnt is kept in that browser.
+- The wheel steers in hand steering (35° each way, whole degrees, without flicker at a step) and takes over from
+  the screen keys when it is turned; on a change to hand steering the rudder order goes at once to the wheel. The
+  telegraph lever takes over when it is moved. With the knob's push learnt the knob sets a course that the push
+  then steers ("Course knob: 047° set" under SET COURSE); without it each click changes the course at once.
+- The whistle sounds while its button is held. Three seconds after the last blast the blasts are read as a signal
+  of rules 34 and 35, shown under VHF/SIGNAL, written in the record and marked where an exercise marks a signal
+  (exercise 32). Blast lengths (short up to 2 s, prolonged 4 to 6 s) are placeholders: marking form M137.
+- The emergency stop stops the exercise on that display, as PAUSE does, and the record says so.
+- A box that acts as a keyboard gets "Ship:" keys under SETTINGS, Control panel (knob, push, AUTO, HAND, whistle
+  held, pump 2, emergency stop).
+- When the radar's knob box and the ship controls are one box, a tick box says so; otherwise the box with ship
+  controls no longer works the radar's knobs as well.
+- The boxes are read through the ship control window while it is in front (a browser may give a box's readings
+  only to the window with the focus).
+- Tried with simulated boxes only (`npm run test:boxes`): the real unit is checked at commissioning (Windows test
+  sheet, Part H).
+
+Control panel
+- The radar control panel's knobs and buttons are read about every 10 ms; before, every 0.15 s, so a quick press
+  of a panel button could be missed.
+
+Documents
+- User manual 7c and instructor manual 11b (the ship control unit); operating procedures 4.11 and a fault line;
+  Windows test sheet Part H (the real unit and panel); equipment list; marking form M137; hardware specification
+  1.1 (section 9: the unit is supported; course knob clicks of at least 50 ms).
+- The PDF copies of the documents (`npm run docs:pdf`) left out placeholders written in the text as `<name>`,
+  `<server>` and the like, and the PDF of document 18 (chart import) stopped at a `<title>`, three pages short.
+  Fixed; the PDFs of documents 03, 07, 09, 18 and 19 are complete again.
+
 ## 0.7.1 (11 Dec 2026): bug fixes and faster drawing
 
 Alerts (MSC.302(87) 7.3, 7.4; IEC 62288 Table 2)

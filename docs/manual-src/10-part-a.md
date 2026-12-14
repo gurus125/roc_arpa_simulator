@@ -80,6 +80,7 @@ All of this shows that the program does what its makers intended. It does not sh
 | Screen | The screen has been checked at 1366 x 768, 1280 x 600 and 1920 x 1080. It is drawn larger on a large screen. Use full screen (F11) |
 | Second screen | Optional, for the ship control window ({ref:two-screens}) |
 | Mouse and keyboard | Needed. The keyboard also works the radar's main controls ({ref:control-panel}) |
+| Ship control unit | Optional: a wheel, engine telegraph, course knob and whistle in a box that acts as a USB game controller ({ref:ship-unit}) |
 | Sound | Loudspeakers or headphones, for the alerts and the whistle. The browser lets sound start only after the first click on the page |
 | Internet | Not needed. The file contains everything; nothing is fetched from the internet |
 | For a classroom | One computer with Node.js (version 18 or later; the project is built and tested with version 22) to run the classroom server, and a network that joins the computers |

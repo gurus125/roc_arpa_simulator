@@ -63,6 +63,8 @@ export interface StoreData {
   displayMode: "day" | "night";
   /** Keys of a hardware control panel chosen by the user, by function (see ui/panel-map.ts). Empty: the default keys. */
   panelKeys: Record<string, string>;
+  /** Controls of a ship control unit learnt on this display (see ui/ship-panel-map.ts; checked whenever it is read). Absent: none. */
+  shipPanel?: unknown;
   /**
    * Two sets of control settings the user has stored, to recall later (IEC 62388 13.5.1: at least two).
    * Each maps a control's id to its value (or checked state). Null: nothing stored.

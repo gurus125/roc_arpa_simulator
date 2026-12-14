@@ -7,6 +7,8 @@ Prepared for a DNV-ST-0033 (April 2025) Class S (NAV) statement of compliance, s
 (STCW A-II/1.3), and for the question to DG Shipping. The documents were drafted against version 0.6.0;
 what version 0.7.0 added (move own ship, practice from a replay moment, voice messages, the chart importer,
 the own-ship trial and booklet tools, the warning acknowledgement fix) is noted in the text where it matters.
+Version 0.8.0 (14 Dec 2026) added support for a ship control unit (wheel, engine telegraph, course knob,
+whistle): documents 02, 17 (M137) and 19 (Part H) are updated for it.
 
 | No. | Document | DNV-ST-0033 | Needs from the institute |
 |-----|----------|-------------|--------------------------|
