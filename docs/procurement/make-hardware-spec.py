@@ -29,8 +29,8 @@ SHADE = colors.HexColor("#EEF3F9")
 MUTED = colors.HexColor("#55657A")
 
 REF = "[Institute reference]"
-DATE = "14 December 2026"
-VERSION = "1.1"
+DATE = "15 December 2026"
+VERSION = "2.0"
 
 base = ParagraphStyle("base", fontName="Sans", fontSize=9.2, leading=13, textColor=colors.black, alignment=TA_LEFT)
 small = ParagraphStyle("small", parent=base, fontSize=8, leading=10.5, textColor=MUTED)
@@ -95,8 +95,8 @@ def build():
     s = []
     # ------------------------------------------------------------------ cover
     s += [Spacer(1, 30 * mm), P("Hardware Requirement Specification", title), Spacer(1, 3 * mm),
-          P("ROC / ARPA radar simulator classroom: own-ship stations, ship control, instructor station and network", subtitle),
-          Spacer(1, 4 * mm), P("<b>Request for quotation</b>", ParagraphStyle("rfq", parent=base, fontSize=11, textColor=NAVY)),
+          P("Turnkey supply of a complete ROC / ARPA radar simulator classroom: own-ship consoles with radar control panels and ship controls, instructor station, computers, network, installation and commissioning", subtitle),
+          Spacer(1, 4 * mm), P("<b>Request for quotation (turnkey)</b>", ParagraphStyle("rfq", parent=base, fontSize=11, textColor=NAVY)),
           Spacer(1, 14 * mm)]
     s.append(table([
         ["Issued by", "[Institute name]<br/>[Address]"],
@@ -108,9 +108,10 @@ def build():
         ["Quotation to be sent to", "[E-mail or postal address]"],
     ], [45, 125], header=False, first_bold=True))
     s += [Spacer(1, 12 * mm), P(
-        "This document states the hardware the institute needs for a classroom of the ROC / ARPA radar simulator. "
-        "The simulator software is supplied separately by the institute; the supplier quotes for the hardware, its "
-        "delivery, installation and support. Where a figure is marked <b>minimum</b>, the supplier may offer better "
+        "This document states what the institute needs for a classroom of the ROC / ARPA radar simulator. The "
+        "simulator software belongs to the institute and is supplied by it. The supplier designs, builds, delivers, "
+        "installs and commissions the <b>complete working room</b> around that software, as one turnkey contract, and "
+        "supports it afterwards. Where a figure is marked <b>minimum</b>, the supplier may offer better "
         "equipment and should say so. Where the supplier proposes an alternative, the reason must be stated.", base)]
     s.append(PageBreak())
 
@@ -121,10 +122,15 @@ def build():
         "<b>own-ship station</b>) has a radar display with a hardware radar control panel and ship controls, in a "
         "cubicle of its own. An <b>instructor station</b> runs and monitors the exercises. A <b>classroom server</b> "
         "keeps the records. All are linked by a private wired network.")]
+    s += [P("<b>Turnkey.</b> One supplier is responsible for the whole system working with the institute's software. "
+          "The supplier may use subcontractors (for example for the panels, the consoles or the cubicles) but shall "
+          "name them in the offer and remains responsible for their work.", base)]
     s += [P("The quotation shall cover:", base)] + bullets([
-        "the computers, monitors, control panels, ship control units, audio, UPS and network equipment of section 3;",
+        "the own-ship consoles (4.6), with the radar control panel (8) and the ship control unit (9) built in;",
+        "the computers, monitors, audio, UPS and network equipment of section 3;",
         "the furniture and cubicles of section 7, if the supplier offers them (to be priced separately);",
         "delivery, installation, cabling and commissioning at the institute;",
+        "a sample console for approval, a test at the supplier's works and a test on site (section 13);",
         "warranty, spare parts and an annual maintenance contract (section 10).",
     ])
     s += [P("Two configurations are to be priced:", base)]
@@ -166,6 +172,8 @@ def build():
         ["3.12", "Laser printer, A4, network (5)", "–", "1", "–", "1", "1"],
         ["3.13", "External backup drive, 2 TB (6)", "–", "–", "1", "1", "1"],
         ["3.14", "Keyboard and mouse (spare, for set-up)", "1", "1", "1", "4", "10"],
+        ["3.15", "Own-ship console, integrated (4.6)", "1", "–", "–", "2", "8"],
+        ["3.16", "Instructor desk with cable management (5)", "–", "1", "–", "1", "1"],
     ], [12, 50, 24, 22, 18, 22, 22]))
     s += [Spacer(1, 2 * mm), P("Figures in brackets refer to the section with the specification. Spares: see section 10.", small)]
 
@@ -211,6 +219,33 @@ def build():
         "load, so that an exercise can be saved and the computer shut down in a power failure. State the VA rating "
         "and battery runtime offered.")]
 
+    s += [P("4.6 Own-ship console (integrated)", h2), P(
+        "Each own-ship station is one <b>console</b> that holds everything the trainees work with, built and wired by "
+        "the supplier, so that the station is delivered complete and only needs mains power and the network cable.")]
+    s.append(table([
+        ["Item", "Requirement"],
+        ["Form", "Desk console in the style of a ship's bridge radar console: a desk top at seated height with a sloping "
+                 "control area in front of the trainee. Overall about 1200–1400 mm wide, 800–900 mm deep. Final size to "
+                 "fit the cubicle of section 7; supplier to propose a drawing"],
+        ["Radar monitor", "The 32 inch monitor (4.2) mounted at the back of the console on an adjustable VESA arm or "
+                          "bracket, centre of the screen at eye height of a seated trainee"],
+        ["Radar control panel", "Built into the sloping area in front of the radar monitor (section 8), trackball "
+                                "within easy reach of the right hand"],
+        ["Ship control area", "To the right of the radar panel (or as a separate wing): the ship control unit "
+                              "(section 9) and the ship control monitor (4.3)"],
+        ["Computer", "Inside the console in a ventilated, lockable compartment, with access for service; or under the "
+                     "desk on a shelf. Not reachable by trainees without a key"],
+        ["Cabling", "All cables inside the console, tied and labelled. One USB cable each from the radar panel and the "
+                    "ship control unit to the computer (a powered USB hub inside the console is acceptable). One mains "
+                    "inlet from the UPS, one network socket"],
+        ["Space", "Writing space of at least A3 on the desk top; a keyboard drawer for set-up use"],
+        ["Seating and use", "Comfortable for 3 trainees side by side for a 3-hour session; the controls reachable "
+                            "from the centre seat"],
+        ["Finish", "Durable laminate or powder-coated metal, dark matt colour (no glare onto the screens). Edges "
+                   "rounded. Lighting of the control area dimmable to off for night exercises"],
+        ["Appearance", "Generic. It must not copy the appearance, name or labels of any radar or simulator maker's product"],
+    ], [38, 132], first_bold=True))
+
     # ------------------------------------------------------------------ 5
     s += [P("5. Instructor station", h1)] + bullets([
         "Computer as 4.1.",
@@ -220,6 +255,8 @@ def build():
         "Speakers and a USB headset with microphone, as 4.4.",
         "<b>A4 network laser printer</b> for exercise reports, marking sheets and examination results.",
         "UPS as 4.5, sized for the computer and both monitors.",
+        "<b>Instructor desk</b> for the two monitors, the panel and the printer, with cable management, placed so that "
+        "the instructor can see into every cubicle.",
     ])
 
     # ------------------------------------------------------------------ 6
@@ -237,7 +274,7 @@ def build():
     ], [38, 132], first_bold=True))
 
     # ------------------------------------------------------------------ 7
-    s += [P("7. Room, cubicles and furniture (price separately)", h1), P(
+    s += [P("7. Room, cubicles and furniture (part of the turnkey offer, priced as its own lines)", h1), P(
         "The following follows the Directorate General of Shipping's requirements for radar simulator courses "
         "(Training Circular 5 of 2004 and DGS Order 05 of 2016, as the institute reads them). The institute will "
         "confirm the final layout.")] + bullets([
@@ -253,11 +290,13 @@ def build():
 
     # ------------------------------------------------------------------ 8
     s += [P("8. Radar control panel: functional specification", h1), P(
-        "A desktop panel, of the kind fitted to ship's radar consoles, with a trackball, knobs and keys. "
+        "A control panel, of the kind fitted to ship's radar consoles, with a trackball, knobs and keys, built into the "
+        "own-ship console (4.6). "
         "It must <b>not</b> copy the appearance, name or labels of any radar maker's product. Generic labels as in "
         "the table below. The supplier may offer a ready-made panel or build one to this specification.")]
     s += [P("8.1 Construction", h2)] + bullets([
-        "Robust desktop enclosure (metal preferred), non-slip feet, about 450 × 200 mm, angled top.",
+        "Built into the sloping area of the console (4.6), or a robust metal enclosure of about 450 × 200 mm fixed "
+        "to it; serviceable from behind or below.",
         "Connection by a single <b>USB</b> cable to the computer; <b>no driver</b>: it presents itself as a USB keyboard "
         "and/or USB game controller, and the trackball as a USB mouse.",
         "<b>Trackball</b> about 50 mm, smooth, with two keys (left and right click) beside it.",
@@ -292,33 +331,54 @@ def build():
 
     # ------------------------------------------------------------------ 9
     s += [P("9. Ship control unit: functional specification", h1), P(
-        "A unit beside the radar control panel with the controls of the ship. It must work as a USB game controller "
-        "with no driver (axes and buttons). The ship control monitor (4.3) may be built into it.")]
+        "The controls of the ship, built into the console (4.6) beside the radar control panel. All the controls of one "
+        "unit shall be read through <b>one USB game controller</b> (analogue axes and buttons) with <b>no driver</b>, "
+        "for example an interface board with 8 analogue axes and 32 buttons. The simulator learns which axis or button "
+        "each control is, so the numbering does not matter, but it must be stated in the documentation.")]
+    s += [P("9.1 Controls", h2)]
     s.append(table([
         ["Control", "Type", "Requirement"],
-        ["Steering", "Wheel (about 25 cm) or tiller lever", "Hand steering, ±35° rudder, centre detent; one analogue axis "
-                                                              "over the whole travel"],
-        ["Autopilot course", "Rotary encoder with push", "Set the course to steer; push to confirm. Each click one press of a "
-                                                        "button (one button for each direction), lasting at least 50 ms with "
-                                                        "at least 50 ms between presses; the push a third button"],
-        ["Steering mode", "Selector, 2 positions", "AUTO / HAND: a button held pressed in one position, or one button for "
-                                                  "each position"],
-        ["Engine telegraph", "Lever with detents", "10 positions: FULL ASTERN to FULL AHEAD with STOP in the middle; analogue axis "
-                                                    "or one button per position"],
-        ["Whistle", "Push button, momentary", "Ship's whistle (sound signals of the collision regulations): sounds while "
-                                              "held, so the button must give a clean press and release"],
-        ["Steering gear", "Key, momentary", "Second steering pump on / off"],
-        ["Emergency stop of the exercise", "Key, guarded, momentary", "For the instructor's use"],
-    ], [34, 44, 92]))
+        ["Steering wheel", "Wheel about 25–30 cm, on a shaft with bearings",
+         "Hand steering, ±35° rudder. <b>No spring return</b>: the wheel stays where it is left, with adjustable "
+         "friction. A felt centre mark or light centre detent. Mechanical end stops (about ±120° to ±180° of wheel "
+         "travel for hard over). Read as one analogue axis over the whole travel; contactless (Hall-effect) sensor "
+         "preferred, or a good-quality potentiometer"],
+        ["Engine telegraph (thrust lever)", "Single lever, 10 detented positions",
+         "Positions in this order: FULL ASTERN, HALF ASTERN, SLOW ASTERN, DEAD SLOW ASTERN, <b>STOP</b>, DEAD SLOW AHEAD, "
+         "SLOW AHEAD, HALF AHEAD, FULL AHEAD, SEA FULL. Firm detents that hold the lever, clearly felt; a printed or "
+         "engraved scale with the position names. Read as one analogue axis whose reading is clearly different at "
+         "each detent (Hall-effect sensor preferred), <b>or</b> one button per position (a button closed only while "
+         "the lever is in that detent)"],
+        ["Autopilot course knob", "Rotary encoder with push",
+         "Detented knob. Each click one press of a button (one button for clockwise, one for anticlockwise) lasting "
+         "<b>at least 50 ms</b>, with at least 50 ms between presses; the push a third button"],
+        ["Steering mode selector", "Rotary or toggle switch, 2 positions, latching",
+         "AUTO / HAND: a button held closed in one position (or one button for each position)"],
+        ["Whistle", "Large push button (mushroom type), momentary",
+         "Ship's whistle: the simulator sounds it for as long as the button is held, so it must give a clean press "
+         "and release (no bounce longer than 0.1 s)"],
+        ["Steering gear", "Push button, momentary",
+         "Second steering pump on / off (the state is shown on the ship control monitor)"],
+        ["Emergency stop of the exercise", "Push button under a flip-up guard, momentary",
+         "For the instructor's use: stops the exercise on that station. It is <b>not</b> a mains emergency stop and "
+         "must not cut power to anything"],
+    ], [36, 40, 94]))
+    s += [P("9.2 Construction", h2)] + bullets([
+        "Robust, for daily use by trainees for years: metal mechanism, no plastic gears in the wheel or the lever.",
+        "Labels engraved or printed so that they do not wear off; layout drawing to be approved by the institute "
+        "before manufacture (section 13).",
+        "Control lighting, if fitted, dimmable to off with the console lighting (the simulator does not switch lights).",
+        "The radar control panel's knobs and keys may be on the same USB game controller as the ship controls, or on "
+        "a controller of their own; the simulator supports both.",
+        "Only the controls listed are used by the simulator. A rudder indicator, engine instruments and the like are "
+        "shown on the ship control monitor and are not wanted as hardware.",
+    ])
     s += [Spacer(1, 2 * mm), P(
-        "The radar control panel (section 8) and, since version 0.8.0 of the simulator (December 2026), the ship control "
-        "unit are supported. Each control of the unit is learnt on the institute's PC at commissioning, so the order of "
-        "the axes and buttons does not matter; the supplier shall still give the axis and button numbering of the unit "
-        "offered. All the controls of the unit shall be on one USB game controller (it may also carry the radar control "
-        "panel's knobs and keys). The 50 ms of the course knob is the institute's own cautious figure, so that no click is "
-        "lost between two readings of the unit; an interface board that lets the pulse length be set is preferred. The "
-        "support has so far been tried with simulated inputs only: commissioning on the real unit is part of acceptance "
-        "(section 10).", small)]
+        "The radar control panel (section 8) and the ship control unit are supported by the simulator (version 0.8.0, "
+        "December 2026). The 50 ms of the course knob is the institute's own cautious figure, so that no click is lost "
+        "between two readings of the unit; an interface board that lets the pulse length be set is preferred. The "
+        "support has so far been tried with simulated inputs only: the supplier's test with the real unit is part of "
+        "acceptance (section 13).", small)]
 
     # ------------------------------------------------------------------ 10
     s += [P("10. Delivery, installation, warranty and support", h1)] + bullets([
@@ -342,14 +402,59 @@ def build():
 
     # ------------------------------------------------------------------ 11
     s += [P("11. Format of the quotation", h1)] + bullets([
-        "Item-wise prices for every line of section 3, for Configuration A and for Configuration B, with make and model.",
+        "A <b>turnkey total</b> for Configuration A and for Configuration B, and item-wise prices for every line of "
+        "section 3, with make and model.",
         "Furniture and cubicles (section 7), spares, and the annual maintenance contract, priced separately.",
         "Taxes (GST) shown separately; delivery and installation charges stated.",
         "Delivery time from order, and validity of the offer.",
         "Data sheets of the computers, monitors and UPS; a drawing or photograph of the radar control panel and the "
         "ship control unit offered.",
+        "A drawing of the own-ship console (4.6) and of the instructor desk.",
+        "The names of any subcontractors and what each does; references of similar consoles or simulators supplied "
+        "(customer, year, contact).",
+        "A delivery programme: sample approval, works test, delivery, installation and site test.",
         "A list of any point where the offer differs from this specification, with the reason.",
     ])
+
+    # ------------------------------------------------------------------ 12
+    s += [P("12. Software, confidentiality and intellectual property", h1)] + bullets([
+        "The simulator software and its documents belong to the institute. The supplier receives only the release "
+        "package needed for installation and testing, never the source code.",
+        "The supplier shall not copy, keep, reuse, study for its own products, show or give the software, its "
+        "documents or this specification to anyone, except its named subcontractors under the same terms. A "
+        "non-disclosure agreement is signed before the software is handed over.",
+        "On completion, or if the contract ends, the supplier deletes every copy it holds and confirms so in writing.",
+        "The supplier installs only the operating system, the browser, the drivers for the hardware supplied and the "
+        "institute's software on the computers.",
+        "Drawings, wiring diagrams and the control layout made for this contract are delivered to the institute, which "
+        "may use them to maintain, repair or extend the system.",
+    ])
+
+    # ------------------------------------------------------------------ 13
+    s += [P("13. Sample approval and acceptance tests", h1)] + bullets([
+        "<b>Sample approval:</b> before building all units, the supplier shows the institute one complete own-ship "
+        "console (or the radar control panel and ship control unit with a drawing of the console). Manufacture of the "
+        "rest starts only after the institute approves it in writing.",
+        "<b>Works test (before delivery):</b> at the supplier's works, every station is shown working with the "
+        "institute's software: every key and knob of the radar control panel; the wheel to both hard-over positions; "
+        "every telegraph position; the course knob turned slowly and fast with no click lost; the selector, whistle, "
+        "pump and emergency-stop buttons. Each control is learnt and checked in the simulator's SETTINGS, \"Ship "
+        "control unit\" and \"Control panel\".",
+        "<b>Site test (after installation):</b> the institute's Windows test sheet, parts A to H, on the delivered "
+        "system, with the supplier present. Faults found are corrected and that part tested again.",
+        "<b>Handover</b> when the site test passes: documents (section 10), keys of the consoles, spares, and the "
+        "training session.",
+    ])
+
+    # ------------------------------------------------------------------ 14
+    s += [P("14. Proposed payment terms", h1), P(
+        "The supplier may propose other terms in its offer.")]
+    s.append(table([
+        ["Stage", "Payment"],
+        ["With the order", "30%"],
+        ["On delivery to site of all equipment", "50%"],
+        ["After the site test has passed and the handover is complete", "20%"],
+    ], [120, 50]))
     s += [Spacer(1, 8 * mm), KeepTogether([
         P("Issued for the institute", h2),
         table([["Name", "", "Designation", ""], ["Signature", "", "Date", ""]], [25, 60, 25, 60], header=False, first_bold=False),
