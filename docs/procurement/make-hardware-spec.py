@@ -2,6 +2,7 @@
 
 Run: python3 docs/procurement/make-hardware-spec.py
 Needs reportlab and the DejaVu fonts. Square-bracketed fields are for the institute to fill in.
+The figures come from docs/procurement/pictures/ (node docs/procurement/make-hardware-pictures.mjs).
 """
 from pathlib import Path
 
@@ -12,11 +13,12 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
                                 TableStyle)
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "HARDWARE-REQUIREMENT-SPECIFICATION.pdf"
+PICS = HERE / "pictures"
 FONTS = Path("/usr/share/fonts/truetype/dejavu")
 pdfmetrics.registerFont(TTFont("Sans", str(FONTS / "DejaVuSans.ttf")))
 pdfmetrics.registerFont(TTFont("Sans-Bold", str(FONTS / "DejaVuSans-Bold.ttf")))
@@ -29,8 +31,8 @@ SHADE = colors.HexColor("#EEF3F9")
 MUTED = colors.HexColor("#55657A")
 
 REF = "[Institute reference]"
-DATE = "15 December 2026"
-VERSION = "2.0"
+DATE = "16 December 2026"
+VERSION = "2.1"
 
 base = ParagraphStyle("base", fontName="Sans", fontSize=9.2, leading=13, textColor=colors.black, alignment=TA_LEFT)
 small = ParagraphStyle("small", parent=base, fontSize=8, leading=10.5, textColor=MUTED)
@@ -75,6 +77,20 @@ def table(rows, widths, header=True, first_bold=False):
     return t
 
 
+FIGS = []
+
+
+def fig(name, caption):
+    """A full-width figure with a numbered caption, kept on one page."""
+    from reportlab.lib.utils import ImageReader
+    path = PICS / f"{name}.png"
+    w, h = ImageReader(str(path)).getSize()
+    FIGS.append(caption)
+    width = 170 * mm
+    return [Spacer(1, 3 * mm), KeepTogether([Image(str(path), width=width, height=width * h / w),
+                                             P(f"<b>Figure {len(FIGS)}.</b> {caption}", small)])]
+
+
 def on_page(canvas, doc):
     canvas.saveState()
     w, h = A4
@@ -112,7 +128,9 @@ def build():
         "simulator software belongs to the institute and is supplied by it. The supplier designs, builds, delivers, "
         "installs and commissions the <b>complete working room</b> around that software, as one turnkey contract, and "
         "supports it afterwards. Where a figure is marked <b>minimum</b>, the supplier may offer better "
-        "equipment and should say so. Where the supplier proposes an alternative, the reason must be stated.", base)]
+        "equipment and should say so. Where the supplier proposes an alternative, the reason must be stated. "
+        "The figures are indicative drawings made by the institute to show what is wanted; they are not to scale "
+        "unless dimensioned, and the supplier proposes the final design for approval.", base)]
     s.append(PageBreak())
 
     # ------------------------------------------------------------------ 1
@@ -176,6 +194,9 @@ def build():
         ["3.16", "Instructor desk with cable management (5)", "–", "1", "–", "1", "1"],
     ], [12, 50, 24, 22, 18, 22, 22]))
     s += [Spacer(1, 2 * mm), P("Figures in brackets refer to the section with the specification. Spares: see section 10.", small)]
+
+    s += fig("fig1-equipment-items-a", "Equipment items 3.1 to 3.8: computers, screens, panels and audio (generic icons).")
+    s += fig("fig2-equipment-items-b", "Equipment items 3.9 to 3.16: power, network, furniture and accessories (generic icons).")
 
     # ------------------------------------------------------------------ 4
     s += [P("4. Own-ship station", h1), P("4.1 Computer (minimum)", h2)]
@@ -246,6 +267,8 @@ def build():
         ["Appearance", "Generic. It must not copy the appearance, name or labels of any radar or simulator maker's product"],
     ], [38, 132], first_bold=True))
 
+    s += fig("fig3-own-ship-console", "Own-ship console, side and plan views (indicative).")
+
     # ------------------------------------------------------------------ 5
     s += [P("5. Instructor station", h1)] + bullets([
         "Computer as 4.1.",
@@ -288,6 +311,9 @@ def build():
         "Electrical points for every station on a circuit that the UPS units can carry.",
     ])
 
+    s += fig("fig4-room-pilot", "Proposed room layout, Configuration A (pilot room, 2 own-ship stations).")
+    s += fig("fig5-room-full", "Proposed room layout, Configuration B (full room, 8 own-ship stations).")
+
     # ------------------------------------------------------------------ 8
     s += [P("8. Radar control panel: functional specification", h1), P(
         "A control panel, of the kind fitted to ship's radar consoles, with a trackball, knobs and keys, built into the "
@@ -329,6 +355,8 @@ def build():
         "Analogue knobs: about 270° travel, smooth, 10 kΩ linear or equivalent, read as game-controller axes. "
         "The exact key codes will be agreed with the institute; the simulator lets them be changed.", small)]
 
+    s += fig("fig6-radar-control-panel", "Radar control panel, indicative layout with generic labels.")
+
     # ------------------------------------------------------------------ 9
     s += [P("9. Ship control unit: functional specification", h1), P(
         "The controls of the ship, built into the console (4.6) beside the radar control panel. All the controls of one "
@@ -363,6 +391,8 @@ def build():
          "For the instructor's use: stops the exercise on that station. It is <b>not</b> a mains emergency stop and "
          "must not cut power to anything"],
     ], [36, 40, 94]))
+    s += fig("fig7-ship-control-unit", "Ship control unit, indicative layout seen from above.")
+    s += fig("fig8-engine-telegraph-lever", "Engine telegraph lever (thrust lever) with 10 detents, side view.")
     s += [P("9.2 Construction", h2)] + bullets([
         "Robust, for daily use by trainees for years: metal mechanism, no plastic gears in the wheel or the lever.",
         "Labels engraved or printed so that they do not wear off; layout drawing to be approved by the institute "
