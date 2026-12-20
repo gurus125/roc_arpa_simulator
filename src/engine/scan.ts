@@ -10,7 +10,7 @@ import { World } from "./types";
 import { pulseEnergyFactor, pulseFor, rcsForDetectionRange, shorelineDetectionNm, unambiguousRangeNm } from "./band";
 import { NM_M, effectiveEarthRadiusM, elevationAngle, isLandAt, landFaceDetectionNm, terrainHides, visibleLand } from "./terrain";
 import { BAND_DATA } from "./band";
-import { pointInPolygon } from "../core/nav";
+import { edgeGrid, edgesAlong, insidePolygon } from "./land-index";
 import { TEXTURE, fadeDraw, rainTexture, seaTexture } from "./texture";
 
 export type HitKind =
@@ -164,19 +164,20 @@ function segmentParam(o: Vec2, p: Vec2, a: Vec2, b: Vec2): number | null {
 
 /** True if land lies between own ship and the point (radar shadow behind headlands). */
 export function lineOfSightBlocked(w: World, p: Vec2, ownEdge: number): boolean {
-  for (let i = 0; i < w.edges.length; i++) {
-    if (i === ownEdge) continue;
+  if (w.edges.length === 0) return false;
+  // Only the edges in the squares the line passes through (land-index.ts): the same answer as trying every edge.
+  return edgesAlong(edgeGrid(w.edges), w.own.pos, p, (i) => {
+    if (i === ownEdge) return false;
     const e = w.edges[i]!;
     const t = segmentParam(w.own.pos, p, e.a, e.b);
-    if (t !== null && t > 1e-6 && t < 1 - 1e-6) return true;
-  }
-  return false;
+    return t !== null && t > 1e-6 && t < 1 - 1e-6;
+  });
 }
 
 /** Whether the point is on land: in the terrain's land mask, or inside a closed drawn coastline. */
 export function isLand(w: World, p: Vec2): boolean {
   if (w.terrain) return isLandAt(w.terrain, p);
-  return w.coasts.some((c) => c.closed && pointInPolygon(p, c.points));
+  return w.coasts.some((c) => c.closed && insidePolygon(p, c.points));
 }
 
 /**
@@ -192,14 +193,14 @@ export function landHides(w: World, pos: Vec2, heightM: number): boolean {
   const dist = length(sub(pos, w.own.pos));
   if (dist < 1e-6 || w.edges.length === 0) return false;
   const top = elevationAngle(heightM, dist * NM_M, ha, re);
-  for (const e of w.edges) {
+  return edgesAlong(edgeGrid(w.edges), w.own.pos, pos, (i) => {
+    const e = w.edges[i]!;
     const t = segmentParam(w.own.pos, pos, e.a, e.b);
-    if (t === null || t <= 1e-6 || t >= 1 - 1e-6) continue;
+    if (t === null || t <= 1e-6 || t >= 1 - 1e-6) return false;
     const dc = t * dist;
-    if (dist - dc < 0.08) continue;
-    if (elevationAngle(e.heightM, dc * NM_M, ha, re) >= top) return true;
-  }
-  return false;
+    if (dist - dc < 0.08) return false;
+    return elevationAngle(e.heightM, dc * NM_M, ha, re) >= top;
+  });
 }
 
 /** Spacing of the bearings along which the land of a real area is looked at, degrees. */
