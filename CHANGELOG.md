@@ -3,6 +3,50 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.8.1 (20 Dec 2026): fixes from a review of the whole program
+
+Radar plotting (ARPA) and AIS
+- The trial manoeuvre is worked out with the set and drift: a trial of "no change" now gives the live CPA
+  and TCPA over the ground and for AIS targets (before, a collision course could show as a clear pass in a
+  current). The trial course and speed are a heading and speed through the water; a stopped ship's trial
+  turns from her heading.
+- "Target has changed course or speed" is no longer raised for every steady target when own ship alters.
+- AIS lost targets: the alarm goes when reports come back, is not raised twice, and acknowledging an old one
+  no longer puts a live target to sleep. A lost target with no lost alarm is taken off after 600 s
+  (placeholder).
+- The alert history shows "acknowledged" for an alert that the acknowledgement removes.
+- Cancelling the ground reference target returns to sea stabilisation at once.
+
+Classroom server, records and marking
+- A very large message to the server could stop it; it is now refused.
+- Restoring the oldest backup works; a changed password ends that account's other logins; error messages no
+  longer show the server's folders.
+- Scores are shown rounded down, so a score below the pass mark never shows as reaching it (69.5% shows as
+  69%). Pass or fail is judged on the exact score, as before.
+- Two displays started at the same moment can no longer give their records the same id.
+- An archived record sent again keeps the assessor's decision.
+- ROC set and drift: the true values are no longer shown before an answer is given.
+- The correct value of a number answer is shown to 0.1 where the tolerance is tight.
+- Multiple-choice options are shown in a shuffled order for each exercise.
+
+Radar picture and traffic
+- Sea stabilisation follows a current that changes (set by the instructor, tidal streams) without jumps.
+- Buoys and beacons of a real area are no longer removed or renamed when displays are linked.
+- Chart import: unclosed areas, files in metres and very large areas are handled.
+- Random traffic is never put on land; ships keeping the rules do not turn onto land and slow down instead.
+- Going back in time uses much less memory in a real area.
+
+Screen
+- Push to talk no longer records and sends a message after a short press.
+- Headings and bearings never show 360.0; the course-up bearing scale is at whole bearings.
+- The VRM reaches 96 NM. An empty CPA or TCPA limit box keeps the limit (it set 0, which silenced the alarm).
+- Panel keys work while the ship control window has the keyboard; held keys are let go when it is lost;
+  Enter and Space press a focused button. The picture stays sharp on a screen of another scale.
+- TCPA of an opening target shows "---" in every table.
+
+Known limit, not changed: the classroom link has no logins for trainees, so a display on the classroom
+network can read or send any message. Keep the network private (hardware specification, section 6).
+
 ## 0.8.0 (14 Dec 2026): the ship control unit
 
 Ship control unit (hardware specification, section 9)

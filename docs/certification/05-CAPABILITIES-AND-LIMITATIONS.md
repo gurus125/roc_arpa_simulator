@@ -102,7 +102,7 @@ published specification and used as typical values (`src/engine/band.ts`: X band
 
 | Capability | Status | Source |
 |---|---|---|
-| Sleeping, activated, selected, lost; association with radar tracks | Yes (association limits are placeholders; no alert when they diverge) | `docs/COMPLIANCE-MATRIX.md` 5.26 to 5.30 |
+| Sleeping, activated, selected, lost; association with radar tracks | Yes (association limits are placeholders; no alert when they diverge; a lost target with no lost alarm is taken off after 600 s, a placeholder, since 0.8.1) | `docs/COMPLIANCE-MATRIX.md` 5.26 to 5.30 |
 | Capacity 40 activated, 240 in all; caution at 95% | Yes | `docs/IEC-CHECK.md` second round |
 | Automatic activation by range or in acquisition zones; filter for sleeping targets (range, CPA, TCPA, speed, class B) shown | Yes | `docs/IEC-CHECK.md` third round |
 | Reporting intervals and lost-target times of IEC 62388 Table 27, class A and class B (CS, SO) | Yes | `docs/IEC-CHECK.md`; `tests/book3-ch5.test.ts` |
@@ -144,7 +144,7 @@ published specification and used as typical values (`src/engine/band.ts`: X band
 | Aspect: beam-on to end-on ratio from the median of IEC 62388 Table D.1 | Yes | `docs/RADAR-PICTURE.md` |
 | Programmed tracks of up to 20 waypoints for each of up to 100 targets | Yes | `docs/INSTRUCTOR-MANUAL.md` section 4; scenario `hundred-ships` |
 | Ships hidden behind land, lost by the ARPA | Yes | `docs/RADAR-PICTURE.md` |
-| Behaviour modes: keep course and speed, keep the rules, one gets it wrong, one keeps coming (careless or hunting) | Yes (all figures are placeholders) | `src/engine/traffic-rules.ts`; `docs/INSTRUCTOR-MANUAL.md` section 3 |
+| Behaviour modes: keep course and speed, keep the rules, one gets it wrong, one keeps coming (careless or hunting) | Yes (all figures are placeholders; since 0.8.1 a ship keeping the rules does not turn onto land within 10 minutes of her new track, and slows to half speed when every turn would) | `src/engine/traffic-rules.ts`; `docs/INSTRUCTOR-MANUAL.md` section 3 |
 | Targets react to current, wind and waves (catalogue types; waves for ships of 50 m and more) | Partly: plain targets of older scenarios do not | `docs/STANDARD-GAP-ANALYSIS.md` 3.1.1 |
 
 ### 2.7 Environment
@@ -171,6 +171,7 @@ published specification and used as typical values (`src/engine/band.ts`: X band
 | Typed messages; instructor can speak as any vessel; no voice | Partly | `docs/COMPLIANCE-MATRIX.md` A-I/12 4.3 |
 | Records, replay 0.25x to 60x with radar picture stills every 15 s, debrief, marking sheets, examinations | Yes (scoring placeholders) | `docs/STANDARD-GAP-ANALYSIS.md` 2.2.1.4; `docs/INSTRUCTOR-MANUAL.md` section 8 |
 | "Show truth": the real target behind each track, swap count | Yes | `docs/INSTRUCTOR-MANUAL.md` section 5 |
+| Security of the classroom link: the displays and the instructor station exchange messages through the classroom server, with no login for trainees | Partly: any computer on the classroom network can read and send messages, including exercise records and trainees' PIN digests. Keep the classroom network private (hardware specification, section 6); a trainee login through the server is not yet made | `server/server.mjs` `/api/post`, `/api/poll`; `CHANGELOG.md` 0.8.1 |
 | Scenario editor and JSON scenario files | Yes | `docs/INSTRUCTOR-MANUAL.md` section 11 |
 
 ## 3. Limitations of real radar and ARPA reproduced on purpose

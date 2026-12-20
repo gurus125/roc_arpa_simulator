@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.8.0 (drafted on 0.6.0; features added since are noted in the text) |
+| Version | 0.8.1 (drafted on 0.6.0; features added since are noted in the text) |
 | Date | 30 Nov 2026; ship control unit and server version added 14 Dec 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 1.8.2.4 (instrument and equipment list) and the module list of 1.8.2.5 |
@@ -171,5 +171,5 @@ for the microphone; the 0.6.0 release copy of the script has no microphone setti
   control unit: not yet tried (`19-WINDOWS-TEST-SHEET.md` Parts A to H).
 - The server modules have no version of their own in the code. They are identified by the release
   and by their SHA-256. Since version 0.7.0 the server prints its version when it starts ("Radar
-  simulator classroom server 0.8.0 running.") and gives it as `serverVersion` at `/api/licence`,
+  simulator classroom server 0.8.1 running.") and gives it as `serverVersion` at `/api/licence`,
   taken from the release's `package.json` (`SERVER_VERSION` in `server/server.mjs`).
