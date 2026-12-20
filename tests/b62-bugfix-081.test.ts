@@ -7,6 +7,7 @@ import { ARPA_PLACEHOLDERS, AlertHistory, ArpaConfig, ArpaSystem } from "../src/
 import { AisSystem } from "../src/ais/index";
 import { fromSnapshot, snapshotOf } from "../src/ui/app";
 import { MAX_RECORDS, Recorder, SessionRecord, Store, applyRemoteShips } from "../src/train/index";
+import { isSessionRecord } from "../src/train/record";
 
 /*
  * Fixes of version 0.8.1. Expected values are worked by hand (shown in the comments), not taken from the
@@ -301,5 +302,39 @@ describe("bearings as displayed never read 360 or -0 (0.8.1)", () => {
     expect(fmtBearing(47.26)).toBe("047.3");
     expect(fmtBearing(5.4, 0)).toBe("005");
     expect(fmtBearing(359.6, 0)).toBe("000");
+  });
+});
+
+describe("a record belongs to the display that sent it (0.9.0)", () => {
+  const rec = (id: string, over: Partial<SessionRecord> = {}): SessionRecord => ({
+    id, exerciseId: "arpa-1", title: "ARPA 1", kind: "arpa", students: ["Asha"], batch: "B1", startedIso: "2026-12-01T10:00:00.000Z", simSeconds: 600,
+    names: {}, coasts: [], frames: [], events: [], result: null, summary: [], ...over,
+  });
+  it("another display cannot replace it; the same display can; what the record says of its sender is not believed", () => {
+    const st = new Store(null);
+    expect(st.addRecordFrom(rec("r1", { fromDisplay: "bbbbbbbbbbbb" }), "aaaaaaaaaaaa")).toBe("kept");
+    expect(st.history()[0]!.fromDisplay).toBe("aaaaaaaaaaaa");
+    expect(st.addRecordFrom(rec("r1", { students: ["Mallory"] }), "bbbbbbbbbbbb")).toBe("refused");
+    expect(st.history()[0]!.students).toEqual(["Asha"]);
+    expect(st.addRecordFrom(rec("r1", { simSeconds: 900 }), "aaaaaaaaaaaa")).toBe("kept");
+    expect(st.history()[0]!.simSeconds).toBe(900);
+    // The same computer's channel has no identity: it may update, and the owner stays.
+    expect(st.addRecordFrom(rec("r1", { simSeconds: 960 }), undefined)).toBe("kept");
+    expect(st.history()[0]!.fromDisplay).toBe("aaaaaaaaaaaa");
+  });
+});
+
+describe("a record from the link is checked before it is taken (0.9.0)", () => {
+  const good = (): SessionRecord => ({
+    id: "r", exerciseId: "arpa-1", title: "ARPA 1", kind: "arpa", students: ["Asha"], batch: "B1", startedIso: "2026-12-01T10:00:00.000Z", simSeconds: 60,
+    names: {}, coasts: [], frames: [{ t: 0, own: { e: 0, n: 0, hdg: 0, spd: 12, ordC: 0, ordS: 12 }, tg: [], tracks: 0, alarms: [] }], events: [{ t: 0, text: "start", instructor: false }], result: null, summary: [],
+  });
+  it("a whole record passes; a made-up one does not", () => {
+    expect(isSessionRecord(good())).toBe(true);
+    expect(isSessionRecord({ id: "x", title: "x", students: [] })).toBe(false);
+    expect(isSessionRecord({ ...good(), students: "Asha" })).toBe(false);
+    expect(isSessionRecord({ ...good(), frames: [{ t: 0 }] })).toBe(false);
+    expect(isSessionRecord({ ...good(), result: { items: "no" } })).toBe(false);
+    expect(isSessionRecord(null)).toBe(false);
   });
 });

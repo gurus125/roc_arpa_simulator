@@ -1,4 +1,22 @@
 import type { AttemptRow, AttentionFlag, Batch, Frame, ProgressReport, ScoringConfig, SessionRecord } from "../train/index";
+import { isSessionRecord } from "../train/record";
+
+const allStrings = (...v: unknown[]): boolean => v.every((x) => typeof x === "string");
+const finite = (...v: unknown[]): boolean => v.every((x) => typeof x === "number" && Number.isFinite(x));
+
+/** A display's status as the instructor station and the other displays read it. */
+function isStationStatus(x: unknown): x is StationStatus {
+  const s = x as Partial<StationStatus> | null;
+  return !!s && typeof s === "object" && allStrings(s.station, s.batch, s.exercise, s.answered, s.scenario) && Array.isArray(s.students) && s.students.every((n) => typeof n === "string") &&
+    finite(s.time, s.hdg, s.spd, s.ordC, s.ordS, s.rangeNm, s.tracks, s.at) && Array.isArray(s.alarms) && !!s.own && finite(s.own.e, s.own.n, s.own.cog, s.own.sog) &&
+    Array.isArray(s.tg) && s.tg.every((t) => t && finite(t.e, t.n) && typeof t.name === "string");
+}
+
+/** The class settings as a display reads them. */
+function isClassConfig(x: unknown): x is ClassConfig {
+  const c = x as Partial<ClassConfig> | null;
+  return !!c && typeof c === "object" && Array.isArray(c.batches) && c.batches.every((b) => b && allStrings(b.id, b.name) && Array.isArray(b.students) && Array.isArray(b.assigned)) && !!c.scoring && typeof c.scoring === "object";
+}
 import type { ShipBehaviour } from "../engine/index";
 
 /**
@@ -82,6 +100,8 @@ export interface HistoryRequest {
 /** The station's answer: that trainee's attempts, oldest first. */
 export interface HistoryReply {
   to: string;
+  /** The asking display's identity on the link (the request's `from`): the server gives the reply to it alone. */
+  toDisplay?: string;
   name: string;
   rows: AttemptRow[];
   passPercent: number | null;
@@ -134,7 +154,12 @@ type Envelope = (
   | { kind: "account"; account: NewAccount }
   | { kind: "historyRequest"; request: HistoryRequest }
   | { kind: "history"; reply: HistoryReply }
-) & { id?: string };
+) & {
+  id?: string;
+  /** Stamped by the classroom server: the sending display's identity (see `Link.token`), and whether it was the instructor station. */
+  from?: string | null;
+  byInstructor?: boolean;
+};
 
 /** After this many failures in a row the server is treated as out of reach; it is then tried again less often. */
 const FAILS_BEFORE_OFFLINE = 3;
@@ -143,18 +168,34 @@ const RETRY_MS = 10000;
 /** Messages kept for sending while the server is out of reach; the oldest go first beyond this. */
 export const MAX_QUEUED = 60;
 
+/** A secret of 32 hexadecimal characters for this page (crypto random where the browser has it). */
+function newToken(): string {
+  const b = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(b);
+  else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export class Link {
   readonly station = `S${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  /**
+   * This page's secret on the classroom link, sent with every request and never sent to other displays: the server
+   * makes the display's identity from it, so no display can send as another. A new one each time the page opens.
+   */
+  private readonly token = newToken();
+  /** Headers that show the server this is the instructor station (the station key or a login); empty on a display. */
+  auth: () => Record<string, string> = () => ({});
   private statusListeners: ((s: StationStatus) => void)[] = [];
   addStatusListener(f: (s: StationStatus) => void): void {
     this.statusListeners.push(f);
   }
   onCommand: (c: Command) => void = () => {};
-  onRecord: (r: SessionRecord) => void = () => {};
+  /** `from`: the sending display's identity, stamped by the server (undefined on the same-computer channel). */
+  onRecord: (r: SessionRecord, from?: string | null) => void = () => {};
   onConfig: (c: ClassConfig) => void = () => {};
   onPicture: (p: LivePicture) => void = () => {};
   onAccount: (a: NewAccount) => void = () => {};
-  onHistoryRequest: (r: HistoryRequest) => void = () => {};
+  onHistoryRequest: (r: HistoryRequest, from?: string | null) => void = () => {};
   onHistory: (r: HistoryReply) => void = () => {};
   /** "server", "server out of reach (trying again)", "same computer only", "no classroom server at this address ..." or "off". */
   mode = "off";
@@ -208,14 +249,15 @@ export class Link {
       this.seen.push(m.id);
       if (this.seen.length > 400) this.seen.splice(0, 200);
     }
-    if (m.kind === "status" && m.status.station !== this.station) for (const f of this.statusListeners) f(m.status);
-    if (m.kind === "command" && (m.command.to === this.station || m.command.to === "all")) this.onCommand(m.command);
-    if (m.kind === "record" && m.record && typeof m.record.id === "string") this.onRecord(m.record);
-    if (m.kind === "config" && m.config && Array.isArray(m.config.batches)) this.onConfig(m.config);
-    if (m.kind === "picture" && m.picture && m.picture.station !== this.station) this.onPicture(m.picture);
-    if (m.kind === "account" && m.account && typeof m.account.name === "string") this.onAccount(m.account);
-    if (m.kind === "historyRequest" && m.request && m.request.station !== this.station) this.onHistoryRequest(m.request);
-    if (m.kind === "history" && m.reply && m.reply.to === this.station) this.onHistory(m.reply);
+    // Anything not of the right shape is dropped: a damaged or made-up message must not stop this page.
+    if (m.kind === "status" && isStationStatus(m.status) && m.status.station !== this.station) for (const f of this.statusListeners) f(m.status);
+    if (m.kind === "command" && m.command && typeof m.command.cmd === "string" && (m.command.to === this.station || m.command.to === "all")) this.onCommand(m.command);
+    if (m.kind === "record" && isSessionRecord(m.record)) this.onRecord(m.record, m.from);
+    if (m.kind === "config" && isClassConfig(m.config)) this.onConfig(m.config);
+    if (m.kind === "picture" && m.picture && typeof m.picture.station === "string" && typeof m.picture.url === "string" && m.picture.url.startsWith("data:image/") && m.picture.station !== this.station) this.onPicture(m.picture);
+    if (m.kind === "account" && m.account && allStrings(m.account.name, m.account.batchId, m.account.digest)) this.onAccount(m.account);
+    if (m.kind === "historyRequest" && m.request && allStrings(m.request.station, m.request.batchId, m.request.name, m.request.digest) && m.request.station !== this.station) this.onHistoryRequest(m.request, m.from);
+    if (m.kind === "history" && m.reply && typeof m.reply.name === "string" && Array.isArray(m.reply.rows) && m.reply.to === this.station) this.onHistory(m.reply);
   }
 
   private send(m0: Envelope): void {
@@ -240,7 +282,11 @@ export class Link {
 
   /** Send one message to the server; true when it took it. */
   private post(m: Envelope): Promise<boolean> {
-    return fetch("/api/post", { method: "POST", body: JSON.stringify(m) }).then((r) => r.ok, () => false);
+    return fetch("/api/post", { method: "POST", headers: this.headers(), body: JSON.stringify(m) }).then((r) => r.ok, () => false);
+  }
+
+  private headers(): Record<string, string> {
+    return { "x-display-token": this.token, ...this.auth() };
   }
 
   /** Keep a message for later, if it is one that must arrive (see `queue`). */
@@ -281,7 +327,7 @@ export class Link {
     if (this.fails >= FAILS_BEFORE_OFFLINE && now - this.lastTry < RETRY_MS) return;
     this.lastTry = now;
     try {
-      const r = await fetch(`/api/poll?since=${this.since}`);
+      const r = await fetch(`/api/poll?since=${this.since}`, { headers: this.headers() });
       if (r.status === 404 && !this.contacted) {
         // A hosted copy of the page (on a web site, not the classroom server): there is nothing to poll.
         this.noServer = true;

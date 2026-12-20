@@ -26,6 +26,12 @@ const flushPromises = () => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** A display's status with every field the link checks (0.9.0 drops a message of the wrong shape). */
+const FULL_STATUS = (station: string) => ({
+  station, students: [], batch: "", exercise: "", time: 0, running: true, hdg: 0, spd: 0, ordC: 0, ordS: 0, rangeNm: 6, tracks: 0, alarms: [], answered: "",
+  scenario: "", joint: false, own: { e: 0, n: 0, cog: 0, sog: 0 }, tg: [], at: 0,
+});
+
 describe("classroom link while the server is out of reach", () => {
   it("keeps records and sends them, oldest first and the latest copy of each, when the server answers again", async () => {
     const srv = fakeServer();
@@ -83,7 +89,7 @@ describe("first contact with the classroom server", () => {
         messages: [
           { kind: "command", command: { to: "all", cmd: "pause" }, serverAt: serverNow - 60_000 }, // a minute before the page opened
           { kind: "command", command: { to: "all", cmd: "run" }, serverAt: serverNow - 100 }, // just now: this page's
-          { kind: "status", status: { station: "S9" }, serverAt: serverNow - 60_000 }, // not a command: always taken
+          { kind: "status", status: FULL_STATUS("S9"), serverAt: serverNow - 60_000 }, // not a command: always taken
         ],
       }),
     })));

@@ -5,7 +5,7 @@
 // server is stopped and started again. Run with `npm run test:link` after `npm run build`.
 // It runs on one machine: it does not replace a trial on the classroom's own PCs and network.
 import { createServer } from "node:http";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { handle, setDataDir, stationKey } from "../server/server.mjs";
@@ -165,6 +165,17 @@ await instr.click('#topTabs button[data-st="class"]');
   const state = await (await fetch(`http://localhost:${PORT}/api/store/state`, { headers: h })).json();
   check("the server's disk holds the record with its replay, and the batch", Array.isArray(list) && list.some((e) => /ARPA 1:/.test(e.light.title) && e.replay) && Array.isArray(state.batches) && state.batches.some((b) => b.name === "L1"), `${JSON.stringify(list).slice(0, 120)} ${JSON.stringify(state).slice(0, 120)}`);
   check("nothing of the store is given without the key", (await fetch(`http://localhost:${PORT}/api/store/history`)).status === 401);
+  // From now on the link is protected: only the station sends commands; a record goes to the station alone.
+  check("once the station has used the key, the classroom link is protected", existsSync(join(dataDir, "link-protected.json")));
+  const forged = await students[0].evaluate(() => fetch("/api/post", { method: "POST", headers: { "x-display-token": "d".repeat(32) }, body: JSON.stringify({ kind: "command", command: { to: "all", cmd: "pause" } }) }).then((r) => r.status));
+  check("a trainee display cannot send a command to the class", forged === 403, String(forged));
+  const seen = await students[1].evaluate(async () => {
+    const h = { "x-display-token": "e".repeat(32) };
+    const before = (await (await fetch("/api/poll?since=0", { headers: h })).json()).seq;
+    await fetch("/api/post", { method: "POST", headers: { "x-display-token": "f".repeat(32) }, body: JSON.stringify({ kind: "record", record: { id: "x", title: "x", students: [] } }) });
+    return (await (await fetch(`/api/poll?since=${before}`, { headers: h })).json()).messages.filter((m) => m.kind === "record").length;
+  });
+  check("a trainee display does not receive another display's record", seen === 0, String(seen));
   // Backups, the first administrator's account, a login, the log and an export, from the station's screen.
   await instr.click("#svMore summary");
   await instr.click("#svBkNow");

@@ -278,11 +278,14 @@ function startExerciseById(id: string): void {
 }
 
 // The instructor station keeps the records of every display; a display keeps the station's batches and scoring.
-link.onRecord = (r) => {
+link.onRecord = (r, from) => {
   if (!STATION) return;
-  const had = store.data.records.find((x) => x.id === r.id);
-  // A display does not know the assessor's decision: keep the one made here.
-  store.addRecord(had?.assessor && !r.assessor ? { ...r, assessor: had.assessor } : r);
+  // A display does not know the assessor's decision: addRecord keeps the one made here. A record that another
+  // display sent first is not replaced.
+  if (store.addRecordFrom(r, from) === "refused") {
+    banner(`A display tried to replace the record "${r.title}" of ${r.students.join(" / ") || "no names"}, which came from another display. The record was kept as it was.`);
+    return;
+  }
   instrUi.recordsChanged();
 };
 /** PINs chosen at this display that the station has not yet shown it knows: kept through the station's next lists. */
@@ -320,11 +323,12 @@ link.onAccount = (a) => {
   stationUi?.sendConfig();
 };
 // A trainee asks for his or her own results: answered only when trainees log in with a PIN, and only to the right PIN.
-link.onHistoryRequest = (q) => {
+link.onHistoryRequest = (q, from) => {
   if (!STATION || !store.data.requireLogin) return;
   const b = store.data.batches.find((x) => x.id === q.batchId);
   if (!b || b.pins?.[q.name] !== q.digest) return;
-  link.sendHistory({ to: q.station, name: q.name, rows: traineeAttempts(instrUi.history().filter((r) => r.batch === b.name), q.name), passPercent: store.data.scoring.passPercent });
+  // The server gives the answer to the asking display alone (toDisplay), when the link is protected.
+  link.sendHistory({ to: q.station, ...(from ? { toDisplay: from } : {}), name: q.name, rows: traineeAttempts(instrUi.history().filter((r) => r.batch === b.name), q.name), passPercent: store.data.scoring.passPercent });
 };
 link.onHistory = (r) => {
   if (!STATION && r.name === sel("myWho")) showMy(r.rows, r.passPercent);

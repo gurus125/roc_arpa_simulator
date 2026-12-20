@@ -154,6 +154,35 @@ function whoIs(req) {
   if (req.headers["x-station-key"] !== undefined && readUsers().keyEnabled && sameKey(req.headers["x-station-key"])) return { name: "station key", role: "station" };
   return null;
 }
+
+// ---- The classroom link (/api/post and /api/poll) ----
+/**
+ * The link is protected once the server has been set up: once an instructor station has used the station key or a
+ * login (the file below is written then). From then on only the instructor station may send commands, the class
+ * settings and results; records, pictures, new PINs and requests for results go to the instructor station only; and a
+ * reply goes only to the display that asked. Before that the link is open, as in earlier versions, so a classroom
+ * that has not set up the key still works. Delete the file to open the link again.
+ */
+const linkProtectedFile = () => join(dataDir, "link-protected.json");
+export const linkProtected = () => existsSync(linkProtectedFile());
+function protectLink(who) {
+  if (!who || linkProtected()) return;
+  ensureDirs();
+  writeJson(linkProtectedFile(), { since: new Date().toISOString(), by: who.name });
+  audit(who.name, "classroom link protected", "", null);
+}
+/** Kinds only the instructor station may send on a protected link. */
+const INSTRUCTOR_KINDS = new Set(["command", "config", "history"]);
+/** Kinds that go to the instructor station only on a protected link. */
+const TO_INSTRUCTOR_KINDS = new Set(["record", "picture", "account", "historyRequest"]);
+/**
+ * A display's identity on the link: from the secret it sends with each request (made by the page, never shown to
+ * other displays), so that no display can send as another. 12 hex characters, or null without a usable secret.
+ */
+const displayIdOf = (req) => {
+  const t = String(req.headers["x-display-token"] || "");
+  return /^[0-9a-f]{32,64}$/i.test(t) ? createHash("sha256").update(t.toLowerCase()).digest("hex").slice(0, 12) : null;
+};
 /** An administrator; or the station key while no administrator's account exists, so that the first one can be made. */
 const mayAdminister = (who) => who.role === "admin" || (who.role === "station" && !hasAdmin(readUsers()));
 
@@ -261,6 +290,7 @@ function handleStore(req, res, url) {
     return json(res, 401, { error: "Log in, or give the station key.", login: u.users.length > 0, keyEnabled: u.keyEnabled });
   }
   ensureDirs();
+  protectLink(who);
   const path = url.pathname.slice("/api/store/".length);
   if (req.method === "GET" && path === "info") {
     const list = readJson(historyFile(), []);
@@ -690,9 +720,14 @@ export function handle(req, res) {
   if (req.method === "GET" && url.pathname === "/api/licence") return json(res, 200, { ...currentLicence(), serverVersion: SERVER_VERSION });
   if (req.method === "GET" && url.pathname === "/api/poll") {
     const since = Number(url.searchParams.get("since") || 0);
+    const me = displayIdOf(req);
+    const instructor = !!whoIs(req);
     // Each message carries the time the server took it (serverAt, the server's clock) and the answer the server's
     // time now, so that a page can tell which commands were sent before it opened without comparing two clocks.
-    const out = messages.filter((m) => m.seq > since).map((m) => ({ ...m.msg, serverAt: m.at }));
+    // Each display gets what is for everyone and what is for it; the instructor station gets everything.
+    const out = messages
+      .filter((m) => m.seq > since && (m.to === "all" || instructor || (me !== null && m.to === me)))
+      .map((m) => ({ ...m.msg, serverAt: m.at }));
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(JSON.stringify({ seq, now: Date.now(), messages: out }));
     return;
@@ -704,17 +739,36 @@ export function handle(req, res) {
         res.writeHead(413).end();
         return;
       }
+      let msg;
       try {
-        const msg = JSON.parse(body);
-        if (msg?.kind === "status" && typeof msg.status?.station === "string") seenStations.set(msg.status.station.slice(0, 40), Date.now());
-        messages.push({ seq: ++seq, msg, bytes: body.length, at: Date.now() });
-        keptBytes += body.length;
-        while (messages.length > MAX_MESSAGES || (keptBytes > MAX_KEPT_BYTES && messages.length > 1)) keptBytes -= messages.shift().bytes;
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ seq }));
+        msg = JSON.parse(body);
       } catch {
         res.writeHead(400).end();
+        return;
       }
+      if (!msg || typeof msg !== "object" || Array.isArray(msg)) {
+        res.writeHead(400).end();
+        return;
+      }
+      const who = whoIs(req);
+      protectLink(who);
+      const guarded = linkProtected();
+      const from = displayIdOf(req);
+      if (guarded && from === null) return json(res, 401, { error: "This display has no identity on the classroom link: open the page again." });
+      if (guarded && INSTRUCTOR_KINDS.has(msg.kind) && !who) return json(res, 403, { error: "Only the instructor station may send this." });
+      // Who sent it, stamped by the server (whatever the message said).
+      msg.from = from;
+      msg.byInstructor = !!who;
+      // Who gets it.
+      let to = "all";
+      if (guarded && TO_INSTRUCTOR_KINDS.has(msg.kind)) to = "instructor";
+      if (guarded && msg.kind === "history") to = typeof msg.reply?.toDisplay === "string" ? msg.reply.toDisplay : "instructor";
+      if (msg.kind === "status" && typeof msg.status?.station === "string") seenStations.set(msg.status.station.slice(0, 40), Date.now());
+      messages.push({ seq: ++seq, msg, to, bytes: body.length, at: Date.now() });
+      keptBytes += body.length;
+      while (messages.length > MAX_MESSAGES || (keptBytes > MAX_KEPT_BYTES && messages.length > 1)) keptBytes -= messages.shift().bytes;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ seq }));
     });
     return;
   }

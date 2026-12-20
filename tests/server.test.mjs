@@ -91,7 +91,7 @@ describe("classroom server store", () => {
       expect((await put({ light: record("r3", "13"), full: record("other", "13") })).status).toBe(400);
       // An id cannot name a file outside the records folder.
       expect((await put({ light: record("../../escape", "14"), full: record("../../escape", "14") })).status).toBe(200);
-      expect(readdirSync(dir).sort()).toEqual(["audit.log", "history.json", "records", "station-key.txt"]);
+      expect(readdirSync(dir).sort()).toEqual(["audit.log", "history.json", "link-protected.json", "records", "station-key.txt"]);
       expect(readdirSync(join(dir, "records")).every((f) => /^[A-Za-z0-9_.-]+\.json$/.test(f) && !f.includes(".."))).toBe(true);
       // Deleted: gone from the list and from the disk.
       expect((await fetch(`${base}/api/store/record?id=${encodeURIComponent(full.id)}`, { method: "DELETE", headers: h })).status).toBe(200);
@@ -166,7 +166,7 @@ describe("classroom server store", () => {
 });
 
 // ---- Instructors' own accounts, the audit log, daily backups, export and import (rs-b48).
-import { ACCOUNT_RULES, dailyBackup, listBackups, resetLogins } from "../server/server.mjs";
+import { ACCOUNT_RULES, dailyBackup, linkProtected, listBackups, resetLogins } from "../server/server.mjs";
 
 describe("instructors' accounts", () => {
   const call = (base, path, { method = "GET", body, key, token } = {}) =>
@@ -247,7 +247,7 @@ describe("instructors' accounts", () => {
       expect((await call(base, "/api/store/info", { token: rao.token })).status).toBe(200);
       // Everything done is in the log, newest first.
       const log = await (await call(base, "/api/store/audit", { token: rao.token })).json();
-      expect(log.map((e) => e.action)).toEqual(["station key off", "log in", "login refused", "login refused", "login refused", "login refused", "login refused", "make account"]);
+      expect(log.map((e) => e.action)).toEqual(["station key off", "log in", "login refused", "login refused", "login refused", "login refused", "login refused", "make account", "classroom link protected"]);
       expect(log[2].detail).toMatch(/locked for 15 minutes/);
       expect(log.every((e) => typeof e.t === "string" && e.t.length > 0)).toBe(true);
     });
@@ -444,5 +444,49 @@ describe("classroom server relay: a message larger than the limit (0.8.1)", () =
     } finally {
       srv.close();
     }
+  });
+});
+
+describe("classroom link protection (0.9.0)", () => {
+  const A = "a".repeat(32), B = "b".repeat(32), I = "c".repeat(32);
+  const post = (base, msg, token, key) => fetch(`${base}/api/post`, { method: "POST", headers: { ...(token ? { "x-display-token": token } : {}), ...(key ? { "x-station-key": key } : {}) }, body: JSON.stringify(msg) });
+  const poll = async (base, since, token, key) => (await (await fetch(`${base}/api/poll?since=${since}`, { headers: { ...(token ? { "x-display-token": token } : {}), ...(key ? { "x-station-key": key } : {}) } })).json());
+  it("is open until the instructor station uses the key; then commands need the key and records go to the station only", async () => {
+    resetLogins();
+    await withServer(async (base) => {
+      const key = stationKey();
+      const start = (await poll(base, 0, A)).seq;
+      // Open: anyone may send a command, and every display sees a record (as before 0.9.0).
+      expect((await post(base, { kind: "command", command: { to: "all", cmd: "pause" } }, A)).status).toBe(200);
+      expect((await post(base, { kind: "record", record: { id: "r0" } }, A)).status).toBe(200);
+      expect((await poll(base, start, B)).messages.map((m) => m.kind)).toEqual(["command", "record"]);
+      // The station keeps its records with the key: from now on the link is protected.
+      expect((await fetch(`${base}/api/store/info`, { headers: { "x-station-key": key } })).status).toBe(200);
+      expect(linkProtected()).toBe(true);
+      const s1 = (await poll(base, 0, A)).seq;
+      expect((await post(base, { kind: "command", command: { to: "all", cmd: "pause" } }, A)).status).toBe(403);
+      expect((await post(base, { kind: "config", config: { batches: [] } }, A)).status).toBe(403);
+      expect((await post(base, { kind: "status", status: { station: "S1" } })).status).toBe(401); // no identity
+      expect((await post(base, { kind: "command", command: { to: "all", cmd: "run" } }, I, key)).status).toBe(200);
+      // A's record, with a forged sender: the server stamps A's own identity.
+      expect((await post(base, { kind: "record", record: { id: "r1" }, from: "forged", byInstructor: true }, A)).status).toBe(200);
+      expect((await post(base, { kind: "status", status: { station: "S1" } }, A)).status).toBe(200);
+      const toB = (await poll(base, s1, B)).messages;
+      expect(toB.map((m) => m.kind)).toEqual(["command", "status"]); // the record is not given to display B
+      const toI = (await poll(base, s1, I, key)).messages;
+      expect(toI.map((m) => m.kind)).toEqual(["command", "record", "status"]);
+      const rec = toI.find((m) => m.kind === "record");
+      expect(rec.from).toMatch(/^[0-9a-f]{12}$/);
+      expect(rec.from).not.toBe("forged");
+      expect(rec.byInstructor).toBe(false);
+      expect(toI.find((m) => m.kind === "command").byInstructor).toBe(true);
+      // A reply to a request for results goes to the display that asked, and to no other.
+      expect((await post(base, { kind: "historyRequest", request: { station: "S1" } }, A)).status).toBe(200);
+      const asked = (await poll(base, s1, I, key)).messages.find((m) => m.kind === "historyRequest");
+      const s2 = (await poll(base, 0, A)).seq;
+      expect((await post(base, { kind: "history", reply: { to: "S1", toDisplay: asked.from } }, I, key)).status).toBe(200);
+      expect((await poll(base, s2, A)).messages.map((m) => m.kind)).toEqual(["history"]);
+      expect((await poll(base, s2, B)).messages).toEqual([]);
+    });
   });
 });

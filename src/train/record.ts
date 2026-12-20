@@ -58,6 +58,11 @@ export interface SessionRecord {
    */
   debrief?: { self: string; peer: string; goals: string };
   assessor?: { decision: "" | "competent" | "not-yet"; remarks: string; name: string };
+  /**
+   * The display that sent the record, as the classroom server identified it (instructor station only). Later copies of
+   * the record are taken only from the same display, so that no display can replace another's record.
+   */
+  fromDisplay?: string;
   /** Radio messages exchanged during the exercise. */
   comms?: { t: number; from: string; text: string }[];
   /** Who was at the controls, from when (exercise time, s): the trainee named on the display, in order. */
@@ -150,6 +155,25 @@ export class Recorder {
 }
 
 /** The frame in force at simulation time `t` (the last one at or before it). */
+/**
+ * Whether something received (from a display, a file or the server) has the shape of an exercise record, down to what
+ * the station reads of it, so that a damaged or made-up message cannot stop the instructor station.
+ */
+export function isSessionRecord(x: unknown): x is SessionRecord {
+  const r = x as Partial<SessionRecord> | null;
+  const str = (v: unknown): boolean => typeof v === "string";
+  const num = (v: unknown): boolean => typeof v === "number" && Number.isFinite(v);
+  const strs = (v: unknown): boolean => Array.isArray(v) && v.every(str);
+  if (!r || typeof r !== "object") return false;
+  if (!str(r.id) || !str(r.exerciseId) || !str(r.title) || !str(r.batch) || !str(r.startedIso) || !num(r.simSeconds)) return false;
+  if (r.kind !== "arpa" && r.kind !== "roc" && r.kind !== "free") return false;
+  if (!strs(r.students) || !strs(r.summary) || !r.names || typeof r.names !== "object" || !Array.isArray(r.coasts)) return false;
+  if (!Array.isArray(r.frames) || !r.frames.every((f) => f && num(f.t) && f.own && num(f.own.e) && num(f.own.n) && Array.isArray(f.tg) && Array.isArray(f.alarms))) return false;
+  if (!Array.isArray(r.events) || !r.events.every((e) => e && num(e.t) && str(e.text))) return false;
+  if (r.result !== null && !(r.result && typeof r.result === "object" && Array.isArray(r.result.items) && num(r.result.percent))) return false;
+  return true;
+}
+
 export function frameAt(rec: SessionRecord, t: number): Frame | null {
   let best: Frame | null = null;
   for (const f of rec.frames) {

@@ -236,6 +236,18 @@ export class Store {
   }
 
   /** Newest first; the oldest are dropped beyond MAX_RECORDS. If storage is full, older ones are dropped until it fits. */
+  /**
+   * A record from a display, through the classroom link. `from` is the display's identity stamped by the server
+   * (undefined on the same-computer channel). A record already held from another display is refused: "refused".
+   */
+  addRecordFrom(r: SessionRecord, from: string | null | undefined): "kept" | "refused" | "not saved" {
+    const old = this.history().find((x) => x.id === r.id);
+    if (old?.fromDisplay && from && old.fromDisplay !== from) return "refused";
+    const { fromDisplay: _ignored, ...rest } = r; // what the record itself says is not believed
+    const owner = old?.fromDisplay ?? from ?? undefined;
+    return this.addRecord(owner ? { ...rest, fromDisplay: owner } : rest) ? "kept" : "not saved";
+  }
+
   addRecord(r0: SessionRecord): boolean {
     // A display sends a record again when the trainees save their debrief: what the assessor and the instructor
     // added to it at this station (the decision, the observations) stays.

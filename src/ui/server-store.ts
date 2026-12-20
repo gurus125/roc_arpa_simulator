@@ -151,6 +151,11 @@ export class ServerStore {
     return this.login ? { authorization: `Bearer ${this.login.token}` } : { "x-station-key": this.key };
   }
 
+  /** What shows the classroom link that this is the instructor station: the login or the key, nothing when it has neither. */
+  authHeaders(): Record<string, string> {
+    return this.login || this.key ? this.headers() : {};
+  }
+
   private async call(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
     const r = await fetch(`${this.base}/api/store/${path}`, { method, headers: this.headers(), ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) });
     let data: unknown = null;

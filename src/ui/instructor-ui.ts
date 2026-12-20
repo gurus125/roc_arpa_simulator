@@ -1074,6 +1074,9 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       return null;
     }
   })(), location.protocol.startsWith("http")) : null;
+  // The classroom link carries the same proof as the records: only the instructor station may send commands and
+  // class settings, and only it receives the records, once the server has been set up (server/server.mjs).
+  if (server) api.link.auth = () => server.authHeaders();
   /** Every exercise this station knows of: those in this browser, then those only the server holds (without their replay). */
   const allHistory = (): SessionRecord[] => {
     const local = st.history();
