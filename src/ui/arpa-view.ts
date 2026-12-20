@@ -1,4 +1,5 @@
 import { G, K } from "./palette";
+import { fmtBearing } from "./dom";
 import { Vec2, add, length, normalizeDeg, scale, sub, velocityOf } from "../core/vec";
 import { ZoneSetting } from "../arpa/index";
 import { collisionPoints, dangerAreas } from "../core/pad";
@@ -522,7 +523,7 @@ export function arpaStatusLines(app: AppState): { text: string; cls: string }[] 
     if (s.vectorSuppress) line("SAFE VECTORS OFF");
     if (s.anchorWatch.trackId !== null) line(`ANCHOR WATCH ${s.anchorWatch.trackId}`);
     if (!s.showData) line("ARPA DATA OFF", "wn");
-    if (s.trial.on) line(`TRIAL ${String(Math.round(s.trial.course)).padStart(3, "0")}° ${s.trial.speed} kn`, "wn");
+    if (s.trial.on) line(`TRIAL ${fmtBearing(s.trial.course, 0)}° ${s.trial.speed} kn`, "wn");
   }
   return out;
 }

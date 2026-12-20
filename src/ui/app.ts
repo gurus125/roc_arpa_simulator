@@ -1,4 +1,5 @@
 import { RocSession } from "../roc/index";
+import { fmtBearing } from "./dom";
 import { ArpaSystem } from "../arpa/index";
 import { ArpaExSession, Frame, PictureFrame, Recorder } from "../train/index";
 import { AisSystem } from "../ais/index";
@@ -222,8 +223,8 @@ export function moveOwnShip(app: AppState, m: OwnShipMove): boolean {
     if (own.model) own.model.motion = { ...own.model.motion, u: m.speed, v: 0, engine: m.speed };
   }
   emptyTrackers(app);
-  const parts = [`${m.rangeNm.toFixed(2)} NM on ${String(Math.round(normalizeDeg(m.bearing))).padStart(3, "0")}°`];
-  if (m.heading !== null && m.heading !== undefined) parts.push(`heading ${String(Math.round(own.heading)).padStart(3, "0")}°`);
+  const parts = [`${m.rangeNm.toFixed(2)} NM on ${fmtBearing(m.bearing, 0)}°`];
+  if (m.heading !== null && m.heading !== undefined) parts.push(`heading ${fmtBearing(own.heading, 0)}°`);
   if (m.speed !== null && m.speed !== undefined) parts.push(`speed ${m.speed.toFixed(1)} kn`);
   app.recorder?.note(app.world, `INSTRUCTOR: own ship moved ${parts.join(", ")}.`, true);
   return true;

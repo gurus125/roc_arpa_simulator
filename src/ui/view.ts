@@ -756,18 +756,19 @@ export function drawPpi(ctx: Ctx, size: number, app: AppState): void {
   ctx.textBaseline = "middle";
   // Numbered every 30 degrees, with a mark every 5 degrees; the 5 and 10 degree marks differ in length
   // (IEC 62388 9.10.2.1, IEC 62288 5.9.4.1).
-  for (let sa = 0; sa < 360; sa += 5) {
-    const d = dirOf(sa);
-    const major = sa % 30 === 0;
-    const len = major ? 10 : sa % 10 === 0 ? 7 : 3;
+  // Head-up: relative bearings, so the marks are fixed on the screen. North-up and course-up: the marks are at whole
+  // true bearings (000, 005 ...), placed where those bearings are on the screen; with a course-up reference of 047.3
+  // the mark labelled 060 is at 060, not at 060.3.
+  const relative = ds.orientation === "head-up";
+  for (let b = 0; b < 360; b += 5) {
+    const d = dirOf(relative ? b : b - orientM);
+    const major = b % 30 === 0;
+    const len = major ? 10 : b % 10 === 0 ? 7 : 3;
     ctx.beginPath();
     ctx.moveTo(cx + d.dx * R, cy + d.dy * R);
     ctx.lineTo(cx + d.dx * (R + len), cy + d.dy * (R + len));
     ctx.stroke();
-    if (major) {
-      const label = ds.orientation === "head-up" ? sa : normalizeDeg(sa + orientM);
-      ctx.fillText(String(Math.round(label)).padStart(3, "0"), cx + d.dx * (R + 21), cy + d.dy * (R + 21));
-    }
+    if (major) ctx.fillText(String(b).padStart(3, "0"), cx + d.dx * (R + 21), cy + d.dy * (R + 21));
   }
   const hm = dirOf(w.own.heading - orient);
   ctx.fillStyle = PC.own;

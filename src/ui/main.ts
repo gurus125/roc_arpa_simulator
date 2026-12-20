@@ -3,7 +3,7 @@ import { initFitColumns } from "./fit-columns";
 import { ClipStore, PushToTalk, voiceClipOk, voiceLabel } from "./voice";
 import { ShipWindow, initShipWindow } from "./ship-window";
 import { StationUi, initStationUi } from "./station-ui";
-import { fromPolar, normalizeDeg, rotateVec, sub } from "../core/vec";
+import { bearingOf, fromPolar, normalizeDeg, rotateVec, sub } from "../core/vec";
 import { aisFilterLabel } from "../ais/index";
 import { HARD_OVER_SECONDS, SHIP_TYPES, TELEGRAPH, shipTypeById } from "../core/shipmodel";
 import { BAND_DATA, BEHAVIOUR_LABELS, ShipBehaviour, setShipBehaviour, currentVelocity, pulseFor, prfChoices, addTypedTarget, addRandomTraffic, RANDOM_TRAFFIC_DEFAULT, RADAR_RANGES, SCENARIOS, Scenario, orderTarget, setTargetRoute, clearTargetRoute, setShipModel, autoRainFtc, autoSeaStc, displayNmToWorld, worldToDisplayNm, measuredHeading, ownCogSog, tuningFactor, radarPower, radarTransmitting, visibilityNm, MAX_VISIBILITY_NM, setRadarTransmit, switchRadarOff, switchRadarOn, letGoAnchor, weighAnchor, ANCHOR_MAX_SOG_KN, depthAt, waterDepthAt, tideHeightNow, tideClockH, echoSounderText, SEA_MARK_FIRST_ID, depthGridById, depthContours, isLinkedShipId } from "../engine/index";
@@ -12,7 +12,7 @@ import { ARPA_EXERCISES, PLOTTING_EXERCISES, PLOT_RULES, RADAR_EXERCISES, ArpaEx
 import { initTrainUi, resultHtml } from "./train-ui";
 import { initInstructorUi } from "./instructor-ui";
 import { FAULT_IDS, Link } from "./link";
-import { byId, esc, mmss } from "./dom";
+import { byId, esc, mmss, fmtBearing } from "./dom";
 import { ConsoleUi, initConsoleUi, radarKeyLabel } from "./console-ui";
 import { AppState, advance, createApp, moveOwnShip, resetCourseUp, startFromFrame, resetTrueMotion, rewind, setDisplayMode, setRange } from "./app";
 import { initRocUi } from "./roc-ui";
@@ -471,10 +471,13 @@ const arpaUi = initArpaUi({
   getApp: () => app,
 });
 
+/** The screen scale the canvas was last sized for: see the check at the top of step(). */
+let sizedForDpr = 0;
 function resize(): void {
   const wrap = $("wrap");
   cssSize = Math.max(280, Math.round(wrap.getBoundingClientRect().width));
   const dpr = window.devicePixelRatio || 1;
+  sizedForDpr = dpr;
   canvas.width = Math.round(cssSize * dpr);
   canvas.height = Math.round(cssSize * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -487,7 +490,9 @@ const setText = (id: string, v: string): void => {
   $(id).textContent = v;
 };
 const pad3 = (x: number): string => String(Math.round(normalizeDeg(x)) % 360).padStart(3, "0");
-const brg1 = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
+const brg1 = (x: number): string => fmtBearing(x, 1);
+/** The VRM reaches the longest range scale (the slider's max in the page is the same). */
+const VRM_MAX_NM = Math.max(...RADAR_RANGES);
 
 /** Copy every control on the page into the simulation. */
 function applyControls(): void {
@@ -1570,12 +1575,12 @@ function setup(): void {
       // With an offset origin the EBL bearing is from that point to the cursor.
       const o = app.eblOrigin;
       const cur = displayNmToWorld(app.world, app.display, p.x, p.y);
-      const b = o ? normalizeDeg((Math.atan2(cur.e - o.e, cur.n - o.n) * 180) / Math.PI + app.world.sensors.gyroErrorDeg) : r.trueBearing;
+      const b = o ? normalizeDeg(bearingOf(sub(cur, o)) + app.world.sensors.gyroErrorDeg) : r.trueBearing;
       setSlider("eblBrg", (Math.round(b * 10) / 10) % 360);
     }
-    if (vrmFree) setSlider("vrmRng", Math.min(24, Math.max(0.05, Math.round(r.range * 100) / 100)));
+    if (vrmFree) setSlider("vrmRng", Math.min(VRM_MAX_NM, Math.max(0.05, Math.round(r.range * 100) / 100)));
     if (ebl2Free) setSlider("ebl2Brg", (Math.round(r.trueBearing * 10) / 10) % 360);
-    if (vrm2Free) setSlider("vrm2Rng", Math.min(24, Math.max(0.05, Math.round(r.range * 100) / 100)));
+    if (vrm2Free) setSlider("vrm2Rng", Math.min(VRM_MAX_NM, Math.max(0.05, Math.round(r.range * 100) / 100)));
     applyControls();
   };
   canvas.style.touchAction = "manipulation";
@@ -1650,7 +1655,7 @@ function setup(): void {
     setCheck("eblOn", true);
     setCheck("vrmOn", true);
     setSlider("eblBrg", (Math.round(r.trueBearing * 10) / 10) % 360);
-    setSlider("vrmRng", Math.min(24, Math.max(0.05, Math.round(r.range * 100) / 100)));
+    setSlider("vrmRng", Math.min(VRM_MAX_NM, Math.max(0.05, Math.round(r.range * 100) / 100)));
     applyControls();
   });
 
@@ -1727,9 +1732,9 @@ function updateReadouts(): void {
     const ll = latLonOf(w0.origin, w0.own.pos);
     setText("osPos", w0.sensors.gnssFailed ? "NO FIX (EPFS failed)" : `${formatLatLon(ll.lat, "lat")}  ${formatLatLon(ll.lon, "lon")}`);
     const cg = ownCogSog(w0);
-    setText("osCog", `${cg.course.toFixed(1).padStart(5, "0")}°`);
+    setText("osCog", `${fmtBearing(cg.course, 1)}°`);
     setText("osSog", `${cg.speed.toFixed(1)} kn`);
-    setText("osHdg", `${measuredHeading(w0).toFixed(1).padStart(5, "0")}°`);
+    setText("osHdg", `${fmtBearing(measuredHeading(w0), 1)}°`);
     const rot = (w0.own.model?.motion.r ?? 0) * 60;
     setText("osRot", w0.own.model ? (Math.abs(rot) < 0.5 ? "0°/min" : `${Math.abs(rot).toFixed(0)}°/min to ${rot > 0 ? "starboard" : "port"}`) : "---");
     setText("osUtc", new Date(app.startUtcMs + w0.time * 1000).toISOString().slice(0, 19).replace("T", " "));
@@ -1755,7 +1760,7 @@ function updateReadouts(): void {
     const sp = Math.hypot(cv.e, cv.n);
     const th = tideHeightNow(w);
     const tideText = w.env.tide ? ` Tide: ${hwText(tideClockH(w))}${th === null ? "" : `, height ${th.toFixed(1)} m above chart datum`}.` : "";
-    setText("tideNow", (sp < 0.05 ? "Water movement now: none." : `Water movement now (current and tidal stream): ${pad3((Math.atan2(cv.e, cv.n) * 180) / Math.PI)}° at ${sp.toFixed(1)} kn.`) + tideText);
+    setText("tideNow", (sp < 0.05 ? "Water movement now: none." : `Water movement now (current and tidal stream): ${pad3(bearingOf(cv))}° at ${sp.toFixed(1)} kn.`) + tideText);
     renderTideTable(w);
   }
   rocUi.tick(app);
@@ -1905,6 +1910,9 @@ function frame(now: number): void {
 let trafficNoted = 0;
 /** One step of the simulation and one drawing of the picture. */
 function step(now: number): void {
+  // Moving the window to a screen of another scale changes devicePixelRatio with no resize event: size the canvas
+  // again so that the picture stays sharp. (A media-query listener is not fired in every case; this check is cheap.)
+  if ((window.devicePixelRatio || 1) !== sizedForDpr) resize();
   const dt = (now - last) / 1000;
   last = now;
   lastStepAt = now;
@@ -1960,6 +1968,7 @@ const ship = initShipWindow({
     $("shipWinKey").title = open ? "The ship control window is open: press to bring it forward" : "Open the ship control window (steering, engine, anchor and the exercise) for a second screen";
     if (!open) setTab(app.arpaEx ? "ex" : app.roc ? "roc" : "radar");
   },
+  opened: (w) => panelUi?.listenTo(w),
   blocked: () => banner("The browser did not open the ship control window. Allow pop-up windows for this page (the icon at the right of the address bar), then press SHIP CONTROL again."),
 });
 shipWin = ship;

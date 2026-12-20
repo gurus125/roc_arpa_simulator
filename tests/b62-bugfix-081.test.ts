@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fromPolar } from "../src/core/vec";
+import { fromPolar, roundBearing } from "../src/core/vec";
+import { fmtBearing } from "../src/ui/dom";
 import { trialManoeuvre } from "../src/core/trial";
 import { RANDOM_TRAFFIC_DEFAULT, SCENARIOS, SEA_MARK_FIRST_ID, Scenario, World, addRandomTraffic, createWorld, isLand, isLinkedShipId, setShipBehaviour, stepTraffic, stepWorld } from "../src/engine/index";
 import { ARPA_PLACEHOLDERS, AlertHistory, ArpaConfig, ArpaSystem } from "../src/arpa/index";
@@ -280,5 +281,25 @@ describe("rewind snapshots leave the land out (0.8.1)", () => {
     expect(back.edges).toBe(w.edges);
     expect(back.own.pos).toEqual(ownAt);
     expect(back.targets.map((t) => t.pos)).toEqual(at);
+  });
+});
+
+describe("bearings as displayed never read 360 or -0 (0.8.1)", () => {
+  it("roundBearing rounds first and then wraps", () => {
+    // Hand: 359.97 to one place is 360.0, which is 000.0; -0.04 is 359.96, to one place 360.0, so 000.0.
+    expect(roundBearing(359.97, 1)).toBe(0);
+    expect(roundBearing(359.94, 1)).toBe(359.9);
+    expect(roundBearing(-0.04, 1)).toBe(0);
+    expect(Object.is(roundBearing(-0.0001, 0), -0)).toBe(false);
+    expect(roundBearing(359.5, 0)).toBe(0);
+    expect(roundBearing(359.49, 0)).toBe(359);
+    expect(roundBearing(-90, 0)).toBe(270);
+    expect(roundBearing(725.26, 1)).toBe(5.3);
+  });
+  it("the display format pads to three figures", () => {
+    expect(fmtBearing(359.97)).toBe("000.0");
+    expect(fmtBearing(47.26)).toBe("047.3");
+    expect(fmtBearing(5.4, 0)).toBe("005");
+    expect(fmtBearing(359.6, 0)).toBe("000");
   });
 });

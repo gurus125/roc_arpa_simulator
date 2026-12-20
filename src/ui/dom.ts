@@ -1,4 +1,11 @@
 /** Small DOM helpers shared by the panels. */
+import { roundBearing } from "../core/vec";
+
+/**
+ * A bearing, heading or course as displayed: "047.3" (or "047" with no decimals), always 000 to 359.9 (rounded first,
+ * then wrapped, so 359.97 shows as 000.0, never 360.0, and -0.04 as 000.0).
+ */
+export const fmtBearing = (deg: number, decimals = 1): string => roundBearing(deg, decimals).toFixed(decimals).padStart(decimals > 0 ? 4 + decimals : 3, "0");
 
 /**
  * Documents other than this page's that hold some of its controls: the ship control window (ship-window.ts)

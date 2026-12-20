@@ -1,4 +1,4 @@
-import { byId } from "./dom";
+import { byId, fmtBearing } from "./dom";
 import { Vec2, length, normalizeDeg, sub } from "../core/vec";
 import { rangeBearing } from "../core/nav";
 import { formatAspect } from "../core/plot";
@@ -24,7 +24,7 @@ const mmss = (sec: number): string => {
 };
 const f1 = (x: number): string => x.toFixed(1);
 const f2 = (x: number): string => x.toFixed(2);
-const brg = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
+const brg = (x: number): string => fmtBearing(x, 1);
 const mark = (ok: boolean | undefined): string => (ok === undefined ? "" : ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>');
 
 /** Said with every limit shown: the institute can set them (scoring settings, institute profile). */

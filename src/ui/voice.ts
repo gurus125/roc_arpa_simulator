@@ -49,6 +49,10 @@ export class PushToTalk {
   private started = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private done: ((c: VoiceClip | null) => void) | null = null;
+  /** The key is held: set by start(), cleared by stop(). The microphone may be granted after the key is let go. */
+  private wanted = false;
+  /** Waiting for the microphone: a second start() then does nothing. */
+  private opening = false;
 
   constructor(private readonly onClip: (c: VoiceClip) => void, private readonly onError: (text: string) => void) {}
 
@@ -57,17 +61,27 @@ export class PushToTalk {
   }
 
   async start(): Promise<void> {
-    if (this.rec) return;
+    this.wanted = true;
+    if (this.rec || this.opening) return;
     const why = voiceUnavailableReason();
     if (why) {
       this.onError(why);
       return;
     }
     let stream: MediaStream;
+    this.opening = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       this.onError("The microphone was not allowed or is not connected.");
+      return;
+    } finally {
+      this.opening = false;
+    }
+    // The key was let go while the browser was asking for the microphone (the first time, it waits for the
+    // trainee to allow it): nothing is recorded, and nothing is sent.
+    if (!this.wanted) {
+      stream.getTracks().forEach((t) => t.stop());
       return;
     }
     const mime = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
@@ -96,6 +110,7 @@ export class PushToTalk {
   }
 
   stop(): void {
+    this.wanted = false;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     if (this.rec && this.rec.state !== "inactive") this.rec.stop();

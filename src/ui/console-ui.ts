@@ -2,10 +2,10 @@ import { AisReport, aisFilterOn } from "../ais/index";
 import { alertDisplay, alertRows } from "./alerts-view";
 import { formatLatLon, latLonOf } from "../core/nav";
 import { monitorRoute } from "../core/route";
-import { courseSpeedOf, normalizeDeg, sub, velocityOf } from "../core/vec";
+import { bearingOf, courseSpeedOf, normalizeDeg, sub, velocityOf } from "../core/vec";
 import { displayNmToWorld, logSpeed, measuredHeading, ownCogSog, ownGroundVelocity, pulseFor, radarPower, relativeWind, ringInterval, visibilityNm, warmUpLeftSec } from "../engine/index";
 import { AppState, aisLocked } from "./app";
-import { $ } from "./dom";
+import { $, fmtBearing } from "./dom";
 import { readoutAt } from "./view";
 import { arpaStatusLines } from "./arpa-view";
 
@@ -430,7 +430,7 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
   const dash = "---";
   /** The controls drawn as bars. */
   const BAR_IDS = ["gain", "stc", "ftc", "tuning", "brill"];
-  const p3 = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
+  const p3 = (x: number): string => fmtBearing(x, 1);
   const put = (id: string, html: string): void => {
     const el = $(id);
     if (el.innerHTML !== html) el.innerHTML = html;
@@ -593,7 +593,7 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
       put("tdSpdH", `${gnd ? "SOG" : "STW"}<u>kn</u>`);
       const list = arpaOn ? a.tracks : [];
       $("tdList").hidden = list.length === 0;
-      const p1 = (x: number): string => String(Math.round(normalizeDeg(x)) % 360).padStart(3, "0");
+      const p1 = (x: number): string => fmtBearing(x, 0);
       put("tdRows", list.map((t, i) => {
         const rel = t.est?.rel ?? a.predictRel(t, w.time);
         const est = t.est && t.quality !== "acquiring" && t.state !== "lost" ? t.est : null;
@@ -601,7 +601,7 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
         const cp = est?.cpa;
         const st = t.state === "lost" ? "wn" : t.dangerous ? "no" : t.quality === "steady" ? "ok" : "wn";
         const cls = `${app.arpaSelected === t.id ? "sel " : ""}${t.dangerous ? "danger" : ""}`;
-        return `<tr data-id="${t.id}" class="${cls}"><td><i>${i + 1}</i>${String(t.id).padStart(3, "0")}</td><td>${p1(Math.atan2(rel.e, rel.n) * 180 / Math.PI)}</td><td>${Math.hypot(rel.e, rel.n).toFixed(1)}</td>` +
+        return `<tr data-id="${t.id}" class="${cls}"><td><i>${i + 1}</i>${String(t.id).padStart(3, "0")}</td><td>${p1(bearingOf(rel))}</td><td>${Math.hypot(rel.e, rel.n).toFixed(1)}</td>` +
           `<td>${cp ? (cp.opening ? "open" : `${cp.cpa.toFixed(1)}${q}`) : dash}</td><td>${cp && cp.tcpaMinutes !== null && !cp.opening ? `${cp.tcpaMinutes.toFixed(1)}${q}` : dash}</td>` +
           `<td>${est ? p1(est.trueCS.course) : dash}</td><td>${est ? est.trueCS.speed.toFixed(1) : dash}</td><td><i class="dot ${st}"></i></td></tr>`;
       }).join(""));
@@ -658,7 +658,7 @@ export function initConsoleUi(setTab: (t: Tab) => void, freeLines: () => Record<
         ? field("AIS", v.report.name.replace(/</g, "&lt;"), "big", "span2") + field("BRG", `${p3(v.bearing)}${unit("°T")}`, "big") + field("RNG", `${v.range.toFixed(2)}${unit("NM")}`, "big") +
           (aisWater
             ? field("CTW", `${p3(aisWater.course)}${unit("°T")}`, "big") + field("STW", `${aisWater.speed.toFixed(1)}${unit("kn")}`, "big")
-            : field("COG", `${p3(v.report.cog)}${unit("°T")}`, "big") + field("SOG", `${v.report.sog.toFixed(1)}${unit("kn")}`, "big")) + field("CPA", v.cpa.opening ? "open" : `${v.cpa.cpa.toFixed(2)}${unit("NM")}`, "big") + field("TCPA", v.cpa.tcpaMinutes === null ? dash : `${v.cpa.tcpaMinutes.toFixed(1)}${unit("min")}`, "big") +
+            : field("COG", `${p3(v.report.cog)}${unit("°T")}`, "big") + field("SOG", `${v.report.sog.toFixed(1)}${unit("kn")}`, "big")) + field("CPA", v.cpa.opening ? "open" : `${v.cpa.cpa.toFixed(2)}${unit("NM")}`, "big") + field("TCPA", v.cpa.tcpaMinutes === null || v.cpa.opening ? dash : `${v.cpa.tcpaMinutes.toFixed(1)}${unit("min")}`, "big") +
           field("HDG", `${p3(v.report.heading)}${unit("°")}`) + field("ROT", v.report.rot === null ? "MISSING" : `${Math.abs(v.report.rot) < 0.5 ? "0" : `${v.report.rot > 0 ? "S" : "P"} ${Math.abs(v.report.rot).toFixed(0)}`}${unit("°/min")}`, v.report.rot === null ? "wn" : "") +
           field("STATE", v.lost ? "LOST" : v.dangerous ? "DANGER" : v.state === "activated" ? "ACTIVE" : "SLEEP", v.dangerous ? "no" : v.lost ? "wn" : "") + field("AGE", `${Math.round(v.ageSec)}${unit("s")}`) +
           // Identification, navigational status and reported position (IEC 62288 5.5.11.1); on request, the further data.

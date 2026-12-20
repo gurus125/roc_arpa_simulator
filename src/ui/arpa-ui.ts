@@ -1,4 +1,4 @@
-import { byId, esc } from "./dom";
+import { byId, esc, fmtBearing } from "./dom";
 import { Vec2, bearingOf, fromPolar, length, normalizeDeg, sub } from "../core/vec";
 import { bowCrossing } from "../core/bcr";
 import { AlertHistory, SILENCE_SEC, alertSound, nextToAcknowledge } from "../arpa/index";
@@ -18,11 +18,13 @@ const $ = <T extends HTMLElement>(id: string): T => {
   return el as T;
 };
 const inp = (id: string): HTMLInputElement => $<HTMLInputElement>(id);
+/** A number box's value; `fallback` when it is empty or not a number (an empty box is not 0: a CPA limit of 0 sounds no alarm). */
 const num = (id: string, fallback: number): number => {
-  const v = Number(inp(id).value);
-  return Number.isFinite(v) ? v : fallback;
+  const raw = inp(id).value.trim();
+  const v = Number(raw);
+  return raw !== "" && Number.isFinite(v) ? v : fallback;
 };
-const pad3 = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
+const pad3 = (x: number): string => fmtBearing(x, 1);
 const mmss = (sec: number): string => {
   const s = Math.max(0, Math.floor(sec + 1e-6));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -121,15 +123,16 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
     };
     sound.setEnabled(inp("arpaSound").checked);
     s.vectorMode = $<HTMLSelectElement>("arpaVec").value as "true" | "relative";
-    s.vectorMinutes = Math.min(VECTOR_TIME_RANGE_MIN.max, Math.max(VECTOR_TIME_RANGE_MIN.min, num("arpaVecT", 6)));
+    s.vectorMinutes = Math.min(VECTOR_TIME_RANGE_MIN.max, Math.max(VECTOR_TIME_RANGE_MIN.min, num("arpaVecT", s.vectorMinutes)));
     app.arpa.gyroFailed = inp("gyroFail").checked;
-    s.cpaLimitNm = Math.max(0, num("arpaCpaLim", 1));
-    s.tcpaLimitMin = Math.max(0, num("arpaTcpaLim", 12));
+    // Left empty: the limit in force stays.
+    s.cpaLimitNm = Math.max(0, num("arpaCpaLim", s.cpaLimitNm));
+    s.tcpaLimitMin = Math.max(0, num("arpaTcpaLim", s.tcpaLimitMin));
     s.trial = {
       on: inp("trialOn").checked,
-      course: normalizeDeg(num("trialCourse", 0)),
-      speed: Math.max(0, num("trialSpeed", 0)),
-      delayMinutes: Math.max(0, num("trialDelay", 0)),
+      course: normalizeDeg(num("trialCourse", s.trial.course)),
+      speed: Math.max(0, num("trialSpeed", s.trial.speed)),
+      delayMinutes: Math.max(0, num("trialDelay", s.trial.delayMinutes)),
     };
     for (const z of ZONES) {
       const zs: ZoneSetting = {
@@ -429,7 +432,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
     // AIS panel.
     const lim = { cpaNm: a.settings.cpaLimitNm, tcpaMin: a.settings.tcpaLimitMin };
     const views = app.ais.targets(w, a, lim);
-    $("aisRows").innerHTML = views.map((v) => `<tr data-ais="${v.report.id}" class="${app.ais.selected === v.report.id ? "sel" : ""}"><td>${v.report.name}</td><td>${pad3(v.bearing)}</td><td>${v.range.toFixed(2)}</td><td>${v.cpa.opening ? "open" : v.cpa.cpa.toFixed(2)}</td><td>${v.cpa.tcpaMinutes === null ? "---" : v.cpa.tcpaMinutes.toFixed(1)}</td><td>${pad3(v.report.cog)}</td><td>${v.report.sog.toFixed(1)}</td><td>${v.lost ? "LOST" : v.dangerous ? "DANGER" : v.state === "activated" ? "active" : "sleep"}${v.associatedTrack !== null ? ` =R${v.associatedTrack}` : ""}</td></tr>`).join("")
+    $("aisRows").innerHTML = views.map((v) => `<tr data-ais="${v.report.id}" class="${app.ais.selected === v.report.id ? "sel" : ""}"><td>${v.report.name}</td><td>${pad3(v.bearing)}</td><td>${v.range.toFixed(2)}</td><td>${v.cpa.opening ? "open" : v.cpa.cpa.toFixed(2)}</td><td>${v.cpa.tcpaMinutes === null || v.cpa.opening ? "---" : v.cpa.tcpaMinutes.toFixed(1)}</td><td>${pad3(v.report.cog)}</td><td>${v.report.sog.toFixed(1)}</td><td>${v.lost ? "LOST" : v.dangerous ? "DANGER" : v.state === "activated" ? "active" : "sleep"}${v.associatedTrack !== null ? ` =R${v.associatedTrack}` : ""}</td></tr>`).join("")
       || `<tr><td colspan="8" class="small">${app.ais.settings.on ? "No AIS targets received." : "AIS display is off."}</td></tr>`;
     const sv = views.find((v) => v.report.id === app.ais.selected);
     const miss = (x: string | null): string => x ?? "MISSING";
@@ -482,7 +485,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
       const cells = show && c
         ? [
             c.opening ? "open" : `${c.cpa.toFixed(2)}${q}`,
-            c.tcpaMinutes === null ? "---" : `${c.tcpaMinutes.toFixed(1)}${q}`,
+            c.tcpaMinutes === null || c.opening ? "---" : `${c.tcpaMinutes.toFixed(1)}${q}`,
             `${pad3(t.est!.trueCS.course)}${q}`,
             `${t.est!.trueCS.speed.toFixed(1)}${q}`,
             bow(t, a.ownCourseSpeed(w).course),
@@ -519,7 +522,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
           const tr = a.truthOf(w, t);
           if (!tr) return `<tr><td>${t.id}</td><td>${t.truthId === null ? "clutter/land" : "?"}</td><td colspan="4"></td><td>${t.swaps}</td></tr>`;
           const c = tr.cpa;
-          return `<tr><td>${t.id}</td><td>${tr.name}</td><td>${c.opening ? "open" : c.cpa.toFixed(2)}</td><td>${c.tcpaMinutes === null ? "---" : c.tcpaMinutes.toFixed(1)}</td><td>${pad3(tr.trueCS.course)}</td><td>${tr.trueCS.speed.toFixed(1)}</td><td class="${t.swaps ? "no" : ""}">${t.swaps}</td></tr>`;
+          return `<tr><td>${t.id}</td><td>${tr.name}</td><td>${c.opening ? "open" : c.cpa.toFixed(2)}</td><td>${c.tcpaMinutes === null || c.opening ? "---" : c.tcpaMinutes.toFixed(1)}</td><td>${pad3(tr.trueCS.course)}</td><td>${tr.trueCS.speed.toFixed(1)}</td><td class="${t.swaps ? "no" : ""}">${t.swaps}</td></tr>`;
         })
         .join("");
     }

@@ -1,5 +1,5 @@
 import { AppState } from "./app";
-import { byId, esc, registerDoc, unregisterDoc } from "./dom";
+import { byId, esc, registerDoc, unregisterDoc, fmtBearing } from "./dom";
 import { ICON } from "./console-ui";
 import { logSpeed, measuredHeading, ownCogSog, relativeWind } from "../engine/index";
 import { normalizeDeg } from "../core/vec";
@@ -37,6 +37,8 @@ export interface ShipWindowOpts {
   changed: (open: boolean) => void;
   /** Told when the window could not be opened (blocked by the browser). */
   blocked: () => void;
+  /** Called with the window once it is built, to listen to its keys (a radar panel or ship unit that acts as a keyboard). */
+  opened?: (w: Window) => void;
 }
 
 const NAME = "rasimShipControl";
@@ -260,6 +262,7 @@ export function initShipWindow(opts: ShipWindowOpts): ShipWindow {
     d.body.innerHTML = LAYOUT;
     win = w;
     registerDoc(d);
+    opts.opened?.(w);
     const at = (id: string): Element | null => d.getElementById(id);
     const parentOf = (id: string, sel: string): Element | null => byId(id)?.closest(sel) ?? null;
 
@@ -324,7 +327,7 @@ export function initShipWindow(opts: ShipWindowOpts): ShipWindow {
     w.focus();
   };
 
-  const p3 = (x: number): string => normalizeDeg(x).toFixed(1).padStart(5, "0");
+  const p3 = (x: number): string => fmtBearing(x, 1);
   const put = (id: string, html: string): void => {
     const e = el(id);
     if (e && e.innerHTML !== html) e.innerHTML = html;

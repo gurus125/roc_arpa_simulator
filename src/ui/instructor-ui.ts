@@ -10,7 +10,7 @@ import {
 } from "../train/index";
 import { AppState, rewind } from "./app";
 import { deletePictures, loadPictures } from "./picture-store";
-import { $, download, esc, inputValue, mmss } from "./dom";
+import { $, download, esc, inputValue, mmss, fmtBearing } from "./dom";
 import { FAULT_IDS, Link, StationStatus } from "./link";
 import { resultHtml } from "./train-ui";
 import { ServerStore } from "./server-store";
@@ -130,7 +130,7 @@ export function drawReplay(ctx: CanvasRenderingContext2D, size: number, rec: Ses
   ctx.beginPath();
   ctx.arc(X(now.own.e), Y(now.own.n), 4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillText(`OWN ${String(Math.round(now.own.hdg)).padStart(3, "0")}° ${now.own.spd} kn`, X(now.own.e) + 7, Y(now.own.n) + 3);
+  ctx.fillText(`OWN ${fmtBearing(now.own.hdg, 0)}° ${now.own.spd} kn`, X(now.own.e) + 7, Y(now.own.n) + 3);
   for (const tg of now.tg) {
     ctx.fillStyle = "#ffd24a";
     track(upTo.map((f) => f.tg.find((x) => x.id === tg.id)).filter((x): x is NonNullable<typeof x> => !!x), "#b8963a");
@@ -1041,7 +1041,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       const cv = document.getElementById(`stC_${s.station}`) as HTMLCanvasElement | null;
       if (!tEl || !cv) continue;
       tEl.innerHTML = `<b>${esc(s.students.join(" / ") || s.station)}</b> ${esc(s.batch)}<br>${esc(s.exercise)} &nbsp; ${mmss(s.time)} ${s.running ? "" : "(paused)"}<br>
-        HDG ${String(Math.round(s.hdg)).padStart(3, "0")}° ${s.spd.toFixed(1)} kn (ordered ${String(Math.round(s.ordC)).padStart(3, "0")}° ${s.ordS} kn)<br>
+        HDG ${fmtBearing(s.hdg, 0)}° ${s.spd.toFixed(1)} kn (ordered ${fmtBearing(s.ordC, 0)}° ${s.ordS} kn)<br>
         ${s.tracks} tracked &nbsp; ${esc(s.answered)}${s.alarms.length ? `<br><span class="no">${esc(s.alarms.slice(0, 2).join("; "))}</span>` : ""}`;
       const c = cv.getContext("2d");
       if (!c) continue;
