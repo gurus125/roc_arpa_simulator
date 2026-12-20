@@ -6,6 +6,7 @@ import {
   ARPA_EXERCISES, RADAR_EXERCISES, PLOTTING_EXERCISES, SELF_TEST_EXERCISES, SelfTestRow, selfTestExercise, markingSheetsHtml, examSheetsHtml, DEFAULT_EXAMS, Observation, rankFlags, bookmarks, controlsShare,
   ChecklistItem, parseChecklist, checklistLines, DEBRIEF_STEPS, debriefPack, debriefPackHtml, evidenceHtml, traineeTableHtml, decisionConflicts, traineeConflicts, assessorStats,
   parseTrackText, hasPin, traineeKeys, traineeAttempts, progressHtml, batchMatrix, batchMatrixHtml, lightRecord, recordMark, textMark, classComparison, traineeNames, traineeFileHtml, exerciseSheetHtml, exerciseSheetsHtml, rocSheetHtml, rocLimits, syllabusRefs, MAX_RECORDS, PLACEHOLDER_SCORING, defaultScoring, withLetterhead, SETUP_LIMITS, ScoringConfig, SessionRecord, Store, frameAt, frameInterpolated, REPLAY_SPEEDS, PICTURE_INTERVAL_SEC, PictureFrame, pictureAt, recordsCsv, resultCsv, scenarioFromJson, scenarioToJson,
+  percentShown,
 } from "../train/index";
 import { AppState, rewind } from "./app";
 import { deletePictures, loadPictures } from "./picture-store";
@@ -1673,7 +1674,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
     const keys = traineeKeys(allHistory()).map((k) => ({ value: `${k.batch}\u0001${k.name}`, label: k.batch ? `${k.name} (${k.batch})` : k.name }));
     who.innerHTML = keys.map((k) => `<option value="${esc(k.value)}">${esc(k.label)}</option>`).join("") || '<option value="">no names yet</option>';
     if (keys.some((k) => k.value === cur)) who.value = cur;
-    $("inRecs").innerHTML = st.data.records.map((r) => `<tr><td>${esc(r.startedIso.slice(5, 16).replace("T", " "))}</td><td>${esc(r.students.join(" / "))}</td><td>${esc(r.title)}</td><td>${r.result ? r.result.percent.toFixed(0) : "-"}</td>
+    $("inRecs").innerHTML = st.data.records.map((r) => `<tr><td>${esc(r.startedIso.slice(5, 16).replace("T", " "))}</td><td>${esc(r.students.join(" / "))}</td><td>${esc(r.title)}</td><td>${r.result ? percentShown(r.result.percent) : "-"}</td>
       <td><button data-rec="${esc(r.id)}" data-act="open">Open</button> <button data-rec="${esc(r.id)}" data-act="del">✕</button></td></tr>`).join("") || '<tr><td colspan="5" class="small">No records yet. A record is saved when an exercise is finished.</td></tr>';
   };
 

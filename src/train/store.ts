@@ -239,7 +239,8 @@ export class Store {
   addRecord(r0: SessionRecord): boolean {
     // A display sends a record again when the trainees save their debrief: what the assessor and the instructor
     // added to it at this station (the decision, the observations) stays.
-    const old = this.data.records.find((x) => x.id === r0.id);
+    // Looked for in the archive too: a record sent again after it was archived keeps the assessor's decision.
+    const old = this.history().find((x) => x.id === r0.id);
     const r: SessionRecord = old ? {
       ...r0,
       ...(r0.assessor === undefined && old.assessor ? { assessor: old.assessor } : {}),

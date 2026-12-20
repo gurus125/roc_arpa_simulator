@@ -1,6 +1,6 @@
 import { DEG, Vec2, add, length, normalizeDeg, scale, sub, velocityOf } from "../core/vec";
 import { World } from "./types";
-import { currentVelocity, measuredHeading, ownGroundVelocity, ownWaterVelocity } from "./world";
+import { measuredHeading, ownGroundVelocity, ownWaterVelocity } from "./world";
 
 export type Orientation = "north-up" | "head-up" | "course-up";
 export type Motion = "relative" | "true";
@@ -32,8 +32,10 @@ export interface DisplayState {
  *    across the screen at the speed of the current, as on a real sea-stabilised display. The
  *    display moves own ship by its speed input, so a wrong speed makes them slide as well.
  */
-export function frameShift(w: World, ds: DisplayState, time: number = w.time): Vec2 {
-  return ds.stabilisation === "sea" ? add(scale(currentVelocity(w), time / 3600), ds.inputShift) : { e: 0, n: 0 };
+export function frameShift(w: World, ds: DisplayState): Vec2 {
+  // The current added up over the exercise (World.seaDrift), not today's current times the time: a current that
+  // changes (the instructor, a tidal stream, the diamonds) must not make the picture jump or drift at the wrong rate.
+  return ds.stabilisation === "sea" ? add(w.seaDrift ?? { e: 0, n: 0 }, ds.inputShift) : { e: 0, n: 0 };
 }
 
 /**
@@ -48,12 +50,12 @@ export function stepSpeedInput(w: World, ds: DisplayState, dtSec: number, inputS
   ds.inputShift = add(ds.inputShift, scale(sub(ownWaterVelocity(w), deadReckoning), dtSec / 3600));
 }
 
-export function toRef(w: World, ds: DisplayState, p: Vec2, time: number = w.time): Vec2 {
-  return sub(p, frameShift(w, ds, time));
+export function toRef(w: World, ds: DisplayState, p: Vec2): Vec2 {
+  return sub(p, frameShift(w, ds));
 }
 
-export function fromRef(w: World, ds: DisplayState, p: Vec2, time: number = w.time): Vec2 {
-  return add(p, frameShift(w, ds, time));
+export function fromRef(w: World, ds: DisplayState, p: Vec2): Vec2 {
+  return add(p, frameShift(w, ds));
 }
 
 /** Angle (degrees true) that points to the top of the screen. */

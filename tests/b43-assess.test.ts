@@ -147,8 +147,8 @@ describe("the evidence before the decision", () => {
 
   it("the digest counts what the record holds", () => {
     // 20 of 40 = 50%.
-    expect(evidenceDigest(bad, withPass(70))).toEqual({ percent: 50, passMark: 70, items: 3, right: 2, outcomes: 1, failedOutcomes: ["Passed at a safe distance (closest: Ship B 0.21 NM)"], urgentFlags: 2, otherFlags: 1, obsYes: 1, obsNo: 3 });
-    expect(evidenceDigest(clean, withPass(null))).toEqual({ percent: 100, passMark: null, items: 3, right: 3, outcomes: 1, failedOutcomes: [], urgentFlags: 0, otherFlags: 0, obsYes: 2, obsNo: 0 });
+    expect(evidenceDigest(bad, withPass(70))).toEqual({ percent: 50, exact: 50, passMark: 70, items: 3, right: 2, outcomes: 1, failedOutcomes: ["Passed at a safe distance (closest: Ship B 0.21 NM)"], urgentFlags: 2, otherFlags: 1, obsYes: 1, obsNo: 3 });
+    expect(evidenceDigest(clean, withPass(null))).toEqual({ percent: 100, exact: 100, passMark: null, items: 3, right: 3, outcomes: 1, failedOutcomes: [], urgentFlags: 0, otherFlags: 0, obsYes: 2, obsNo: 0 });
   });
   it("'competent' against a failed outcome, urgent flags, a score below the pass mark and mostly 'no' needs a reason", () => {
     expect(decisionConflicts(bad, "competent", withPass(70))).toEqual([
@@ -516,5 +516,18 @@ describe("older records stay in the files without their replay", () => {
     st.addRecord({ ...full(1), debriefDone: { steps: [true, true, false, false, false], goals: "Plot sooner.", atIso: "2026-11-18T11:00:00.000Z" } });
     st.addRecord(full(1));
     expect(st.data.records[0]!.debriefDone!.goals).toBe("Plot sooner.");
+  });
+});
+
+describe("a score just below the pass mark (0.8.1)", () => {
+  // 139 of 200 = 69.5%: below a pass mark of 70. Shown as 69% (rounded down), never as 70% "reached".
+  const r = rec({ result: { ...result([item("q1", "number", true, 139), item("q2", "number", false, 61)]), score: 139, max: 200, percent: 69.5 } });
+  it("the evidence says not reached and shows 69%", () => {
+    const html = evidenceHtml(r, withPass(70));
+    expect(html).toContain("<b>69%</b>");
+    expect(html).toContain("pass mark 70%: not reached");
+  });
+  it("'competent' needs a reason", () => {
+    expect(decisionConflicts(r, "competent", withPass(70))).toContain("The score, 69%, is below the pass mark of 70%.");
   });
 });

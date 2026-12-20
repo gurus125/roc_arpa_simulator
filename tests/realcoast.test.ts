@@ -60,7 +60,7 @@ describe("the real coastline of the Mumbai approaches", () => {
     expect(SCENARIOS).toContain(MUMBAI_APPROACH);
     const w = createWorld(MUMBAI_APPROACH);
     expect(w.coastSamples.length).toBeGreaterThan(2000);
-    // The scenario's own ships (the buoys, beacons and lights of the area, numbered from 9001, lie where they are charted).
+    // The scenario's own ships (the buoys, beacons and lights of the area, numbered from 20001, lie where they are charted).
     for (const t of w.targets.filter((x) => x.id < SEA_MARK_FIRST_ID)) {
       expect(nearestCoastNm(t.pos)).toBeGreaterThan(1);
       expect(t.pos.e).toBeLessThan(16); // seaward of the harbour entrance

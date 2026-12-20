@@ -1,4 +1,5 @@
 import { traineeResults } from "./assess";
+import { percentShown } from "./session";
 import { SessionRecord, bookmarks, traineeRecords } from "./record";
 
 /**
@@ -39,7 +40,7 @@ export function traineeAttempts(records: SessionRecord[], name: string): Attempt
     const own = t?.decision ? t.decision : "";
     return {
       recId: r.id, date: r.startedIso, exerciseId: r.exerciseId, title: r.title,
-      percent: r.result ? Math.round(r.result.percent) : null,
+      percent: r.result ? percentShown(r.result.percent) : null,
       alone, own: alone || !t ? null : { right: t.right, items: t.items },
       flagsNow: alone ? bookmarks(r).filter((b) => b.flag === 3).length : t?.flagsNow ?? 0,
       decision: own || r.assessor?.decision || "",

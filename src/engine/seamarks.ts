@@ -189,4 +189,6 @@ export function seaMarkEchoes(marks: SeaMark[], firstId: number, onLand: (p: Vec
 }
 
 /** The ids the sea marks' echoes are numbered from (clear of a scenario's own targets). */
-export const SEA_MARK_FIRST_ID = 9001;
+// Clear of the linked own ships' ids (9000 to 9899, engine/traffic.ts): from 9001 they overlapped, and linking a
+// display removed or renamed the sea marks.
+export const SEA_MARK_FIRST_ID = 20001;

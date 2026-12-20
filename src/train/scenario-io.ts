@@ -101,7 +101,7 @@ export const SCENARIO_SCHEMA = {
     depths: { type: "array", items: { type: "object", required: ["name", "points", "depthM"], properties: { name: { type: "string" }, points: { type: "array", items: vec, minItems: 3 }, depthM: { type: "number", minimum: 0 } } } },
     traffic: { enum: ["hold", "rules", "wrong", "careless", "hunting"], description: "How the other ships behave towards own ship: keep their course and speed (default), keep the collision regulations, keep them with one ship getting it wrong, or one ship keeps coming (careless, or hunting as a drill)." },
     trafficShip: { type: "integer", description: "With \"careless\" or \"hunting\": the id of the ship that keeps coming. Left out: the one that would come closest." },
-    seaMarks: { type: "boolean", description: "With \"terrain\": put the area's buoys, beacons and lights standing in the water on the radar (from OpenStreetMap; numbered from 9001)." },
+    seaMarks: { type: "boolean", description: "With \"terrain\": put the area's buoys, beacons and lights standing in the water on the radar (from OpenStreetMap; numbered from 20001)." },
   },
 } as const;
 

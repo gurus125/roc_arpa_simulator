@@ -468,6 +468,7 @@ export function stepWorld(w: World, dtSec: number): void {
       t.pos = add(t.pos, scale(velocityOf({ course: t.course, speed: t.speed }), dtSec / 3600));
     }
   }
+  w.seaDrift = add(w.seaDrift ?? { e: 0, n: 0 }, scale(currentVelocity(w), dtSec / 3600));
   w.time = tNext;
 }
 

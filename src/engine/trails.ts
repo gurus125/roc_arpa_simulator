@@ -30,7 +30,7 @@ export class TrailStore {
         list = [];
         this.dots.set(t.id, list);
       }
-      list.push({ time: w.time, rel: sub(t.pos, w.own.pos), ref: toRef(w, ds, t.pos, w.time) });
+      list.push({ time: w.time, rel: sub(t.pos, w.own.pos), ref: toRef(w, ds, t.pos) });
       while (list.length > 0 && w.time - list[0]!.time > this.maxAge) list.shift();
     }
   }

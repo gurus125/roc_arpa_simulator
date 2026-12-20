@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { fromPolar } from "../src/core/vec";
 import { trialManoeuvre } from "../src/core/trial";
-import { Scenario, World, createWorld, stepWorld } from "../src/engine/index";
+import { RANDOM_TRAFFIC_DEFAULT, SCENARIOS, SEA_MARK_FIRST_ID, Scenario, World, addRandomTraffic, createWorld, isLand, isLinkedShipId, setShipBehaviour, stepTraffic, stepWorld } from "../src/engine/index";
 import { ARPA_PLACEHOLDERS, AlertHistory, ArpaConfig, ArpaSystem } from "../src/arpa/index";
 import { AisSystem } from "../src/ais/index";
+import { fromSnapshot, snapshotOf } from "../src/ui/app";
+import { MAX_RECORDS, Recorder, SessionRecord, Store, applyRemoteShips } from "../src/train/index";
 
 /*
  * Fixes of version 0.8.1. Expected values are worked by hand (shown in the comments), not taken from the
@@ -188,5 +190,95 @@ describe("ARPA ground reference cancelled by the operator (0.8.1)", () => {
     expect(a.settings.stabilisation).toBe("sea");
     expect(a.effectiveStab()).toBe("sea");
     expect(a.alarms.some((x) => x.kind === "groundref")).toBe(false);
+  });
+});
+
+describe("records (0.8.1)", () => {
+  const rec = (id: string, over: Partial<SessionRecord> = {}): SessionRecord => ({
+    id, exerciseId: "arpa-1", title: "ARPA 1", kind: "arpa", students: ["Asha"], batch: "B1", startedIso: "2026-12-01T10:00:00.000Z", simSeconds: 600,
+    names: {}, coasts: [], frames: [], events: [], result: null, summary: [], ...over,
+  });
+  it("two displays starting the same exercise in the same millisecond get different record ids", () => {
+    const { w } = setup({ heading: 0, speed: 12 }, []);
+    const init = { exerciseId: "arpa-1", title: "ARPA 1", kind: "arpa" as const, students: ["A"], batch: "B1" };
+    const ids = new Set(Array.from({ length: 50 }, () => new Recorder(init, w, "2026-12-20T10:00:00.000Z").rec.id));
+    expect(ids.size).toBe(50);
+  });
+  it("a record sent again after it was archived keeps the assessor's decision", () => {
+    const st = new Store(null);
+    st.addRecord(rec("old", { assessor: { decision: "competent", remarks: "", name: "Rao" } }));
+    for (let i = 0; i < MAX_RECORDS; i++) st.addRecord(rec(`n${i}`));
+    expect(st.data.records.some((r) => r.id === "old")).toBe(false); // archived
+    st.addRecord(rec("old")); // the display sends it again, without the decision
+    expect(st.history().find((r) => r.id === "old")!.assessor?.decision).toBe("competent");
+  });
+});
+
+describe("linked own ships and sea marks keep apart (0.8.1)", () => {
+  it("linking a display, or leaving the link, does not remove or rename the area's sea marks", () => {
+    const sc = SCENARIOS.find((s) => s.seaMarks && s.terrain)!;
+    const w = createWorld(sc, 62);
+    const marks = () => w.targets.filter((t) => t.id >= SEA_MARK_FIRST_ID).map((t) => `${t.id} ${t.name}`);
+    const before = marks();
+    expect(before.length).toBeGreaterThan(0);
+    for (const id of w.targets.map((t) => t.id)) expect(isLinkedShipId(id) && id >= SEA_MARK_FIRST_ID).toBe(false);
+    applyRemoteShips(w, [{ station: "PC480", name: "OS Bob", e: 1, n: 1, cog: 0, sog: 10, at: 1000 }], 1000);
+    expect(marks()).toEqual(before);
+    expect(w.targets.some((t) => t.name === "OS Bob" && isLinkedShipId(t.id))).toBe(true);
+    applyRemoteShips(w, [], 1000);
+    expect(marks()).toEqual(before);
+    expect(w.targets.some((t) => t.name === "OS Bob")).toBe(false);
+  });
+});
+
+describe("random traffic in a real area (0.8.1)", () => {
+  it("no ship is put on land", () => {
+    const sc = SCENARIOS.find((s) => s.id === "kutch-approach")!;
+    let ships = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const w = createWorld(sc, 62);
+      const n = addRandomTraffic(w, RANDOM_TRAFFIC_DEFAULT, seed, true);
+      ships += n;
+      for (const t of w.targets.filter((x) => x.kind === "ship")) expect(isLand(w, t.pos)).toBe(false);
+    }
+    expect(ships).toBeGreaterThan(200); // a ship whose every draw is on land is left out; that is rare
+  });
+});
+
+describe("the other ships keep off the land when they act by the rules (0.8.1)", () => {
+  it("meeting end-on with land close to starboard, she slows down instead of turning onto the land", () => {
+    // Own ship 180 at 10 kn; a ship 4 NM south of her steering 000 at 10 kn: end-on, she would alter to starboard
+    // (east). Land from 0.3 NM east of her track: every turn of 30 to 90 degrees reaches it within 10 minutes.
+    const land = { name: "land", closed: true, points: [{ e: 0.3, n: -20 }, { e: 8, n: -20 }, { e: 8, n: 20 }, { e: 0.3, n: 20 }] };
+    const sc: Scenario = { id: "t", name: "t", description: "", own: { heading: 180, speed: 10 }, env: { seaState: 0 }, coasts: [land], targets: [ship(1, { e: 0, n: -4 }, 0, 10)] };
+    const w = createWorld(sc, 62);
+    setShipBehaviour(w, "rules");
+    for (let i = 0; i < 1800; i++) {
+      stepWorld(w, 1);
+      stepTraffic(w, 1);
+      expect(isLand(w, w.targets[0]!.pos)).toBe(false);
+    }
+    expect(w.traffic!.log.some((e) => /slows to 5 kn/.test(e.text))).toBe(true);
+  });
+});
+
+describe("rewind snapshots leave the land out (0.8.1)", () => {
+  it("a snapshot holds no land or coastline; going back puts the present ones back and the ships where they were", () => {
+    const sc = SCENARIOS.find((s) => s.terrain && s.seaMarks)!;
+    const w = createWorld(sc, 62);
+    for (let i = 0; i < 20; i++) stepWorld(w, 0.5);
+    const snap = snapshotOf(w);
+    expect(snap.terrain).toBeUndefined();
+    expect(snap.coasts).toEqual([]);
+    expect(JSON.stringify(snap).length).toBeLessThan(JSON.stringify(w).length / 4);
+    const at = w.targets.map((t) => ({ ...t.pos }));
+    const ownAt = { ...w.own.pos };
+    for (let i = 0; i < 120; i++) stepWorld(w, 0.5);
+    const back = fromSnapshot(snap, w);
+    expect(back.terrain).toBe(w.terrain);
+    expect(back.coasts).toBe(w.coasts);
+    expect(back.edges).toBe(w.edges);
+    expect(back.own.pos).toEqual(ownAt);
+    expect(back.targets.map((t) => t.pos)).toEqual(at);
   });
 });

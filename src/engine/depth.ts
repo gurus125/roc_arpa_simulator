@@ -152,7 +152,17 @@ export function depthContours(g: DepthGrid): ContourSet[] {
   if (hit) return hit;
   const all = CONTOUR_LEVELS_M.map((levelM) => {
     const lines = depthContour(g, levelM);
-    const boxes = lines.map((l): [number, number, number, number] => [Math.min(...l.map((p) => p.e)), Math.min(...l.map((p) => p.n)), Math.max(...l.map((p) => p.e)), Math.max(...l.map((p) => p.n))]);
+    const boxes = lines.map((l): [number, number, number, number] => {
+      // A loop, not Math.min(...l): a long contour would overflow the stack (Safari's limit is about 65,000 arguments).
+      let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+      for (const p of l) {
+        if (p.e < w) w = p.e;
+        if (p.e > e) e = p.e;
+        if (p.n < s) s = p.n;
+        if (p.n > n) n = p.n;
+      }
+      return [w, s, e, n];
+    });
     return { levelM, lines, boxes };
   });
   contourCache.set(g, all);

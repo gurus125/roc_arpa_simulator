@@ -1,4 +1,4 @@
-import { LINKED_SHIP_ID_BASE, Target, World } from "../engine/index";
+import { LINKED_SHIP_ID_BASE, LINKED_SHIP_ID_COUNT, Target, World, isLinkedShipId } from "../engine/index";
 
 /**
  * Linked own-ship stations: every display taking part in the same scenario shows the other
@@ -24,7 +24,7 @@ export const REMOTE_TIMEOUT_MS = 10000;
 /** Stable target id for a station name. */
 export function remoteId(station: string): number {
   let h = 0;
-  for (const c of station) h = (h * 31 + c.charCodeAt(0)) % 900;
+  for (const c of station) h = (h * 31 + c.charCodeAt(0)) % LINKED_SHIP_ID_COUNT;
   return REMOTE_ID_BASE + h;
 }
 
@@ -36,7 +36,7 @@ export function remoteId(station: string): number {
 export function applyRemoteShips(w: World, remotes: RemoteShip[], nowMs: number, speedFactor = 1): { added: number[]; removed: number[] } {
   const live = remotes.filter((r) => nowMs - r.at <= REMOTE_TIMEOUT_MS);
   const ids = new Set(live.map((r) => remoteId(r.station)));
-  const removed = w.targets.filter((t) => t.id >= REMOTE_ID_BASE && !ids.has(t.id)).map((t) => t.id);
+  const removed = w.targets.filter((t) => isLinkedShipId(t.id) && !ids.has(t.id)).map((t) => t.id);
   if (removed.length > 0) w.targets = w.targets.filter((t) => !removed.includes(t.id));
   const added: number[] = [];
   for (const r of live) {
@@ -61,4 +61,4 @@ export function applyRemoteShips(w: World, remotes: RemoteShip[], nowMs: number,
   return { added, removed };
 }
 
-export const isRemote = (t: { id: number }): boolean => t.id >= REMOTE_ID_BASE;
+export const isRemote = (t: { id: number }): boolean => isLinkedShipId(t.id);

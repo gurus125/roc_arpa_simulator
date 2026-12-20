@@ -1,4 +1,4 @@
-import { CourseSpeed, Vec2, angleDiffDeg, bearingOf, courseSpeedOf, length, normalizeDeg, sub, velocityOf } from "../core/vec";
+import { CourseSpeed, Vec2, angleDiffDeg, bearingOf, courseSpeedOf, length, normalizeDeg, roundBearing, sub, velocityOf } from "../core/vec";
 import { CpaResult, computeCpa } from "../core/cpa";
 import { rule19Check } from "../core/colreg";
 import { alongTrack, crossTrackError, distanceToSegment } from "../core/nav";
@@ -238,6 +238,14 @@ export interface ResultItem {
   /** Why the correct answer is right, the rule behind it and the working, for the debrief (when the session has an `explain`). */
   why?: RobotWhy;
 }
+/**
+ * A score as shown: rounded DOWN to a whole percent, so that a score below the pass mark never shows as reaching it
+ * (69.5% shows as 69%, not 70%). Pass or fail is always judged on the exact score.
+ */
+export function percentShown(percent: number): number {
+  return Math.floor(percent + 1e-9);
+}
+
 export interface ExerciseResult {
   exerciseId: string;
   title: string;
@@ -590,8 +598,12 @@ export class ArpaExSession {
       const truth = t.truth(c);
       if (truth === null || !Number.isFinite(value)) return false;
       const err = t.circular ? Math.abs(angleDiffDeg(value, truth)) : Math.abs(value - truth);
-      const shown = t.circular ? normalizeDeg(truth) : truth;
-      this.answers.set(taskId, { text: `${value} ${t.unit}`, correct: `${shown.toFixed(t.unit === "°" || t.unit === "min" ? 0 : 1)} ${t.unit} (±${t.tol(this.cfg)})`, ok: err <= t.tol(this.cfg) + 1e-9, time: w.time, ...(this.controls ? { by: this.controls } : {}), ...this.whyOf(t, c) });
+      // Whole degrees or minutes only where the tolerance is wide enough for the rounding not to matter: with ±1 a
+      // truth of 1.5 shown as "2" would make a marked-wrong 2.6 look right.
+      const tol = t.tol(this.cfg);
+      const dp = (t.unit === "°" || t.unit === "min") && tol >= 2 ? 0 : 1;
+      const shown = (t.circular ? roundBearing(truth, dp) : truth).toFixed(dp);
+      this.answers.set(taskId, { text: `${value} ${t.unit}`, correct: `${shown} ${t.unit} (±${tol})`, ok: err <= t.tol(this.cfg) + 1e-9, time: w.time, ...(this.controls ? { by: this.controls } : {}), ...this.whyOf(t, c) });
       return true;
     }
     if (t.kind === "choice") {

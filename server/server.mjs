@@ -225,10 +225,17 @@ const json = (res, code, value) => {
   res.writeHead(code, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(value));
 };
+/** An error for a page: the full one goes to the server window, the page gets it without the server's folders. */
+function shownError(e) {
+  console.error(e);
+  return String(e?.message ?? e).split(dataDir).join("[data folder]");
+}
 /** The body of a request, or null when it is larger than `limit`. A failure in `done` answers 500 rather than stopping the server. */
 const readBody = (req, res, limit, done) => {
   let body = "";
   let tooBig = false;
+  // A client that drops the connection half-way must not stop the server.
+  req.on("error", () => {});
   req.on("data", (c) => {
     if (tooBig) return;
     body += c;
@@ -241,7 +248,7 @@ const readBody = (req, res, limit, done) => {
     try {
       done(tooBig ? null : body);
     } catch (e) {
-      if (!res.headersSent) json(res, 500, { error: `The server could not do it: ${e?.message ?? e}` });
+      if (!res.headersSent) json(res, 500, { error: `The server could not do it: ${shownError(e)}` });
     }
   });
 };
@@ -375,6 +382,9 @@ function handleAccounts(req, res, url, who, path) {
       user.salt = randomBytes(16).toString("hex");
       user.hash = hashOf(msg.password, user.salt);
       writeUsers(u);
+      // The old password's logins end (all but the one making the change), and its failed attempts are forgotten.
+      for (const [t, s] of sessions) if (s.name === user.name && t !== who.token) sessions.delete(t);
+      for (const k of [...failures.keys()]) if (k.endsWith(`|${user.name.toLowerCase()}`)) failures.delete(k);
       audit(who.name, "change password", user.name, req);
       return json(res, 200, { ok: true });
     }
@@ -410,7 +420,8 @@ export function listBackups() {
     names = [];
   }
   return names
-    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+    // Newest first; "-10" after "-9" for two made in the same second.
+    .sort((a, b) => b.localeCompare(a, "en", { numeric: true }))
     .map((id) => {
       const dir = join(backupsDir(), id);
       const list = readJson(join(dir, "history.json"), []);
@@ -428,7 +439,7 @@ export function listBackups() {
  * the disk allows (a record is replaced, never changed in place, so the link keeps the old one), else copies. Made
  * under another name and renamed at the end, so that a half-made backup never counts.
  */
-function makeBackup(wanted) {
+function makeBackup(wanted, keep = null) {
   // Two in the same second: the second one numbered.
   let name = wanted;
   for (let k = 2; existsSync(join(backupsDir(), name)); k++) name = `${wanted}-${k}`;
@@ -448,9 +459,10 @@ function makeBackup(wanted) {
   renameSync(part, dir);
   // Only so many of each kind are kept.
   const all = listBackups();
-  for (const [kind, keep] of [["daily", ACCOUNT_RULES.keepDailyBackups], ["other", ACCOUNT_RULES.keepOtherBackups]]) {
-    const old = all.filter((b) => (kind === "daily" ? b.kind === "daily" : b.kind !== "daily")).slice(keep);
-    for (const b of old) rmSync(join(backupsDir(), b.id), { recursive: true, force: true });
+  for (const [kind, keepN] of [["daily", ACCOUNT_RULES.keepDailyBackups], ["other", ACCOUNT_RULES.keepOtherBackups]]) {
+    const old = all.filter((b) => (kind === "daily" ? b.kind === "daily" : b.kind !== "daily")).slice(keepN);
+    // Never the backup being restored from (it may be the oldest of its kind).
+    for (const b of old) if (b.id !== keep) rmSync(join(backupsDir(), b.id), { recursive: true, force: true });
   }
   return name;
 }
@@ -468,7 +480,7 @@ export function dailyBackup(now = new Date()) {
 /** Put the records, the list and the class settings back to a backup (after keeping what there is now). */
 function restoreBackup(id) {
   const src = join(backupsDir(), id);
-  makeBackup(`${stamp(new Date())}-before-restore`);
+  makeBackup(`${stamp(new Date())}-before-restore`, id);
   const fresh = join(dataDir, "records.restore");
   rmSync(fresh, { recursive: true, force: true });
   mkdirSync(fresh, { recursive: true });
@@ -670,7 +682,7 @@ export function handle(req, res) {
     try {
       return handleStore(req, res, url);
     } catch (e) {
-      if (!res.headersSent) json(res, 500, { error: `The server could not do it: ${e?.message ?? e}` });
+      if (!res.headersSent) json(res, 500, { error: `The server could not do it: ${shownError(e)}` });
       return;
     }
   }
@@ -686,14 +698,9 @@ export function handle(req, res) {
     return;
   }
   if (req.method === "POST" && url.pathname === "/api/post") {
-    let body = "";
-    let tooBig = false;
-    req.on("data", (c) => {
-      body += c;
-      if (body.length > MAX_BODY) tooBig = true;
-    });
-    req.on("end", () => {
-      if (tooBig) {
+    // readBody stops keeping the body once it passes the limit: a huge message cannot fill the server's memory.
+    readBody(req, res, MAX_BODY, (body) => {
+      if (body === null) {
         res.writeHead(413).end();
         return;
       }

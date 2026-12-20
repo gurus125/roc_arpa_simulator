@@ -1,9 +1,30 @@
-import { ARPA_EXERCISES, ArpaExercise, ExerciseResult, PLOTTING_EXERCISES, RADAR_EXERCISES, RobotWhy, timeLimitMin } from "../train/index";
+import { ARPA_EXERCISES, ArpaExercise, ExerciseResult, PLOTTING_EXERCISES, RADAR_EXERCISES, RobotWhy, percentShown, timeLimitMin } from "../train/index";
 
 /** Every exercise, listed by number. */
 const ALL = [...ARPA_EXERCISES, ...RADAR_EXERCISES, ...PLOTTING_EXERCISES].sort((a, b) => a.number - b.number);
 import { AppState } from "./app";
 import { $, byId, esc, mmss } from "./dom";
+
+/**
+ * The order the options of a choice task are shown in: shuffled once for each exercise session (the value sent is
+ * still the option's own number). Written down, most questions have the right answer first, so "always pick the
+ * first" would otherwise score.
+ */
+const choiceOrders = new WeakMap<object, Map<string, number[]>>();
+function choiceOrder(session: object, taskId: string, n: number): number[] {
+  let m = choiceOrders.get(session);
+  if (!m) choiceOrders.set(session, (m = new Map()));
+  let order = m.get(taskId);
+  if (!order || order.length !== n) {
+    order = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j]!, order[i]!];
+    }
+    m.set(taskId, order);
+  }
+  return order;
+}
 
 export interface TrainUiApi {
   getApp: () => AppState;
@@ -47,7 +68,7 @@ export function resultHtml(r: ExerciseResult, o: { working?: boolean } = {}): st
   const verdict = r.passed === null ? "No pass mark has been set by the instructor." : r.passed ? '<span class="ok">Passed.</span>' : '<span class="no">Not yet passed.</span>';
   return `<p><b>${esc(r.title)}</b> &nbsp; ${mmss(r.simSeconds)} simulated</p>
     <table class="res"><thead><tr><th>Item</th><th>Yours</th><th>Correct</th><th></th><th>Pts</th>${who ? "<th>At the controls</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>
-    <p><b>${r.score} of ${r.max} (${r.percent.toFixed(0)}%)</b>. ${verdict}</p>
+    <p><b>${r.score} of ${r.max} (${percentShown(r.percent)}%)</b>. ${verdict}</p>
     <p class="small">${esc(r.placeholderNote)}</p>
     <h2 style="margin-top:10px">Debrief questions</h2><ol class="steps">${r.debrief.map((d) => `<li>${esc(d)}</li>`).join("")}</ol>`;
 }
@@ -118,7 +139,7 @@ export function initTrainUi(api: TrainUiApi): TrainUi {
         }
         if (t.kind === "choice") {
           return `<div style="margin:8px 0"><label class="small" for="exIn_${t.id}">${esc(t.prompt)}</label>
-            <div class="btns" style="margin-top:2px"><select id="exIn_${t.id}" style="flex:1"><option value="">choose</option>${t.choices.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join("")}</select><button data-ans="${t.id}">Answer</button></div>${st}</div>`;
+            <div class="btns" style="margin-top:2px"><select id="exIn_${t.id}" style="flex:1"><option value="">choose</option>${choiceOrder(s, t.id, t.choices.length).map((i) => `<option value="${i}">${esc(t.choices[i]!)}</option>`).join("")}</select><button data-ans="${t.id}">Answer</button></div>${st}</div>`;
         }
         return `<div style="margin:6px 0" class="small">${t.kind === "action" ? "To do" : "Judged at the end"}: ${esc(t.prompt)} ${st}</div>`;
       })

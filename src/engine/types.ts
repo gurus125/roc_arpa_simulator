@@ -356,6 +356,11 @@ export type Refraction = "standard" | "sub" | "super";
 export interface World {
   /** Simulation time, seconds. */
   time: number;
+  /**
+   * How far the current has carried the water since the start, NM: added up step by step (the current changes with
+   * time and place). A sea-stabilised display's frame moves with it. Missing in older saved worlds: zero.
+   */
+  seaDrift?: Vec2;
   own: OwnShip;
   targets: Target[];
   coasts: Coast[];
@@ -412,7 +417,7 @@ export interface Scenario {
   trafficShip?: number;
   /**
    * With `terrain`: put the area's buoys, beacons and lights that stand in the water (engine/seamarks.ts) on the
-   * radar, as targets numbered from 9001. Left out: only the scenario's own targets.
+   * radar, as targets numbered from 20001. Left out: only the scenario's own targets.
    */
   seaMarks?: boolean;
 }

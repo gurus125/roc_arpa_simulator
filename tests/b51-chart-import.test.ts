@@ -226,3 +226,30 @@ describe("reading S-57 attributes", () => {
     expect(() => readTidalStreams({ format: "roc-arpa-tidal-streams/1", port: "P", source: "S", diamonds: [{ id: "A", lat: 0, lon: 0, hours: [] }] }, { lat: 0, lon: 0 })).toThrow(/13 entries/);
   });
 });
+
+describe("the importer with files other programs write (0.8.1)", () => {
+  const closedSq = [[-30.01, 59.99], [-29.99, 59.99], [-29.99, 60.01], [-30.01, 60.01], [-30.01, 59.99]];
+  const openSq = closedSq.slice(0, -1);
+  const area = (ring: number[][]) => importChartArea({
+    id: "ring", title: "Ring", source: "invented", edition: "none", licence: "none",
+    layers: {
+      LNDARE: [{ properties: {}, geometry: { type: "Polygon", coordinates: [ring.map(([x, y]) => [x! + 0.003, y!])] } }],
+      DEPARE: [{ properties: { DRVAL1: 10, DRVAL2: 20 }, geometry: { type: "Polygon", coordinates: [ring] } }],
+    },
+    origin: { lat: 60, lon: -30 },
+  }).area;
+  it("a ring that does not repeat its first point is read as closed: the same area as the closed ring", () => {
+    expect(JSON.stringify(area(openSq))).toBe(JSON.stringify(area(closedSq)));
+  });
+  it("positions in metres (EPSG:3857) are refused with a plain message, not imported a million degrees away", () => {
+    expect(() => importChartArea({
+      id: "metres", title: "M", source: "invented", edition: "none", licence: "none",
+      layers: { LNDARE: [{ properties: {}, geometry: { type: "Polygon", coordinates: [[[-3339584, 8399737], [-3337358, 8399737], [-3337358, 8404186], [-3339584, 8399737]]] } }] },
+    })).toThrow(/WGS 84/);
+  });
+  it("a land area of 150,000 points imports (no Math.min of every point)", () => {
+    const n = 150_000;
+    const ring = Array.from({ length: n }, (_, i) => [-30 + 0.01 * Math.cos((2 * Math.PI * i) / n), 60 + 0.005 * Math.sin((2 * Math.PI * i) / n)]);
+    expect(() => importChartArea({ id: "big", title: "B", source: "invented", edition: "none", licence: "none", layers: { LNDARE: [{ properties: {}, geometry: { type: "Polygon", coordinates: [ring] } }] }, origin: { lat: 60, lon: -30 } })).not.toThrow();
+  });
+});

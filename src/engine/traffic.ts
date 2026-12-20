@@ -2,6 +2,7 @@ import { Vec2, add, fromPolar, length, normalizeDeg, scale, sub, velocityOf } fr
 import { TARGET_TYPES, targetFromType, targetTypeById } from "./targets";
 import { Target, World } from "./types";
 import { initTargetMotion } from "./world";
+import { isLand } from "./scan";
 
 /**
  * Random traffic for the instructor. The same seed gives the same ships, so an exercise can be repeated and
@@ -44,6 +45,7 @@ export function randomTraffic(
   o: RandomTrafficOptions,
   seed: number,
   firstId: number,
+  onLand: (p: Vec2) => boolean = () => false,
 ): Omit<Target, "nextEvent">[] {
   const rng = seededRandom(seed);
   const types = TARGET_TYPES.filter((t) => !t.fixed && t.speedKn > 0);
@@ -51,36 +53,52 @@ export function randomTraffic(
   const out: Omit<Target, "nextEvent">[] = [];
   const n = Math.max(0, Math.floor(o.count));
   for (let i = 0; i < n; i++) {
-    const type = types[Math.floor(rng() * types.length)]!;
-    const speed = Math.round(type.speedKn * (0.75 + 0.5 * rng()) * 10) / 10;
-    let course = Math.floor(rng() * 360);
-    let rel: Vec2;
-    if (i < o.threats) {
-      // Chosen: the passing distance, the time, and the ship's own course. Her start follows from them.
-      const cpa = o.threatCpaNm * rng();
-      const tcpaH = (o.threatTcpaMin[0] + (o.threatTcpaMin[1] - o.threatTcpaMin[0]) * rng()) / 60;
-      let relVel = sub(velocityOf({ course, speed }), ownVel);
-      if (length(relVel) < 2) {
-        // Nearly own ship's course and speed: she would never close. Turn her round.
-        course = normalizeDeg(course + 180);
-        relVel = sub(velocityOf({ course, speed }), ownVel);
+    // A ship is never put on land: she is drawn again (a few times; then left out).
+    for (let tries = 0; tries < RANDOM_TRAFFIC_TRIES; tries++) {
+      const type = types[Math.floor(rng() * types.length)]!;
+      const speed = Math.round(type.speedKn * (0.75 + 0.5 * rng()) * 10) / 10;
+      let course = Math.floor(rng() * 360);
+      let rel: Vec2;
+      if (i < o.threats) {
+        // Chosen: the passing distance, the time, and the ship's own course. Her start follows from them.
+        const cpa = o.threatCpaNm * rng();
+        const tcpaH = (o.threatTcpaMin[0] + (o.threatTcpaMin[1] - o.threatTcpaMin[0]) * rng()) / 60;
+        let relVel = sub(velocityOf({ course, speed }), ownVel);
+        if (length(relVel) < 2) {
+          // Nearly own ship's course and speed: she would never close. Turn her round.
+          course = normalizeDeg(course + 180);
+          relVel = sub(velocityOf({ course, speed }), ownVel);
+        }
+        const unit = scale(relVel, 1 / length(relVel));
+        const side = rng() < 0.5 ? 1 : -1;
+        rel = add(scale({ e: unit.n * side, n: -unit.e * side }, cpa), scale(relVel, -tcpaH));
+      } else {
+        rel = fromPolar(rng() * 360, o.minNm + (o.maxNm - o.minNm) * Math.sqrt(rng()));
       }
-      const unit = scale(relVel, 1 / length(relVel));
-      const side = rng() < 0.5 ? 1 : -1;
-      rel = add(scale({ e: unit.n * side, n: -unit.e * side }, cpa), scale(relVel, -tcpaH));
-    } else {
-      rel = fromPolar(rng() * 360, o.minNm + (o.maxNm - o.minNm) * Math.sqrt(rng()));
+      if (onLand(add(own.pos, rel))) continue;
+      const id = firstId + out.length;
+      out.push({
+        id, name: `${type.name.split(",")[0]} ${id}`, ...targetFromType(type),
+        pos: add(own.pos, rel), course, speed, events: [],
+      });
+      break;
     }
-    out.push({
-      id: firstId + i, name: `${type.name.split(",")[0]} ${firstId + i}`, ...targetFromType(type),
-      pos: add(own.pos, rel), course, speed, events: [],
-    });
   }
   return out;
 }
 
+/** Draws for one random ship before she is left out because every place drawn was on land. */
+const RANDOM_TRAFFIC_TRIES = 20;
+
 /** In a linked exercise the other displays' own ships are targets with ids from this number up: they come and go with the link. */
 export const LINKED_SHIP_ID_BASE = 9000;
+/** How many ids, from LINKED_SHIP_ID_BASE, are for linked own ships (train/joint.ts remoteId). */
+export const LINKED_SHIP_ID_COUNT = 900;
+
+/** Whether a target is another display's own ship in a linked exercise (not a sea mark or any other target). */
+export function isLinkedShipId(id: number): boolean {
+  return id >= LINKED_SHIP_ID_BASE && id < LINKED_SHIP_ID_BASE + LINKED_SHIP_ID_COUNT;
+}
 
 /** The next free id for a target added by the instructor (below the ids of linked own ships). */
 export function nextTargetId(w: World): number {
@@ -104,7 +122,7 @@ export function addTypedTarget(w: World, o: { name: string; typeId: string; bear
 export function addRandomTraffic(w: World, o: RandomTrafficOptions, seed: number, replace: boolean): number {
   if (replace) w.targets = w.targets.filter((t) => t.id >= LINKED_SHIP_ID_BASE || (t.kind !== "ship" && t.kind !== "small-craft"));
   const first = nextTargetId(w);
-  const ships = randomTraffic({ pos: w.own.pos, course: w.own.heading, speed: w.own.speedThroughWater }, o, seed, first);
+  const ships = randomTraffic({ pos: w.own.pos, course: w.own.heading, speed: w.own.speedThroughWater }, o, seed, first, (p) => isLand(w, p));
   for (const s of ships) {
     const t: Target = { ...s, nextEvent: 0 };
     initTargetMotion(t);

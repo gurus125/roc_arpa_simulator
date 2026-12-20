@@ -1,10 +1,11 @@
 import { classifyEncounter } from "../core/colreg";
 import { computeCpa } from "../core/cpa";
 import { trialManoeuvre } from "../core/trial";
-import { CourseSpeed, angleDiffDeg, bearingOf, courseSpeedOf, length, normalizeDeg, sub, velocityOf } from "../core/vec";
+import { CourseSpeed, add, angleDiffDeg, bearingOf, courseSpeedOf, length, normalizeDeg, scale, sub, velocityOf } from "../core/vec";
 import { Target, World } from "./types";
 import { visibilityNm } from "./visibility";
 import { orderTarget, ownGroundVelocity } from "./world";
+import { isLand } from "./scan";
 
 /**
  * How the other ships behave towards own ship: an instructor's choice, "hold" unless one is made.
@@ -70,6 +71,11 @@ export const TRAFFIC_RULES = {
   lastMomentTcpaMin: 6,
   /** A ship that has acted goes back to her course once own ship is past and at least this far off, NM. */
   resumeNm: 2,
+  /**
+   * A turn is not made when this many minutes of the new track would cross land; with no clear turn she slows to
+   * half speed instead (rule 8(e)). The simulator's own choice, not from a source.
+   */
+  landLookMin: 10,
   /** How fast a ship without a catalogue type comes round, degrees a second. */
   simpleTurnDegPerSec: 0.5,
   /** How far the ship that gets it wrong turns to port, degrees. */
@@ -124,20 +130,35 @@ const headingOf = (t: Target): number => (t.motion ? t.motion.heading : t.course
 const speedOf = (t: Target): number => (t.motion ? t.motion.orderedSpeed : t.speed);
 const pad3 = (x: number): string => String(Math.round(normalizeDeg(x)) % 360).padStart(3, "0");
 
-/** The smallest turn to starboard, in 10° steps from `from`, that makes own ship pass the target at `nm` or more. */
-function starboardTurnFor(w: World, t: Target, from: number, nm: number): number {
+/** Whether the ship's track on `course` crosses land within TRAFFIC_RULES.landLookMin minutes. */
+function landAhead(w: World, t: Target, course: number): boolean {
+  const v = velocityOf({ course, speed: Math.max(t.speed, speedOf(t)) });
+  const steps = 20;
+  for (let i = 1; i <= steps; i++) if (isLand(w, add(t.pos, scale(v, (TRAFFIC_RULES.landLookMin / 60) * (i / steps))))) return true;
+  return false;
+}
+
+/**
+ * The smallest turn to starboard, in 10° steps from `from`, that makes own ship pass the target at `nm` or more,
+ * leaving out turns that would take her onto land. With no such turn, the largest turn clear of land; with none at
+ * all, null (she slows down instead).
+ */
+function starboardTurnFor(w: World, t: Target, from: number, nm: number): number | null {
   const rel = sub(w.own.pos, t.pos);
   const own: CourseSpeed = { course: t.course, speed: t.speed };
   const other = courseSpeedOf(ownGroundVelocity(w));
+  let clear: number | null = null;
   for (let k = from; k <= 90; k += 10) {
+    if (landAhead(w, t, normalizeDeg(t.course + k))) continue;
+    clear = k;
     const r = trialManoeuvre(rel, own, other, { course: normalizeDeg(t.course + k), speed: t.speed, delayMinutes: 0 });
     if (r.cpa >= nm) return k;
   }
-  return 90;
+  return clear;
 }
 
 /** What the ship should do now, if anything: a turn (+ starboard) and the reason, in words. */
-function decide(w: World, t: Target): { turn: number; why: string } | null {
+function decide(w: World, t: Target): { turn: number | null; why: string } | null {
   const R = TRAFFIC_RULES;
   const rel = sub(w.own.pos, t.pos);
   const ownV = ownGroundVelocity(w);
@@ -152,10 +173,10 @@ function decide(w: World, t: Target): { turn: number; why: string } | null {
     if (hint.ownRole === "give-way") {
       return { turn: starboardTurnFor(w, t, 20, R.clearNm), why: hint.situation === "overtaking" ? "she is overtaking own ship and keeps out of the way (rule 13)" : "own ship is on her starboard side: she gives way (rules 15 and 16)" };
     }
-    if (hint.ownRole === "both-give-way") return { turn: Math.max(30, starboardTurnFor(w, t, 30, R.clearNm)), why: "meeting end-on: she alters to starboard (rule 14)" };
+    if (hint.ownRole === "both-give-way") return { turn: starboardTurnFor(w, t, 30, R.clearNm), why: "meeting end-on: she alters to starboard (rule 14)" };
     // Stand-on: she keeps her course and speed until own ship is about to come too close without having acted.
     if (c.cpa < R.standOnCpaNm && c.tcpaMinutes < R.lastMomentTcpaMin) {
-      return { turn: Math.max(40, starboardTurnFor(w, t, 40, R.clearNm)), why: "the give-way ship (own ship) has not acted and they are coming too close: she acts herself, to starboard (rule 17(a)(ii), (b) and (c))" };
+      return { turn: starboardTurnFor(w, t, 40, R.clearNm), why: "the give-way ship (own ship) has not acted and they are coming too close: she acts herself, to starboard (rule 17(a)(ii), (b) and (c))" };
     }
     return null;
   }
@@ -177,6 +198,11 @@ function steerSimple(t: Target, st: ShipReaction, dtSec: number): void {
 function order(t: Target, st: ShipReaction, course: number): void {
   if (t.motion) orderTarget(t, { course });
   else st.steer = normalizeDeg(course);
+}
+
+function orderSpeed(t: Target, speed: number): void {
+  if (t.motion) orderTarget(t, { speed });
+  else t.speed = speed;
 }
 
 /** When the ship that keeps coming first came back towards own ship (simulation time, s), or null. */
@@ -274,6 +300,7 @@ export function stepTraffic(w: World, dtSec: number): void {
       const c = computeCpa(rel, sub(ownGroundVelocity(w), velocityOf({ course: t.course, speed: t.speed })));
       if ((c.tcpaMinutes ?? 0) <= 0 && length(rel) >= R.resumeNm) {
         order(t, st, st.course);
+        if (speedOf(t) !== st.speed) orderSpeed(t, st.speed);
         st.phase = "watch";
         tr.log.push({ t: w.time, id: t.id, text: `${t.name} is past and clear: back to ${pad3(st.course)}°.` });
       }
@@ -289,6 +316,13 @@ export function stepTraffic(w: World, dtSec: number): void {
       const to = normalizeDeg(st.course - R.wrongTurnDeg);
       order(t, st, to);
       tr.log.push({ t: w.time, id: t.id, text: `${t.name} alters ${R.wrongTurnDeg}° to PORT, to ${pad3(to)}° (the mistake set by the instructor; she should have: ${d.why}).` });
+      continue;
+    }
+    if (d.turn === null) {
+      // Every turn to starboard would take her onto land: she takes way off instead.
+      const slow = Math.round(st.speed * 5) / 10;
+      orderSpeed(t, slow);
+      tr.log.push({ t: w.time, id: t.id, text: `${t.name} slows to ${slow} kn, holding her course: a turn to starboard would take her onto land (rule 8(e); ${d.why}).` });
       continue;
     }
     const to = normalizeDeg(st.course + d.turn);

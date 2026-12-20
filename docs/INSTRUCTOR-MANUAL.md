@@ -733,7 +733,7 @@ them again from the files its first lines name. The buoys, beacons, lights, rock
 those mapped in OpenStreetMap (none are mapped in the Gulf of Kutch); `scripts/make-seamarks.mjs`
 makes them again from an export of overpass-turbo, with the query in its first lines. In the four
 area scenarios (`"seaMarks": true` in a scenario file) the buoys, beacons and lights standing in the
-water give echoes, numbered from 9001, and a racon on a light ashore answers; the marked exercises
+water give echoes, numbered from 20001, and a racon on a light ashore answers; the marked exercises
 23 to 26 leave them out, so that their marking is unchanged. "Area map over the picture" (under
 PI / MAP) draws the contours and the marks. The depths are never used to ground the ship.
 

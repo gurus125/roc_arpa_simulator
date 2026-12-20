@@ -124,7 +124,7 @@ describe("display frames", () => {
     ds.stabilisation = "sea";
     recentreTrueMotion(w, ds);
     const buoy = { e: 0, n: 5 };
-    w.time = 1800; // 30 minutes
+    for (let i = 0; i < 3600; i++) stepWorld(w, 0.5); // 30 minutes
     expect(frameShift(w, ds).e).toBeCloseTo(1, 9);
     const d = worldToDisplayNm(w, ds, buoy);
     expect(d.x).toBeCloseTo(-1, 9);
@@ -133,6 +133,20 @@ describe("display frames", () => {
     const g = worldToDisplayNm(w, ds, buoy);
     expect(g.x).toBeCloseTo(0, 9);
     expect(toRef(w, ds, buoy).e).toBeCloseTo(0, 9);
+  });
+  it("a current set during the exercise moves the frame from then on, with no jump (0.8.1)", () => {
+    // No current for an hour; then 2 kn setting east. Hand: the frame has moved 0 NM at the change and
+    // 2 kn x 0.5 h = 1 NM east half an hour later (not 2 kn x 1.5 h = 3 NM).
+    const w = createWorld({ ...COASTAL, env: { current: { set: 90, drift: 0 } } });
+    const ds = newDisplayState(w);
+    ds.motion = "true";
+    ds.stabilisation = "sea";
+    for (let i = 0; i < 7200; i++) stepWorld(w, 0.5);
+    w.env.current = { set: 90, drift: 2 };
+    expect(frameShift(w, ds).e).toBeCloseTo(0, 9);
+    for (let i = 0; i < 3600; i++) stepWorld(w, 0.5);
+    expect(frameShift(w, ds).e).toBeCloseTo(1, 9);
+    expect(frameShift(w, ds).n).toBeCloseTo(0, 9);
   });
   it("true motion resets the picture when own ship nears the edge", () => {
     const w = createWorld({ ...OPEN_SEA, own: { heading: 90, speed: 12 } });

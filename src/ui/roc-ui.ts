@@ -265,10 +265,16 @@ export function initRocUi(api: RocUiApi): RocUi {
     const app = api.getApp();
     const s = app.roc;
     if (!s) return;
-    const student = val("ansSet").trim() === "" || val("ansDrift").trim() === "" ? null : { set: Number(val("ansSet")), drift: Number(val("ansDrift")) };
+    // As for the plot: no answer, no check. Otherwise the true set and drift would be shown before the trainee had
+    // answered, and the answer then typed in would be marked as the first.
+    if (val("ansSet").trim() === "" || val("ansDrift").trim() === "") {
+      setResult('<p class="wn">Fill in the set and the drift first.</p>');
+      return;
+    }
+    const student = { set: Number(val("ansSet")), drift: Number(val("ansDrift")) };
     const rep = evaluateSetDrift(s.observations, s.charted, app.world.env.current, student, s.limits);
     lastReport = { setDrift: rep, answer: student };
-    const first = rep.valid && !!student && !marked.setDrift;
+    const first = rep.valid && !marked.setDrift;
     if (first) marked.setDrift = { report: rep, answer: student, by: app.ctlName };
     if (!rep.valid) {
       setResult((rep.fix1 ? fixHtml(rep.fix1) : "") + (rep.fix2 ? fixHtml(rep.fix2) : "") + msgList(rep.messages));

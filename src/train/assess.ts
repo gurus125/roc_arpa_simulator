@@ -2,7 +2,7 @@ import { World } from "../engine/index";
 import { ArpaSystem } from "../arpa/index";
 import { DEFAULT_OBSERVATION_ITEMS, SyllabusRefs } from "./marking";
 import { RecordEvent, SessionRecord, bookmarks, controlsShare, traineeRecords } from "./record";
-import { ArpaExSession, ArpaExercise, ScoringConfig, TaskCriterion, distanceToLandNm, taskCriteria, timeLimitMin, truthCpa } from "./session";
+import { ArpaExSession, ArpaExercise, ScoringConfig, TaskCriterion, distanceToLandNm, percentShown, taskCriteria, timeLimitMin, truthCpa } from "./session";
 
 /**
  * Assessment that does not rest on one instructor's memory and opinion: the evidence the simulator has is put
@@ -193,7 +193,7 @@ export function traineeFileHtml(records: SessionRecord[], name: string, progress
   const rows = mine.map((r) => {
     const t = traineeResults(r).find((x) => x.name === name)!;
     const alone = r.students.length === 1;
-    const group = r.result ? `${Math.round(r.result.percent)}%` : "report";
+    const group = r.result ? `${percentShown(r.result.percent)}%` : "report";
     const own = alone ? "(worked alone)" : t.items > 0 ? `${t.right} of ${t.items} right, ${t.points} of ${t.max} points` : "nothing answered at the controls";
     const decision = alone ? DECISION[r.assessor?.decision ?? ""] : DECISION[t.decision] !== "-" ? DECISION[t.decision] : `${DECISION[r.assessor?.decision ?? ""]} (group)`;
     return `<tr><td>${esc(r.startedIso.slice(0, 10))}</td><td>${esc(r.title)}${r.exam ? `<br><span class="s">${esc(r.exam.name)}, part ${r.exam.part} of ${r.exam.of}</span>` : ""}</td><td>${esc(r.students.filter((n) => n !== name).join(", ") || "-")}</td>` +
@@ -212,7 +212,9 @@ ${rows || '<tr><td colspan="9">No recorded exercise.</td></tr>'}</table>${progre
 // ---------------------------------------------------------------- the evidence before the decision
 
 export interface Digest {
+  /** The score as shown (percentShown), and the exact score that is compared with the pass mark. */
   percent: number | null;
+  exact: number | null;
   passMark: number | null;
   /** Marked items, and how many were right. */
   items: number;
@@ -230,7 +232,8 @@ export interface Digest {
 export function evidenceDigest(rec: SessionRecord, cfg: ScoringConfig): Digest {
   const marks = bookmarks(rec);
   return {
-    percent: rec.result ? Math.round(rec.result.percent) : null,
+    percent: rec.result ? percentShown(rec.result.percent) : null,
+    exact: rec.result ? rec.result.percent : null,
     passMark: rec.criteria ? rec.criteria.passPercent : cfg.passPercent,
     items: rec.result?.items.length ?? 0,
     right: rec.result?.items.filter((i) => i.ok).length ?? 0,
@@ -247,7 +250,7 @@ export function evidenceDigest(rec: SessionRecord, cfg: ScoringConfig): Digest {
 export function evidenceHtml(rec: SessionRecord, cfg: ScoringConfig, criteriaOpen = false): string {
   const d = evidenceDigest(rec, cfg);
   const lines: string[] = [];
-  if (d.percent !== null) lines.push(`Score: <b>${d.percent}%</b>, ${d.right} of ${d.items} marked items right${d.passMark === null ? " (no pass mark has been set)" : ` (pass mark ${d.passMark}%: ${d.percent >= d.passMark ? "reached" : "not reached"})`}.`);
+  if (d.percent !== null) lines.push(`Score: <b>${d.percent}%</b>, ${d.right} of ${d.items} marked items right${d.passMark === null ? " (no pass mark has been set)" : ` (pass mark ${d.passMark}%: ${d.exact! >= d.passMark ? "reached" : "not reached"})`}.`);
   else lines.push("This exercise gave a report and no points.");
   if (rec.result) lines.push(d.outcomes === 0 ? "This exercise has no item judged from what happened (no safety outcome)." : d.failedOutcomes.length === 0 ? `Every safety outcome was met (${d.outcomes}).` : `Safety outcomes not met: <b>${d.failedOutcomes.map(esc).join("; ")}</b>.`);
   lines.push(d.urgentFlags + d.otherFlags === 0 ? "Nothing was flagged during the exercise." : `Flagged during the exercise: <b>${d.urgentFlags}</b> needing attention at once, ${d.otherFlags} soon.`);
@@ -269,12 +272,12 @@ export function decisionConflicts(rec: SessionRecord, decision: "" | "competent"
   if (decision === "competent") {
     for (const f of d.failedOutcomes) out.push(`A safety outcome was not met: ${f}.`);
     if (d.urgentFlags > 0) out.push(`${d.urgentFlags} moment${d.urgentFlags === 1 ? " was" : "s were"} flagged as needing attention at once.`);
-    if (d.percent !== null && d.passMark !== null && d.percent < d.passMark) out.push(`The score, ${d.percent}%, is below the pass mark of ${d.passMark}%.`);
+    if (d.exact !== null && d.passMark !== null && d.exact < d.passMark) out.push(`The score, ${d.percent}%, is below the pass mark of ${d.passMark}%.`);
     // With no pass mark set, fewer than half of the marked items right is still worth a written reason.
     if (d.passMark === null && d.items > 0 && d.right * 2 < d.items) out.push(`No pass mark is set, and ${d.right} of the ${d.items} marked items were right.`);
     if (d.obsNo > d.obsYes) out.push(`The instructor's observations are ${d.obsNo} "no" against ${d.obsYes} "yes".`);
   } else if (decision === "not-yet") {
-    const scoreOk = d.percent === null || (d.passMark !== null ? d.percent >= d.passMark : d.right === d.items);
+    const scoreOk = d.exact === null || (d.passMark !== null ? d.exact >= d.passMark : d.right === d.items);
     const clean = d.failedOutcomes.length === 0 && d.urgentFlags === 0 && d.obsNo === 0 && scoreOk;
     if (clean && (rec.result || d.obsYes > 0)) out.push(`Nothing in the record is against the trainees: ${d.outcomes > 0 ? "every safety outcome was met, " : ""}nothing was flagged as urgent, no observation is "no"` +
       (d.percent !== null ? (d.passMark !== null ? ` and the score, ${d.percent}%, reaches the pass mark` : ` and all ${d.items} marked items were right`) : "") + ".");
@@ -350,7 +353,7 @@ export function debriefPack(rec: SessionRecord): DebriefPack {
   // Many alerts make a long list: the flags and the instructor's acts are all kept, the alerts thinned to the first twelve.
   let alerts = 0;
   const kept = timeline.filter((x) => x.kind !== "alert" || ++alerts <= 12);
-  kept.push({ t: Math.round(rec.simSeconds), text: rec.result ? `Finished: ${Math.round(rec.result.percent)}%` : "Finished", kind: "end" });
+  kept.push({ t: Math.round(rec.simSeconds), text: rec.result ? `Finished: ${percentShown(rec.result.percent)}%` : "Finished", kind: "end" });
 
   const items = rec.result?.items ?? [];
   const well = items.filter((i) => i.ok).map((i) => i.label);
@@ -419,7 +422,7 @@ export function classComparison(records: SessionRecord[], exerciseId: string): C
   return traineeRecords(records).filter((r) => r.exerciseId === exerciseId).map((r) => {
     const marks = bookmarks(r);
     return {
-      recId: r.id, who: r.students.join(" / ") || "no names", date: r.startedIso.slice(0, 10), percent: r.result ? Math.round(r.result.percent) : null, minutes: Math.round(r.simSeconds / 60),
+      recId: r.id, who: r.students.join(" / ") || "no names", date: r.startedIso.slice(0, 10), percent: r.result ? percentShown(r.result.percent) : null, minutes: Math.round(r.simSeconds / 60),
       actedAt: r.progress?.actedAt ?? null, closest: r.progress?.closest ?? null, flagsNow: marks.filter((m) => m.flag === 3).length, flagsSoon: marks.filter((m) => m.flag === 2).length,
     };
   }).sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1) || a.flagsNow - b.flagsNow);

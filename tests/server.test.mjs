@@ -301,6 +301,37 @@ describe("backups, export and import", () => {
     });
   });
 
+  it("restores the oldest backup even when the backup made first pushes it past the number kept (0.8.1)", async () => {
+    resetLogins();
+    await withServer(async (base) => {
+      await put(base, "r1", "10");
+      const made = [];
+      for (let i = 0; i < ACCOUNT_RULES.keepOtherBackups; i++) made.push((await (await fetch(`${base}/api/store/backups`, { method: "POST", headers: h() })).json()).id);
+      await fetch(`${base}/api/store/record?id=r1`, { method: "DELETE", headers: h() });
+      const oldest = listBackups().filter((b) => b.kind !== "daily").at(-1).id;
+      expect(oldest).toBe(made[0]);
+      const r = await fetch(`${base}/api/store/backups/restore`, { method: "POST", headers: h(), body: JSON.stringify({ id: oldest }) });
+      expect(r.status).toBe(200);
+      expect(await ids(base)).toEqual(["r1"]);
+    });
+  });
+
+  it("a changed password ends the account's other logins (0.8.1)", async () => {
+    resetLogins();
+    const call = (base, path, { method = "GET", body, key, token } = {}) =>
+      fetch(`${base}${path}`, { method, headers: { ...(key ? { "x-station-key": key } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const login = async (base, name, password) => (await call(base, "/api/login", { method: "POST", body: { name, password } })).json();
+    await withServer(async (base) => {
+      const key = stationKey();
+      expect((await call(base, "/api/store/users", { method: "POST", key, body: { name: "Rao", role: "admin", password: "longenough" } })).status).toBe(200);
+      const a = await login(base, "Rao", "longenough");
+      const b = await login(base, "Rao", "longenough");
+      expect((await call(base, "/api/store/users/password", { method: "POST", token: a.token, body: { name: "Rao", password: "a-new-one-9" } })).status).toBe(200);
+      expect((await call(base, "/api/store/info", { token: b.token })).status).toBe(401);
+      expect((await call(base, "/api/store/info", { token: a.token })).status).toBe(200);
+    });
+  });
+
   it("exports everything to one file, and an import adds only what the other server lacks", async () => {
     resetLogins();
     let file = "";
@@ -397,6 +428,21 @@ describe("institute profile on the classroom server", () => {
       expect(withInstitute(page)).toBe(page);
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("classroom server relay: a message larger than the limit (0.8.1)", () => {
+  it("is refused with 413 without keeping it, and the relay goes on working", async () => {
+    const srv = createServer(handle);
+    await new Promise((r) => srv.listen(0, r));
+    const base = `http://127.0.0.1:${srv.address().port}`;
+    try {
+      const big = "x".repeat(3 * 1024 * 1024);
+      expect((await fetch(`${base}/api/post`, { method: "POST", body: big })).status).toBe(413);
+      expect((await fetch(`${base}/api/post`, { method: "POST", body: JSON.stringify({ kind: "status", n: 1 }) })).status).toBe(200);
+    } finally {
+      srv.close();
     }
   });
 });

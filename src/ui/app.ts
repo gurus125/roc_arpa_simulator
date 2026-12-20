@@ -141,12 +141,31 @@ export const SNAPSHOT_INTERVAL_SEC = 60;
  * back to how they were; the ARPA starts empty, as after standby, so targets must be re-acquired.
  * Returns the simulation time restored, or null when there is nothing that far back.
  */
+/**
+ * A copy of the world to go back to, without what does not change during an exercise (the land, coastline and its
+ * radar samples): those are megabytes in a real area, and copying them every minute cost memory and a pause.
+ */
+export function snapshotOf(w: World): World {
+  const { terrain: _t, coasts: _c, edges: _e, coastSamples: _s, ...rest } = w;
+  return { ...structuredClone(rest), coasts: [], edges: [], coastSamples: [] };
+}
+
+/** The world as it was at a snapshot, with the fixed land and coastline of the world now put back (shared, not copied). */
+export function fromSnapshot(snap: World, now: World): World {
+  const w = structuredClone(snap);
+  w.coasts = now.coasts;
+  w.edges = now.edges;
+  w.coastSamples = now.coastSamples;
+  if (now.terrain) w.terrain = now.terrain;
+  return w;
+}
+
 export function rewind(app: AppState, seconds: number): number | null {
   if (app.roc) return null;
   const want = app.world.time - seconds;
   const snap = [...app.snapshots].reverse().find((s) => s.time <= want) ?? app.snapshots[0];
   if (!snap || snap.time >= app.world.time) return null;
-  app.world = structuredClone(snap.world);
+  app.world = fromSnapshot(snap.world, app.world);
   app.snapshots = app.snapshots.filter((s) => s.time <= snap.time);
   emptyTrackers(app);
   app.arpaEx?.rewindTo(snap.time);
@@ -340,7 +359,7 @@ export function advance(app: AppState, wallDt: number, rng: () => number = Math.
       app.ais.step(w);
       const lastSnap = app.snapshots[app.snapshots.length - 1];
       if (!app.roc && (!lastSnap || w.time - lastSnap.time >= SNAPSHOT_INTERVAL_SEC)) {
-        app.snapshots.push({ time: w.time, world: structuredClone(w) });
+        app.snapshots.push({ time: w.time, world: snapshotOf(w) });
         if (app.snapshots.length > 40) app.snapshots.shift();
       }
       if (app.route.length >= 2) app.routeLeg = advanceLeg(app.route, w.own.pos, Math.min(app.routeLeg, app.route.length - 2), 0);

@@ -98,7 +98,9 @@ export class Recorder {
   constructor(init: Pick<SessionRecord, "exerciseId" | "title" | "kind" | "students" | "batch">, w: World, nowIso: string) {
     this.rec = {
       ...init,
-      id: `${nowIso}-${init.exerciseId}`,
+      // The time alone is not enough: displays started by one class command can begin in the same millisecond, and
+      // a record with the same id would replace the other's. A few random characters keep them apart.
+      id: `${nowIso}-${init.exerciseId}-${Math.random().toString(36).slice(2, 8).padEnd(6, "0")}`,
       startedIso: nowIso,
       build: buildLabel(),
       simSeconds: 0,

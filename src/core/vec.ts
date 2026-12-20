@@ -27,6 +27,16 @@ export function normalizeDeg(deg: number): number {
   return r < 0 ? r + 360 : r === 360 ? 0 : r;
 }
 
+/**
+ * A bearing or heading rounded to `decimals` places for display, in [0, 360): rounded first and then wrapped, so
+ * that 359.97 shows as 000.0 (not 360.0) and -0.04 as 000.0 (not -0.0).
+ */
+export function roundBearing(deg: number, decimals = 0): number {
+  const k = 10 ** decimals;
+  const r = normalizeDeg(Math.round(normalizeDeg(deg) * k) / k);
+  return r === 0 ? 0 : r; // never -0
+}
+
 /** Smallest signed difference a - b in degrees, in (-180, 180]. */
 export function angleDiffDeg(a: number, b: number): number {
   let d = normalizeDeg(a) - normalizeDeg(b);

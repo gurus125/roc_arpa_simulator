@@ -227,13 +227,28 @@ type LonLat = [number, number, number?];
 
 const isLonLat = (p: unknown): p is LonLat => Array.isArray(p) && p.length >= 2 && typeof p[0] === "number" && typeof p[1] === "number" && Number.isFinite(p[0]) && Number.isFinite(p[1]);
 
-/** The polygons of a geometry, each as its rings (outer first) of [lon, lat]; empty for other geometries. */
+/**
+ * The polygons of a geometry, each as its rings (outer first) of [lon, lat], every ring closed (its first point
+ * repeated at the end, as GeoJSON requires but not every program writes); empty for other geometries.
+ */
 function polygonsOf(g: GeoFeature["geometry"]): LonLat[][][] {
   if (!g) return [];
   const ok = (poly: unknown): poly is LonLat[][] => Array.isArray(poly) && poly.every((r) => Array.isArray(r) && r.length >= 3 && r.every(isLonLat));
-  if (g.type === "Polygon" && ok(g.coordinates)) return [g.coordinates];
-  if (g.type === "MultiPolygon" && Array.isArray(g.coordinates)) return g.coordinates.filter(ok);
-  return [];
+  const closed = (r: LonLat[]): LonLat[] => (r[0]![0] === r[r.length - 1]![0] && r[0]![1] === r[r.length - 1]![1] ? r : [...r, r[0]!]);
+  const polys = g.type === "Polygon" && ok(g.coordinates) ? [g.coordinates] : g.type === "MultiPolygon" && Array.isArray(g.coordinates) ? g.coordinates.filter(ok) : [];
+  return polys.map((poly) => poly.map(closed));
+}
+
+/** The smallest box round some frame positions, without spreading them into Math.min (too many points overflow the stack). */
+function boundsOf(pts: Vec2[]): { w: number; e: number; s: number; n: number } {
+  let w = Infinity, e = -Infinity, s = Infinity, n = -Infinity;
+  for (const p of pts) {
+    if (p.e < w) w = p.e;
+    if (p.e > e) e = p.e;
+    if (p.n < s) s = p.n;
+    if (p.n > n) n = p.n;
+  }
+  return { w, e, s, n };
 }
 
 /** The lines of a geometry, each a list of [lon, lat]; empty for other geometries. */
@@ -369,18 +384,25 @@ export function importChartArea(input: ChartImportInput): ChartImportResult {
   const skip = (k: string, n = 1): void => void (ignored[k] = (ignored[k] ?? 0) + n);
   for (const [k, v] of Object.entries(layers)) if (!(S57_READ as readonly string[]).includes(k)) skip(k, v.length);
 
-  // The box: as given, else every position in the layers that are read.
+  // Every position in the layers that are read: they must be longitude and latitude in degrees. The box is as
+  // given, else round all of them.
+  let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
+  let outOfRange: LonLat | null = null;
+  const see = (p: LonLat): void => {
+    if (Math.abs(p[0]) > 180 || Math.abs(p[1]) > 90) outOfRange ??= p;
+    s = Math.min(s, p[1]); n = Math.max(n, p[1]); w = Math.min(w, p[0]); e = Math.max(e, p[0]);
+  };
+  for (const k of S57_READ) for (const f of layer(k)) {
+    for (const p of pointsOf(f.geometry)) see(p);
+    for (const l of linesOf(f.geometry)) l.forEach(see);
+    for (const poly of polygonsOf(f.geometry)) poly.forEach((r) => r.forEach(see));
+  }
+  if (outOfRange) {
+    const [lon, lat] = outOfRange as LonLat;
+    throw new Error(`A position is not longitude and latitude in degrees (${lon}, ${lat}). Export the chart in WGS 84 (EPSG:4326), not in metres (for example EPSG:3857).`);
+  }
   let box = input.box;
   if (!box) {
-    let s = 90, n = -90, w = 180, e = -180;
-    const see = (p: LonLat): void => {
-      s = Math.min(s, p[1]); n = Math.max(n, p[1]); w = Math.min(w, p[0]); e = Math.max(e, p[0]);
-    };
-    for (const k of S57_READ) for (const f of layer(k)) {
-      for (const p of pointsOf(f.geometry)) see(p);
-      for (const l of linesOf(f.geometry)) l.forEach(see);
-      for (const poly of polygonsOf(f.geometry)) poly.forEach((r) => r.forEach(see));
-    }
     if (s > n) throw new Error("No positions in the layers that are read: nothing to import.");
     box = { south: s, north: n, west: w, east: e };
   }
@@ -398,8 +420,7 @@ export function importChartArea(input: ChartImportInput): ChartImportResult {
       else use(k);
       return polys.map((poly) => {
         const rings = poly.map((r) => r.map(at));
-        const all = rings.flat();
-        return { rings, w: Math.min(...all.map((p) => p.e)), e: Math.max(...all.map((p) => p.e)), s: Math.min(...all.map((p) => p.n)), n: Math.max(...all.map((p) => p.n)), props: f.properties ?? {} };
+        return { rings, ...boundsOf(rings.flat()), props: f.properties ?? {} };
       });
     });
 

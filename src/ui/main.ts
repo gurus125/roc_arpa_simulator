@@ -6,7 +6,7 @@ import { StationUi, initStationUi } from "./station-ui";
 import { fromPolar, normalizeDeg, rotateVec, sub } from "../core/vec";
 import { aisFilterLabel } from "../ais/index";
 import { HARD_OVER_SECONDS, SHIP_TYPES, TELEGRAPH, shipTypeById } from "../core/shipmodel";
-import { BAND_DATA, BEHAVIOUR_LABELS, ShipBehaviour, setShipBehaviour, currentVelocity, pulseFor, prfChoices, addTypedTarget, addRandomTraffic, RANDOM_TRAFFIC_DEFAULT, RADAR_RANGES, SCENARIOS, Scenario, orderTarget, setTargetRoute, clearTargetRoute, setShipModel, autoRainFtc, autoSeaStc, displayNmToWorld, worldToDisplayNm, measuredHeading, ownCogSog, tuningFactor, radarPower, radarTransmitting, visibilityNm, MAX_VISIBILITY_NM, setRadarTransmit, switchRadarOff, switchRadarOn, letGoAnchor, weighAnchor, ANCHOR_MAX_SOG_KN, depthAt, waterDepthAt, tideHeightNow, tideClockH, echoSounderText, SEA_MARK_FIRST_ID, depthGridById, depthContours } from "../engine/index";
+import { BAND_DATA, BEHAVIOUR_LABELS, ShipBehaviour, setShipBehaviour, currentVelocity, pulseFor, prfChoices, addTypedTarget, addRandomTraffic, RANDOM_TRAFFIC_DEFAULT, RADAR_RANGES, SCENARIOS, Scenario, orderTarget, setTargetRoute, clearTargetRoute, setShipModel, autoRainFtc, autoSeaStc, displayNmToWorld, worldToDisplayNm, measuredHeading, ownCogSog, tuningFactor, radarPower, radarTransmitting, visibilityNm, MAX_VISIBILITY_NM, setRadarTransmit, switchRadarOff, switchRadarOn, letGoAnchor, weighAnchor, ANCHOR_MAX_SOG_KN, depthAt, waterDepthAt, tideHeightNow, tideClockH, echoSounderText, SEA_MARK_FIRST_ID, depthGridById, depthContours, isLinkedShipId } from "../engine/index";
 import { ExerciseDef, ExerciseKind, RocSession, exerciseById } from "../roc/index";
 import { ARPA_EXERCISES, PLOTTING_EXERCISES, PLOT_RULES, RADAR_EXERCISES, ArpaExSession, ArpaExercise, Lookout, checkLogin, explainTask, hasPin, traineeAttempts, progressHtml, AttemptRow, attentionFlags, progressReport, evidenceOf, criteriaSnapshot, rocCriteriaSnapshot, rocLimits, rocResult, Recorder, RemoteShip, Store, applyRemoteShips, remoteId, scenarioFromJson } from "../train/index";
 import { initTrainUi, resultHtml } from "./train-ui";
@@ -31,7 +31,7 @@ import { PanelUi, initPanel } from "./panel";
 import { ShipPanel, initShipPanel } from "./ship-panel";
 import { readGamepads, readGamepadsAlsoFrom } from "./gamepads";
 import { savePictures } from "./picture-store";
-import { MAX_PICTURES, PICTURE_INTERVAL_SEC, PICTURE_QUALITY, PICTURE_SIZE_PX } from "../train/index";
+import { MAX_PICTURES, PICTURE_INTERVAL_SEC, PICTURE_QUALITY, PICTURE_SIZE_PX, percentShown } from "../train/index";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = byId(id);
@@ -1844,7 +1844,7 @@ function heartbeat(): void {
     exercise: s ? `Exercise ${s.def.number}` : app.roc ? `ROC ${app.roc.ex.id}` : `Free: ${app.scenario.name}`,
     time: w.time, running: app.running, hdg: measuredHeading(w), spd: w.own.speedThroughWater, ordC: w.own.ordered.course, ordS: w.own.ordered.speed,
     rangeNm: w.radar.controls.rangeNm, tracks: app.roc ? 0 : app.arpa.activeCount(), alarms: app.roc ? [] : app.arpa.alarms.filter((x) => !x.acked).map((x) => x.text),
-    answered: s ? `${s.answers.size + s.actionsDone.size} of ${s.def.tasks.filter((t) => t.kind !== "outcome").length} items${s.finished ? ` (finished ${s.finished.percent.toFixed(0)}%)` : ""}` : "",
+    answered: s ? `${s.answers.size + s.actionsDone.size} of ${s.def.tasks.filter((t) => t.kind !== "outcome").length} items${s.finished ? ` (finished ${percentShown(s.finished.percent)}%)` : ""}` : "",
     scenario: app.scenario.id, joint: chk("jointOn"),
     own: (() => {
       const g = ownCogSog(w);
@@ -1860,7 +1860,7 @@ function heartbeat(): void {
     }
     const r = applyRemoteShips(app.world, [...remoteShips.values()], Date.now());
     for (const id of r.added) app.recorder?.note(w, `Linked own ship joined: ${w.targets.find((t) => t.id === id)?.name}.`);
-    setText("jointInfo", `Linked with ${w.targets.filter((t) => t.id >= 9000).map((t) => t.name).join(", ") || "no other display yet"} (link: ${link.mode}).`);
+    setText("jointInfo", `Linked with ${w.targets.filter((t) => isLinkedShipId(t.id)).map((t) => t.name).join(", ") || "no other display yet"} (link: ${link.mode}).`);
   } else setText("jointInfo", "");
   if (session.students.length > 0 && $("login").hidden) {
     store.addPairTime(session.students, 1);
