@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fromPolar, roundBearing } from "../src/core/vec";
 import { fmtBearing } from "../src/ui/dom";
+import { limitsLine } from "../src/ui/instructor-ui";
 import { trialManoeuvre } from "../src/core/trial";
 import { RANDOM_TRAFFIC_DEFAULT, SCENARIOS, SEA_MARK_FIRST_ID, Scenario, World, addRandomTraffic, createWorld, isLand, isLinkedShipId, setShipBehaviour, stepTraffic, stepWorld } from "../src/engine/index";
 import { ARPA_PLACEHOLDERS, AlertHistory, ArpaConfig, ArpaSystem } from "../src/arpa/index";
@@ -336,5 +337,16 @@ describe("a record from the link is checked before it is taken (0.9.0)", () => {
     expect(isSessionRecord({ ...good(), frames: [{ t: 0 }] })).toBe(false);
     expect(isSessionRecord({ ...good(), result: { items: "no" } })).toBe(false);
     expect(isSessionRecord(null)).toBe(false);
+  });
+});
+
+describe("the instructor sees each display's collision alarm limits (0.9.0)", () => {
+  const base = { station: "S1", students: [], batch: "", exercise: "", time: 0, running: true, hdg: 0, spd: 0, ordC: 0, ordS: 0, rangeNm: 6, tracks: 0, alarms: [], answered: "", scenario: "", joint: false, own: { e: 0, n: 0, cog: 0, sog: 0 }, tg: [], at: 0 };
+  it("the limits, and in red what stops the alarm", () => {
+    expect(limitsLine({ ...base, lim: { cpaNm: 1, tcpaMin: 12, radarOn: true, arpa: "on" } })).toBe("<br>Alarm limits CPA 1 NM, TCPA 12 min");
+    const bad = limitsLine({ ...base, lim: { cpaNm: 0, tcpaMin: 12, radarOn: false, arpa: "standby" } });
+    expect(bad).toContain('<span class="no">(radar not transmitting; ARPA on standby; CPA limit 0: no collision alarm)</span>');
+    expect(limitsLine({ ...base, lim: { cpaNm: 1, tcpaMin: 12, radarOn: true, arpa: "off" } })).toBe(""); // an ROC exercise
+    expect(limitsLine(base)).toBe(""); // an older display that does not say
   });
 });

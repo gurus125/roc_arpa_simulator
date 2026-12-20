@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.7.0 (drafted on 0.6.0; features added since are noted in the text) |
+| Version | 0.9.0 (drafted on 0.6.0; features added since are noted in the text; link protection added in 0.9.0) |
 | Date | 30 Nov 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 1.8.3.4 (integration protocol of interconnected simulators) |
@@ -186,13 +186,34 @@ the exercise record as "INSTRUCTOR (remote): ..." (`src/ui/main.ts`).
 The classroom server (`server/server.mjs`) listens on one TCP port: 8080, or `PORT`. Every answer
 carries `cache-control: no-store` where it is JSON.
 
-### 6.1 Page and relay (no login)
+### 6.1 Page and relay
 
 | Method and path | Answer |
 |---|---|
 | `GET /`, `/index.html`, `/instructor`, `/instructor/` | The page, with the institute profile from `data/institute.json` put in. 500 if the page is missing |
-| `POST /api/post` | Body: one message. 200 `{ "seq": n }`; 413 if the body is over 2 MiB; 400 if not JSON |
-| `GET /api/poll?since=n` | 200 `{ "seq": n, "messages": [...] }` |
+| `POST /api/post` | Body: one message. 200 `{ "seq": n }`; 413 if the body is over 2 MiB; 400 if not a JSON object. On a protected link (6.1.1): 401 without `x-display-token`; 403 for a command, class settings or results not sent by the instructor station |
+| `GET /api/poll?since=n` | 200 `{ "seq": n, "now": ms, "messages": [...] }`: on a protected link only the messages for this page (6.1.1) |
+
+#### 6.1.1 Display identity and the protected link (since 0.9.0)
+
+- Every page makes a random secret of 32 hexadecimal characters when it opens and sends it with every
+  `/api/post` and `/api/poll` as the header `x-display-token`. It is never put in a message. The server
+  makes the display's identity from it (the first 12 hexadecimal characters of its SHA-256) and writes
+  it into every message it relays as `from`, with `byInstructor` (true when the request carried the
+  station key or an instructor's login). Whatever a message says of these is replaced.
+- The instructor station sends the station key or its login with the link's requests too.
+- **Protected link.** From the first time an instructor station uses the station key or a login (with
+  the store or the link), the server keeps `data/link-protected.json`; from then on:
+  - a command, the class settings (`config`) and results (`history`) are taken only from the instructor
+    station (403 otherwise), and a request without `x-display-token` is refused (401);
+  - records, live pictures, new PINs (`account`) and requests for results (`historyRequest`) go to the
+    instructor station only;
+  - results go only to the display that asked (the request's `from`, sent back as `toDisplay`).
+  Before that file exists the link is open, as in earlier versions. Deleting it opens the link again.
+- The instructor station takes a later copy of a record only from the display that sent it first
+  (`fromDisplay` in the record, kept at the station).
+- Every page drops a message that is not of the expected shape (`src/ui/link.ts`, `src/train/record.ts`
+  `isSessionRecord`).
 | `GET /api/licence` | 200, the licence state: `state` (`off`, `none`, `invalid`, `expired`, `mismatch`, `over`, `ok`), `text`, and where known `reason`, `institute`, `stations`, `expires`, `active` |
 | anything else | 404 |
 
@@ -296,10 +317,14 @@ The link is for a closed classroom network only (`server/server.mjs` header; `RE
 
 - **No encryption.** Everything travels as plain HTTP: messages, records, trainees' names and
   results, the station key, passwords and login tokens.
-- **No authentication on the relay.** Anyone who can reach the server's port can read every message
-  with `/api/poll` and send any message, including any command, with `/api/post`. A display acts on a
-  command addressed to it whoever sent it.
-- **Station ids are not identities.** They are random, change at each opening and are not checked.
+- **Relay protected only once the station key is in use** (6.1.1). Before that, anyone who can reach
+  the server's port can read every message and send any. After it, a display cannot send commands or
+  class settings, cannot read records or results meant for others, and cannot send as another display;
+  but anyone on the network can still make a display identity of their own, read the statuses and the
+  class settings, and send statuses and records of their own. The station key and login travel in
+  plain HTTP, so anyone who can watch the network traffic can take them.
+- **Station ids are not identities.** They are random, change at each opening and are not checked; the
+  display identity stamped by the server (6.1.1) is.
 - **Trainee PINs** are kept as SHA-256 digests and sent to every display with the class settings. A
   short PIN can be found from its digest (`src/train/accounts.ts`; `docs/INSTRUCTOR-MANUAL.md`
   section 13).

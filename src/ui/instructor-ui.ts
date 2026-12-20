@@ -15,6 +15,22 @@ import { FAULT_IDS, Link, StationStatus } from "./link";
 import { resultHtml } from "./train-ui";
 import { ServerStore } from "./server-store";
 
+/**
+ * The display's collision alarm on its card: the limits set there, and in red what stops the alarm altogether (a
+ * limit of 0, the radar not transmitting, the ARPA on standby), so that it is seen without watching the display.
+ */
+export function limitsLine(s: StationStatus): string {
+  const l = s.lim;
+  if (!l) return "";
+  if (l.arpa === "off") return "";
+  const why: string[] = [];
+  if (!l.radarOn) why.push("radar not transmitting");
+  if (l.arpa === "standby") why.push("ARPA on standby");
+  if (l.cpaNm <= 0) why.push("CPA limit 0: no collision alarm");
+  if (l.tcpaMin <= 0) why.push("TCPA limit 0: no collision alarm");
+  return `<br>Alarm limits CPA ${l.cpaNm} NM, TCPA ${l.tcpaMin} min${why.length ? ` <span class="no">(${why.join("; ")})</span>` : ""}`;
+}
+
 export interface InstructorApi {
   getApp: () => AppState;
   store: Store;
@@ -1042,7 +1058,7 @@ export function initInstructorUi(api: InstructorApi): InstructorUi {
       if (!tEl || !cv) continue;
       tEl.innerHTML = `<b>${esc(s.students.join(" / ") || s.station)}</b> ${esc(s.batch)}<br>${esc(s.exercise)} &nbsp; ${mmss(s.time)} ${s.running ? "" : "(paused)"}<br>
         HDG ${fmtBearing(s.hdg, 0)}° ${s.spd.toFixed(1)} kn (ordered ${fmtBearing(s.ordC, 0)}° ${s.ordS} kn)<br>
-        ${s.tracks} tracked &nbsp; ${esc(s.answered)}${s.alarms.length ? `<br><span class="no">${esc(s.alarms.slice(0, 2).join("; "))}</span>` : ""}`;
+        ${s.tracks} tracked &nbsp; ${esc(s.answered)}${limitsLine(s)}${s.alarms.length ? `<br><span class="no">${esc(s.alarms.slice(0, 2).join("; "))}</span>` : ""}`;
       const c = cv.getContext("2d");
       if (!c) continue;
       c.fillStyle = "#08100e";

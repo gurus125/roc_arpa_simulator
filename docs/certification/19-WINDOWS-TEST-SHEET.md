@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Product | ROC / ARPA radar simulator |
-| Version | 0.8.1 (drafted on 0.6.0; features added since are noted in the text; Part H added for 0.8.0) |
+| Version | 0.9.0 (drafted on 0.6.0; features added since are noted in the text; Part H added for 0.8.0) |
 | Date | 30 Nov 2026; Part H 14 Dec 2026 |
 | Status | DRAFT FOR REVIEW |
 | Answers | DNV-ST-0033 (April 2025), 2.1.1.6 (PC-based instruments: start-up and lock-down); evidence for `08-TEST-PROGRAMME.md` TP-02, TP-03, TP-07 and TP-41 |
@@ -32,7 +32,7 @@ expected, Fail when not, and copy any error text exactly into section 11.
 - For part F, column "assigned access": a Windows account set up for assigned access (kiosk) by the
   PC's administrator. **The repository has no steps for this**; follow Microsoft's documentation for
   the Windows edition in use and write down the steps used in section 11.
-- The release zip `radar-sim-0.8.1.zip` from the supplier.
+- The release zip `radar-sim-0.9.0.zip` from the supplier.
 - For Part H: the ship control unit, and the radar control panel if one is fitted, with their USB cables.
 - The classroom network, and a second PC on it to test from.
 
@@ -59,7 +59,7 @@ In each table, "Win 10" and "Win 11" take Pass, Fail or Not done.
 |----|----|----------|--------|--------|-------|
 | A-01 | `node --version` in PowerShell | v18 or later | | | |
 | A-02 | `Get-NetConnectionProfile`; if the classroom network is Public, set it to Private in Windows settings | NetworkCategory: Private | | | |
-| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.8.1` with 19 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, two in `scripts\` (`reset-password.mjs`, `verify-store.mjs`), three in `server\` | | | |
+| A-03 | Unpack the zip (right-click, Extract All) to the Desktop | Folder `radar-sim-0.9.0` with 19 files: `CHANGELOG.md`, `READ-ME-FIRST.txt`, `SHA256SUMS.txt`, `package.json`, `dist\radar-simulator.html`, six files in `docs\`, three in `install\windows\`, two in `scripts\` (`reset-password.mjs`, `verify-store.mjs`), three in `server\` | | | |
 | A-04 | In the unpacked folder, check the files against `SHA256SUMS.txt` (the one-line check is in `09-ANNUAL-TEST-PROCEDURE.md` section 4; not yet tried on Windows) | 18 lines "ok", none "DIFF". If the one-liner fails, use `Get-FileHash <file> -Algorithm SHA256` per file and record the failure | | | |
 | A-05 | Open PowerShell **not** as Administrator in the folder; run `powershell -ExecutionPolicy Bypass -File install\windows\install-server.ps1` | Stops with: "Run PowerShell as Administrator (right-click, Run as administrator), then run this again." `C:\RadarSim` is not made | | | |
 | A-06 | (Only on a PC without Node.js.) Run as Administrator | Stops with: "Node.js is not installed. Install the LTS version from https://nodejs.org, then run this again." | | | |

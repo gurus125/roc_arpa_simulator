@@ -171,7 +171,7 @@ published specification and used as typical values (`src/engine/band.ts`: X band
 | Typed messages; instructor can speak as any vessel; no voice | Partly | `docs/COMPLIANCE-MATRIX.md` A-I/12 4.3 |
 | Records, replay 0.25x to 60x with radar picture stills every 15 s, debrief, marking sheets, examinations | Yes (scoring placeholders) | `docs/STANDARD-GAP-ANALYSIS.md` 2.2.1.4; `docs/INSTRUCTOR-MANUAL.md` section 8 |
 | "Show truth": the real target behind each track, swap count | Yes | `docs/INSTRUCTOR-MANUAL.md` section 5 |
-| Security of the classroom link: the displays and the instructor station exchange messages through the classroom server, with no login for trainees | Partly: any computer on the classroom network can read and send messages, including exercise records and trainees' PIN digests. Keep the classroom network private (hardware specification, section 6); a trainee login through the server is not yet made | `server/server.mjs` `/api/post`, `/api/poll`; `CHANGELOG.md` 0.8.1 |
+| Security of the classroom link: the displays and the instructor station exchange messages through the classroom server | Partly. Since 0.9.0, once the station key is in use, only the instructor station can send commands and class settings, records and results go to the instructor station only, and no display can send as another or replace another's record. Not encrypted; trainees' PIN digests still go to every display; no trainee login through the server. Keep the classroom network private (hardware specification, section 6) | `docs/certification/07-LINK-PROTOCOL.md` 6.1.1 and 10; `CHANGELOG.md` 0.9.0 |
 | Scenario editor and JSON scenario files | Yes | `docs/INSTRUCTOR-MANUAL.md` section 11 |
 
 ## 3. Limitations of real radar and ARPA reproduced on purpose

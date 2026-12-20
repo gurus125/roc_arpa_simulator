@@ -56,6 +56,8 @@ export interface StationStatus {
   recId?: string;
   /** The radar and ARPA settings in use, as short lines, for the instructor's live view. */
   set?: string[];
+  /** The collision alarm as set at the display: its limits, and whether the radar and the ARPA can raise it now. */
+  lim?: { cpaNm: number; tcpaMin: number; radarOn: boolean; arpa: "on" | "standby" | "off" };
   /** What the simulator has measured so far in a marked exercise, by subject (see train/assess.ts), shown beside the instructor's checklist. */
   ev?: Record<string, string>;
 }

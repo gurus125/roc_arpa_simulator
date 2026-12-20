@@ -3,6 +3,28 @@
 Every release that leaves the academy gets a version number here (package.json), and every exercise record
 and printed report names the version that made it. Training and study use only; not for navigation.
 
+## 0.9.0 (20 Dec 2026): a protected classroom link, faster imported charts
+
+Classroom link (docs/certification/07-LINK-PROTOCOL.md 6.1.1)
+- Every display has an identity on the link that no other display can use; the server writes it into
+  every message it passes on.
+- Once the instructor station has used the station key or a login, the link is protected: only the
+  instructor station can pause, run or start the class's exercises and send the class settings (pass
+  marks included); records, live pictures and requests for results go to the instructor station only;
+  results go back only to the display that asked.
+- A record can be replaced only by the display that sent it; the station says so when another tries.
+- Every display and the instructor station drop a message that is not of the right shape (a made-up
+  record or status could stop a page).
+- Still not done: no encryption; the trainees' PIN digests still go to every display.
+
+Radar picture
+- Imported chart areas with very long coastlines draw many times faster (about 30 ms a frame with 40,000
+  edges before, 2.4 ms now; the picture is the same).
+
+Instructor station
+- Each display's card shows its collision alarm limits, and in red when that display gives no collision
+  alarm (a limit of 0, the radar not transmitting, the ARPA on standby).
+
 ## 0.8.1 (20 Dec 2026): fixes from a review of the whole program
 
 Radar plotting (ARPA) and AIS

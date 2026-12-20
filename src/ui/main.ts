@@ -1848,6 +1848,7 @@ function heartbeat(): void {
   // The instructor station is not a display: it does not report (and its own ship is not shown to the trainees).
   if (!STATION) link.sendStatus({
     flags, prog: progressReport(w, s ?? null), ctl: ctlName, recId: app.recorder?.rec.id ?? "", set: settingsLines(),
+    lim: { cpaNm: app.arpa.settings.cpaLimitNm, tcpaMin: app.arpa.settings.tcpaLimitMin, radarOn: radarTransmitting(app.world), arpa: app.roc ? "off" : app.arpa.settings.standby ? "standby" : "on" },
     ...(s ? { ev: evidenceOf(s, w, app.arpa) } : {}),
     station: link.station, students: session.students, batch: batchName(),
     exercise: s ? `Exercise ${s.def.number}` : app.roc ? `ROC ${app.roc.ex.id}` : `Free: ${app.scenario.name}`,

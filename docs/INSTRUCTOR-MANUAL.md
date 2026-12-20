@@ -428,6 +428,15 @@ and instructors' accounts on the classroom server"; shown while the station uses
   `data/instructors.json`, never as typed.
 - **The station key** keeps working beside the accounts. Once every instructor has an account, an
   administrator can press "Switch the station key off": then only a login opens the records.
+- **The classroom link is protected** (since version 0.9.0) from the first time the instructor station
+  uses the station key or a login. From then on only the instructor station can pause, run or start the
+  class's exercises and send the class settings; the trainees' records, live pictures and results go to
+  the instructor station only; and a record can be replaced only by the display that sent it. A display
+  that tries to replace another's record is refused, and the station shows a message. To open the link
+  again (not recommended), delete `data/link-protected.json` on the server.
+- **Each display's card** in CLASSROOM shows its collision alarm limits (CPA and TCPA). In red: a limit
+  of 0, the radar not transmitting or the ARPA on standby, any of which means that display gives no
+  collision alarm.
 - **What was done** lists the newest entries of `data/audit.log`: logins and refused logins, records
   kept and deleted, settings saved, accounts made and removed, backups, restores, imports and exports,
   each with the time, the name and the computer's address (administrators only).
