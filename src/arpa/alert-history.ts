@@ -58,6 +58,18 @@ export class AlertHistory {
     }
   }
 
+  /**
+   * The operator has acknowledged this alert. Called before the alert itself is acknowledged, because some alerts
+   * (lost target, new target, wrong order...) are removed by the acknowledgement and would otherwise be logged
+   * only as "cleared".
+   */
+  noteAck(key: string, t: number): void {
+    const a = this.open.get(key);
+    if (!a || a.acked) return;
+    a.acked = true;
+    this.add(t, a, "acknowledged");
+  }
+
   /** The lines, newest first. */
   entries(): AlertHistoryEntry[] {
     return [...this.lines].reverse();

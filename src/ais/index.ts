@@ -107,6 +107,11 @@ export const AIS_PLACEHOLDERS = {
   /** Association with a radar tracked target: within this distance and this difference of relative velocity. */
   assocDistanceNm: 0.25,
   assocSpeedKn: 3,
+  /**
+   * A lost target that raises no lost alarm (it is sleeping, or the lost alarm is off) is taken off the display
+   * this long after it was lost, seconds. PLACEHOLDER: the simulator's own choice, not from a standard.
+   */
+  dropLostAfterSec: 600,
 };
 
 export interface AisReport {
@@ -303,6 +308,7 @@ export class AisSystem {
         eta: a ? pick(st.eta, null) : null,
         posAccuracy: st.posAccuracy ?? (a ? "high" : "low"),
       });
+      this.reportsAgain(t.id);
     }
     this.stepShoreRepeat(w);
     // Samples for the past positions of activated targets.
@@ -364,6 +370,12 @@ export class AisSystem {
     }
     this.repeatStats.used++;
     this.reports.set(r.id, { ...r, pos: { ...r.pos } });
+    this.reportsAgain(r.id);
+  }
+
+  /** A report has come in: a target that was lost is not lost any more, and its lost alarm goes. */
+  private reportsAgain(id: number): void {
+    if (this.lostKnown.delete(id)) this.alarms = this.alarms.filter((x) => x.key !== `ais-lost-${id}`);
   }
 
   /**
@@ -419,6 +431,8 @@ export class AisSystem {
     if (key.startsWith("ais-lost-")) {
       const id = Number(key.slice(9));
       this.alarms = this.alarms.filter((x) => x !== a);
+      // Only a target that is still lost goes; one whose reports came back stays live.
+      if (!this.lostKnown.has(id)) return;
       this.reports.delete(id);
       this.activated.delete(id);
       this.lostKnown.delete(id);
@@ -449,8 +463,11 @@ export class AisSystem {
     const trialOn = !!arpa && arpa.settings.trial.on;
     const trialLeft = trialOn ? arpa!.trialRemainingMin(w) : 0;
     // Own ship comes round and changes speed as she really handles (the same as for the radar targets' trial).
-    const ownGnd = ownCogSog(w);
-    const trialProfile = trialOn ? ownTurnProfile(w, angleDiffDeg(arpa!.settings.trial.course, ownGnd.course), arpa!.settings.trial.speed - ownGnd.speed) : undefined;
+    // The trial course and speed are through the water (as for the radar targets); AIS works over the ground, so
+    // the set and drift (ground velocity less water velocity) is added to own ship all the way.
+    const ownWater = trialOn ? arpa!.ownWaterCourseSpeed(w) : null;
+    const trialDrift = ownWater ? sub(ownGroundVelocity(w), velocityOf(ownWater)) : { e: 0, n: 0 };
+    const trialProfile = ownWater ? ownTurnProfile(w, angleDiffDeg(arpa!.settings.trial.course, ownWater.course), arpa!.settings.trial.speed - ownWater.speed) : undefined;
     const trialKeys = new Set<string>();
     for (const r of this.reports.values()) {
       const age = w.time - r.time;
@@ -477,7 +494,7 @@ export class AisSystem {
       let trial: AisTargetView["trial"];
       if (trialOn && this.activated.has(r.id) && !lost) {
         const tr = arpa!.settings.trial;
-        const result = trialManoeuvre(rel, ownCogSog(w), { course: r.cog, speed: r.sog }, { course: tr.course, speed: tr.speed, delayMinutes: trialLeft }, trialProfile);
+        const result = trialManoeuvre(rel, ownWater!, { course: r.cog, speed: r.sog }, { course: tr.course, speed: tr.speed, delayMinutes: trialLeft }, trialProfile, trialDrift);
         const tDanger = result.cpa < limits.cpaNm && result.tcpaMinutes >= 0 && result.tcpaMinutes <= limits.tcpaMin;
         trial = { result, dangerous: tDanger };
         if (tDanger) {
@@ -496,11 +513,23 @@ export class AisSystem {
         if (a) a.text = text;
         else this.alarms.push({ key, text, raisedAt: w.time, acked: false });
       } else this.alarms = this.alarms.filter((x) => x.key !== key);
+      const lostKey = `ais-lost-${r.id}`;
       if (lost && !this.lostKnown.has(r.id)) {
         this.lostKnown.add(r.id);
-        if (this.settings.lostAlarm && this.activated.has(r.id)) this.alarms.push({ key: `ais-lost-${r.id}`, text: `AIS TARGET ${r.name} LOST (no report for ${Math.round(age)} s).`, raisedAt: w.time, acked: false });
+        if (this.settings.lostAlarm && this.activated.has(r.id) && !this.alarms.some((x) => x.key === lostKey)) {
+          this.alarms.push({ key: lostKey, text: `AIS TARGET ${r.name} LOST (no report for ${Math.round(age)} s).`, raisedAt: w.time, acked: false });
+        }
       }
-      if (!lost) this.lostKnown.delete(r.id);
+      // Reports again: the target is no longer lost, so its lost alarm goes.
+      if (!lost && this.lostKnown.delete(r.id)) this.alarms = this.alarms.filter((x) => x.key !== lostKey);
+      // A lost target that has no lost alarm to acknowledge would otherwise stay for the rest of the exercise.
+      if (lost && age > r.lostAfterSec + AIS_PLACEHOLDERS.dropLostAfterSec && !this.alarms.some((x) => x.key === lostKey)) {
+        this.reports.delete(r.id);
+        this.activated.delete(r.id);
+        this.lostKnown.delete(r.id);
+        if (this.selected === r.id) this.selected = null;
+        continue;
+      }
       // Association with a radar tracked target: close together and moving alike (relative motion, so the stabilisation does not matter).
       let associatedTrack: number | null = null;
       if (arpa && !lost) {

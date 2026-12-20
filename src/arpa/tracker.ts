@@ -24,6 +24,9 @@ interface TrackPlot {
   refSea: Vec2;
 }
 
+/** Plots kept for a guard-zone candidate (see the candidates in step). */
+const CANDIDATE_PLOTS_KEPT = 20;
+
 export interface TrackEstimate {
   /** Smoothed position relative to own ship now, gyro frame, NM. */
   rel: Vec2;
@@ -31,6 +34,8 @@ export interface TrackEstimate {
   relVel: Vec2;
   /** Target velocity in the selected stabilisation frame ("true" vector), knots. */
   trueVel: Vec2;
+  /** Target velocity in the frame the plots are fitted in (through the water as own ship's speed input gives it), knots. */
+  seaVel: Vec2;
   trueCS: CourseSpeed;
   relCS: CourseSpeed;
   cpa: CpaResult;
@@ -60,8 +65,8 @@ export interface Track {
   swaps: number;
   /** Times the adaptive window has dropped the older plots because the target manoeuvred. */
   windowRestarts: number;
-  /** Relative velocity when the track was last judged steady (target manoeuvre alarm reference), and when it started to differ. */
-  baseRelVel: Vec2 | null;
+  /** The target's velocity (fitted frame) when the track was last judged steady: the target manoeuvre alarm reference. */
+  baseSeaVel: Vec2 | null;
   devSince: number | null;
   /** Smoothed positions recorded every `pastRecordSec`, for past-position dots. */
   history: { t: number; ref: Vec2; rel: Vec2 }[];
@@ -235,6 +240,24 @@ export class ArpaSystem {
     return courseSpeedOf(this.ownVelocity(w, stab));
   }
 
+  /**
+   * Own ship's heading and speed through the water as the ARPA knows them (gyro, and the log or the speed set
+   * by hand): what a trial course and speed are given in. The heading is used even when she is stopped.
+   */
+  ownWaterCourseSpeed(w: World): CourseSpeed {
+    const m = this.settings.logMode;
+    const speed = m === "manual" ? this.settings.manualSpeedKn : this.logFailed && m !== "gnss" ? 0 : logSpeed(w);
+    return { course: measuredHeading(w), speed };
+  }
+
+  /**
+   * What the display's frame adds to own ship's heading and speed through the water: zero when sea stabilised
+   * on the log, the set and drift when over the ground (GNSS, bottom log or a ground reference target).
+   */
+  trialDrift(w: World, stab: Stab = this.effectiveStab()): Vec2 {
+    return sub(this.ownVelocity(w, stab), velocityOf(this.ownWaterCourseSpeed(w)));
+  }
+
   /** Designate a track as the fixed ground reference (operator action). Ground stabilisation starts. */
   designateGroundRef(w: World, id: number): boolean {
     const t = this.tracks.find((x) => x.id === id);
@@ -318,6 +341,9 @@ export class ArpaSystem {
     this.tracks = this.tracks.filter((x) => x.id !== id);
     this.alarms = this.alarms.filter((a) => a.trackId !== id);
     this.event(w, `Target ${id} cancelled.`, false);
+    // The operator cancelled the reference on purpose: back to sea stabilisation at once, not a POOR GROUND
+    // REFERENCE warning (that is for a reference the ARPA loses).
+    if (id === this.groundRefId) this.releaseGroundRef(w, "released (reference target cancelled)");
   }
 
   cancelAll(w: World): void {
@@ -343,7 +369,7 @@ export class ArpaSystem {
     } else if (a.kind === "course" && a.trackId !== undefined) {
       const t = this.tracks.find((x) => x.id === a.trackId);
       if (t) {
-        t.baseRelVel = null;
+        t.baseSeaVel = null;
         t.devSince = null;
       }
       this.alarms = this.alarms.filter((x) => x !== a);
@@ -458,13 +484,16 @@ export class ArpaSystem {
   trial(w: World): TrialRow[] {
     const tr = this.settings.trial;
     const remaining = this.trialRemainingMin(w);
-    const own = this.ownCourseSpeed(w);
+    // The trial course and speed are a heading and speed through the water; the frame's set and drift is
+    // added to own ship all the way, so that a trial of "no change" gives the live CPA and TCPA.
+    const own = this.ownWaterCourseSpeed(w);
+    const drift = this.trialDrift(w);
     // Own ship comes round and changes speed as she really handles (IMO: the trial includes her dynamics).
     const profile = ownTurnProfile(w, angleDiffDeg(tr.course, own.course), tr.speed - own.speed);
     const rows: TrialRow[] = [];
     for (const t of this.tracks) {
       if (!t.est || t.quality === "acquiring" || t.state === "lost") continue;
-      const result = trialManoeuvre(t.est.rel, own, t.est.trueCS, { course: tr.course, speed: tr.speed, delayMinutes: remaining }, profile);
+      const result = trialManoeuvre(t.est.rel, own, t.est.trueCS, { course: tr.course, speed: tr.speed, delayMinutes: remaining }, profile, drift);
       const dangerous = result.cpa < this.settings.cpaLimitNm && result.tcpaMinutes >= 0 && result.tcpaMinutes <= this.settings.tcpaLimitMin;
       rows.push({ trackId: t.id, result, dangerous });
     }
@@ -596,6 +625,9 @@ export class ArpaSystem {
       }
       if (best) {
         best.plots.push(tp);
+        // With automatic acquisition off a confirmed echo stays a candidate as long as it is in the zone: keep only
+        // its newest plots (enough to start a track from), not one per scan for the rest of the exercise.
+        if (best.plots.length > CANDIDATE_PLOTS_KEPT) best.plots.splice(0, best.plots.length - CANDIDATE_PLOTS_KEPT);
         best.hits++;
         best.misses = 0;
         best.truthIds = p.truthIds;
@@ -899,14 +931,16 @@ export class ArpaSystem {
     if (this.activeCount() < this.cfg.maxTracks) this.alarms = this.alarms.filter((a) => a.kind !== "capacity");
   }
 
-  /** Target manoeuvre alarm: the settled relative velocity has changed by more than the threshold for long enough. */
+  /** Target manoeuvre alarm: the target's settled velocity has changed by more than the threshold for long enough. */
   private checkManoeuvre(w: World, t: Track): void {
     if (t.state !== "tracking" || t.quality !== "steady" || !t.est) return;
-    if (!t.baseRelVel) {
-      t.baseRelVel = t.est.relVel;
+    // The target's own velocity, not the relative one: own ship's alterations change every relative velocity
+    // and must not be reported as the targets' manoeuvres.
+    if (!t.baseSeaVel) {
+      t.baseSeaVel = t.est.seaVel;
       return;
     }
-    const dev = length(sub(t.est.relVel, t.baseRelVel));
+    const dev = length(sub(t.est.seaVel, t.baseSeaVel));
     // Expected noise of a velocity estimate at this range (least squares over the window), so that
     // plot noise on a distant steady target does not raise the alarm.
     const range = length(t.est.rel);
@@ -958,6 +992,7 @@ export class ArpaSystem {
       rel,
       relVel,
       trueVel,
+      seaVel: fit.vel,
       trueCS: courseSpeedOf(trueVel),
       relCS: courseSpeedOf(relVel),
       cpa: computeCpa(rel, relVel),
@@ -983,7 +1018,7 @@ export class ArpaSystem {
       firstTruthId: null,
       swaps: 0,
       windowRestarts: 0,
-      baseRelVel: null,
+      baseSeaVel: null,
       devSince: null,
       history: [],
     };

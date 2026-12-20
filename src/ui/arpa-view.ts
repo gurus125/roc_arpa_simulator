@@ -121,7 +121,8 @@ function drawArpaData(ctx: Ctx, app: AppState, px: (v: P) => P, ownNm: P, k: num
   const T = s.vectorMinutes / 60;
   const trialOn = arpaShown && s.trial.on;
   const ownV = a.ownVelocity(w);
-  const trialV = velocityOf({ course: s.trial.course, speed: s.trial.speed });
+  // The trial course and speed are through the water; the frame's set and drift is added (as in the trial itself).
+  const trialV = add(velocityOf({ course: s.trial.course, speed: s.trial.speed }), a.trialDrift(w));
   // Remaining delay (counts down while the trial is on): vectors are unchanged until then, then bend.
   const delayH = a.trialRemainingMin(w) / 60;
   const trialRows = trialOn ? new Map(a.trial(w).map((r) => [r.trackId, r])) : null;

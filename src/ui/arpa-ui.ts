@@ -59,6 +59,11 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
   const aisLogged = new Set<string>();
   /** Every alert of the exercise, for the history list (arpa/alert-history.ts). */
   const alertHistory = new AlertHistory();
+  /** Acknowledge one alert, and write it in the history first (an acknowledgement may remove the alert). */
+  const ackAndLog = (app: AppState, key: string): void => {
+    alertHistory.noteAck(key, app.world.time);
+    acknowledge(app, key);
+  };
   let histSeen = -1;
   const sound = createAlarmSound();
   let ownAisTick: (w: World) => void = () => {};
@@ -300,7 +305,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
   $("arpaAckNext").addEventListener("click", () => {
     const app = api.getApp();
     const next = nextToAcknowledge(alertRows(app));
-    if (next) acknowledge(app, next.key);
+    if (next) ackAndLog(app, next.key);
     alarmSig = "";
   });
   // All sound can be silenced for a short time with one action (9.10); nothing is acknowledged by it.
@@ -312,7 +317,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
   $("trialOn").addEventListener("change", () => {
     const app = api.getApp();
     if (inp("trialOn").checked) {
-      const cs = app.arpa.ownCourseSpeed(app.world);
+      const cs = app.arpa.ownWaterCourseSpeed(app.world); // a trial is a heading and speed through the water
       inp("trialCourse").value = String(Math.round(cs.course));
       inp("trialSpeed").value = String(Math.round(cs.speed * 2) / 2);
       inp("trialDelay").value = "6";
@@ -328,7 +333,7 @@ export function initArpaUi(api: ArpaUiApi): ArpaUi {
   $("arpaAlarms").addEventListener("pointerdown", (ev) => {
     const key = (ev.target as HTMLElement).closest("button")?.dataset["key"];
     if (!key) return;
-    acknowledge(api.getApp(), key);
+    ackAndLog(api.getApp(), key);
     alarmSig = "";
   });
   $("anchorSet").addEventListener("click", () => {

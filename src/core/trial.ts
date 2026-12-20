@@ -37,16 +37,17 @@ export interface TurnProfile {
  * Manual, 3rd edition, 4.4.3): as `trialManoeuvre`, but own ship comes round and changes speed as the
  * profile says instead of at once. Her path is followed in steps; on each the relative motion is straight.
  */
-function trialWithProfile(relPos: Vec2, own: CourseSpeed, targetTrue: CourseSpeed, trial: TrialManoeuvre, prof: TurnProfile): TrialResult {
+function trialWithProfile(relPos: Vec2, own: CourseSpeed, targetTrue: CourseSpeed, trial: TrialManoeuvre, prof: TurnProfile, drift: Vec2): TrialResult {
   const tgtV = velocityOf(targetTrue);
   const delay = minutesToHours(Math.max(0, trial.delayMinutes));
-  const segs: { rel: Vec2; dt: number }[] = [{ rel: sub(tgtV, velocityOf(own)), dt: delay }];
-  const ownAt = (k: number): Vec2 => velocityOf({ course: own.course + prof.dHeadingDeg[k]!, speed: Math.max(0, own.speed + prof.dSpeedKn[k]!) });
+  const segs: { rel: Vec2; dt: number }[] = [{ rel: sub(tgtV, add(velocityOf(own), drift)), dt: delay }];
+  const ownAt = (k: number): Vec2 =>
+    add(velocityOf({ course: own.course + prof.dHeadingDeg[k]!, speed: Math.max(0, own.speed + prof.dSpeedKn[k]!) }), drift);
   for (let k = 0; k + 1 < prof.dHeadingDeg.length; k++) {
     const v = scale(add(ownAt(k), ownAt(k + 1)), 0.5);
     segs.push({ rel: sub(tgtV, v), dt: prof.stepSec / 3600 });
   }
-  segs.push({ rel: sub(tgtV, velocityOf({ course: trial.course, speed: trial.speed })), dt: Infinity });
+  segs.push({ rel: sub(tgtV, add(velocityOf({ course: trial.course, speed: trial.speed }), drift)), dt: Infinity });
   let p = relPos, t0 = 0;
   let best = { range: Infinity, time: 0, point: relPos };
   for (const sgm of segs) {
@@ -65,6 +66,10 @@ function trialWithProfile(relPos: Vec2, own: CourseSpeed, targetTrue: CourseSpee
  * AIS always give one), otherwise at once. The target is assumed to keep its present true course and
  * speed.
  *
+ * `own` and the trial course and speed are own ship's heading and speed through the water: what the officer
+ * orders. `drift` is the set and drift that the display's frame adds to them (zero when sea stabilised on
+ * the log; the current when over the ground), so that a trial of "no change" gives the live CPA and TCPA.
+ *
  * Nothing in the live simulation changes: this is a pure prediction.
  */
 export function trialManoeuvre(
@@ -73,11 +78,12 @@ export function trialManoeuvre(
   targetTrue: CourseSpeed,
   trial: TrialManoeuvre,
   profile?: TurnProfile,
+  drift: Vec2 = { e: 0, n: 0 },
 ): TrialResult {
-  if (profile && profile.dHeadingDeg.length > 1) return trialWithProfile(relPos, own, targetTrue, trial, profile);
-  const ownV = velocityOf(own);
+  if (profile && profile.dHeadingDeg.length > 1) return trialWithProfile(relPos, own, targetTrue, trial, profile, drift);
+  const ownV = add(velocityOf(own), drift);
   const tgtV = velocityOf(targetTrue);
-  const trialV = velocityOf({ course: trial.course, speed: trial.speed });
+  const trialV = add(velocityOf({ course: trial.course, speed: trial.speed }), drift);
   const delay = minutesToHours(Math.max(0, trial.delayMinutes));
 
   const rel1 = sub(tgtV, ownV); // before the manoeuvre
