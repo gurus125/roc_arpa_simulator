@@ -1,0 +1,413 @@
+<!-- Computer-generated illustrations of the proposed own-ship console and simulator room (docs/procurement/renders).
+     To make them again: copy this folder to a scratch folder, npm install three@0.160.0 there, put the simulator
+     screenshots radar.png, radar-night.png, shipwin.png and instructor.png beside it (shots4.mjs takes the radar ones),
+     then node snap.mjs hero,controls,night,room,instructor. Illustrations only: not photographs of delivered equipment. -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000;overflow:hidden;font-family:'DejaVu Sans',Arial,sans-serif}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:10px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#dfe7f0;font-size:15px}
+#cap b{color:#fff;font-size:20px;display:block;margin-bottom:2px}
+#tag{position:absolute;right:14px;top:10px;color:rgba(255,255,255,.75);font-size:12px;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:4px}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="tag">Computer-generated illustration · not a photograph</div>
+<div id="cap"></div>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const params = new URLSearchParams(location.search);
+const shot = params.get("shot") || "hero";
+const W = 1600, H = 1000;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = shot === "night" ? 0.9 : 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(shot === "night" ? 0x05080c : 0x1a1f26);
+const loader = new THREE.TextureLoader();
+const tex = (f) => { const t = loader.load(f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const T = { radar: tex("radar.png"), radarNight: tex("radar-night.png"), ship: tex("shipwin.png"), instr: tex("instructor.png") };
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.05, ...o });
+const M = {
+  body: mat(0x2b3138, { roughness: 0.85 }),
+  bodyDark: mat(0x1d2126, { roughness: 0.9 }),
+  top: mat(0x262b31, { roughness: 0.7 }),
+  panel: mat(0x14181d, { roughness: 0.6 }),
+  steel: mat(0xb9c0c8, { roughness: 0.35, metalness: 0.8 }),
+  black: mat(0x0b0d10, { roughness: 0.5 }),
+  rubber: mat(0x16181b, { roughness: 0.95 }),
+  knob: mat(0x2f353c, { roughness: 0.45, metalness: 0.3 }),
+  floor: mat(0x3a3f45, { roughness: 0.95 }),
+  wall: mat(0x8f99a3, { roughness: 0.95 }),
+  wallTrim: mat(0x4b545e, { roughness: 0.9 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0, transmission: 0 }),
+  paper: mat(0xece7d6, { roughness: 0.95 }),
+  wood: mat(0x6b5038, { roughness: 0.7 }),
+  chair: mat(0x34404e, { roughness: 0.9 }),
+  amber: mat(0xd9a21b, { roughness: 0.4, emissive: 0x3a2800 }),
+  red: mat(0xc62828, { roughness: 0.4, emissive: 0x300000 }),
+  blue: mat(0x0b7fd0, { roughness: 0.4, emissive: 0x021a30 }),
+  guard: new THREE.MeshStandardMaterial({ color: 0xf3d34a, transparent: true, opacity: 0.45, roughness: 0.2 }),
+  key: mat(0x30363e, { roughness: 0.55, emissive: 0x0b2236 }),
+  keyAck: mat(0xd9a21b, { roughness: 0.5, emissive: 0x5a3c00 }),
+};
+const add = (mesh, x, y, z, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+const rbox = (w, h, d, r, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m);
+const cyl = (r1, r2, h, m, seg = 32) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+
+/** A canvas texture with labels for a panel face. */
+function labelTexture(w, h, draw) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** A screen: bezel and the picture, glowing. */
+function screen(wm, hm, picture, glow = 1) {
+  const g = new THREE.Group();
+  add(box(wm + 0.03, hm + 0.03, 0.04, M.black), 0, 0, 0, g);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(wm, hm), new THREE.MeshBasicMaterial({ map: picture, toneMapped: false, color: new THREE.Color(glow, glow, glow) }));
+  s.position.z = 0.021;
+  g.add(s);
+  return g;
+}
+
+// ------------------------------------------------------------------ the console (spec 4.6)
+// x across (width 1.30 m), y up, z towards the trainee (front edge at z = +0.425).
+function ownShipConsole(night) {
+  const c = new THREE.Group();
+  const Wd = 1.3;
+  // Side profile: desk top 0.75 m, writing strip 0.33 m deep, sloping control area 0.30 m deep up to 0.84 m, back 0.22 m.
+  const prof = new THREE.Shape();
+  const zF = 0.425;
+  prof.moveTo(zF, 0);
+  prof.lineTo(zF, 0.735);
+  prof.lineTo(zF - 0.33, 0.735);
+  prof.lineTo(zF - 0.63, 0.84);
+  prof.lineTo(zF - 0.85, 0.84);
+  prof.lineTo(zF - 0.85, 0);
+  prof.lineTo(zF, 0);
+  const geo = new THREE.ExtrudeGeometry(prof, { depth: Wd, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 });
+  geo.translate(0, 0, -Wd / 2);
+  const body = new THREE.Mesh(geo, M.body);
+  body.rotation.y = -Math.PI / 2;
+  body.castShadow = body.receiveShadow = true;
+  c.add(body);
+  // Knee space: a dark recess at the front, left and centre.
+  add(box(0.82, 0.66, 0.02, M.bodyDark), -0.2, 0.36, 0.432, c);
+  // PC compartment door with vents and a lock, at the front right.
+  add(box(0.36, 0.62, 0.012, M.top), 0.43, 0.36, 0.433, c);
+  for (let i = 0; i < 6; i++) add(box(0.24, 0.008, 0.004, M.black), 0.43, 0.56 - i * 0.025, 0.441, c);
+  add(cyl(0.012, 0.012, 0.01, M.steel), 0.56, 0.36, 0.442, c).rotation.x = Math.PI / 2;
+  // Desk top edge (rounded look) and the A3 sheet.
+  add(box(Wd + 0.02, 0.03, 0.35, M.top), 0, 0.75, zF - 0.165, c);
+  const a3 = add(box(0.42, 0.002, 0.297, M.paper), -0.32, 0.767, zF - 0.17, c);
+  a3.rotation.y = 0.06;
+  // Pencil and dividers on the sheet.
+  add(cyl(0.004, 0.004, 0.17, M.amber, 8), -0.16, 0.772, zF - 0.12, c).rotation.set(0, 0.4, Math.PI / 2);
+  // The sloping control area: tilt = atan(0.105 / 0.30).
+  const slope = new THREE.Group();
+  const tilt = Math.atan2(0.105, 0.3);
+  slope.position.set(0, (0.735 + 0.84) / 2 + 0.012, zF - 0.33 - 0.15);
+  slope.rotation.x = tilt;
+  c.add(slope);
+  radarPanel(slope, -0.24, night);
+  shipUnit(slope, 0.34, night);
+  // Back: the 32 inch radar monitor on an arm, and the ship control monitor (spec 4.2, 4.3).
+  const arm = add(cyl(0.025, 0.03, 0.28, M.steel), -0.17, 0.98, zF - 0.78, c);
+  const radar = screen(0.708, 0.398, night ? T.radarNight : T.radar, 1);
+  radar.position.set(-0.17, 1.17, zF - 0.74);
+  radar.rotation.x = -0.12;
+  c.add(radar);
+  add(box(0.1, 0.1, 0.06, M.black), -0.17, 1.13, zF - 0.78, c);
+  add(cyl(0.02, 0.025, 0.2, M.steel), 0.44, 0.94, zF - 0.76, c);
+  const ship = screen(0.476, 0.268, T.ship, night ? 0.45 : 1);
+  ship.position.set(0.44, 1.06, zF - 0.72);
+  ship.rotation.set(-0.18, -0.28, 0);
+  c.add(ship);
+  // Speakers and a headset.
+  for (const x of [-0.6, 0.62]) add(box(0.09, 0.16, 0.1, M.black), x, 0.92, zF - 0.78, c);
+  // Headset on a hook at the side.
+  const hs = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.012, 8, 24, Math.PI), M.rubber);
+  hs.position.set(0.66, 0.62, zF - 0.1);
+  hs.rotation.y = Math.PI / 2;
+  c.add(hs);
+  // Dimmable control-area light strip.
+  void arm;
+  return c;
+}
+
+function radarPanel(parent, x, night) {
+  const P = new THREE.Group();
+  P.position.set(x, 0, 0);
+  parent.add(P);
+  const w = 0.45, d = 0.2;
+  const face = labelTexture(1350, 600, (g, W, H) => {
+    g.fillStyle = "#151a20"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#3b4652"; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16);
+    g.fillStyle = night ? "#c98a2a" : "#d8e2ec"; g.font = "bold 34px DejaVu Sans"; g.textAlign = "center";
+    [["GAIN", 120, 80], ["SEA", 300, 80], ["RAIN", 120, 330], ["BRILL", 300, 330], ["EBL", 500, 70], ["VRM", 500, 330]].forEach(([t, a, b]) => g.fillText(t, a, b));
+    g.font = "bold 24px DejaVu Sans";
+    const keys = [["RANGE +", "RANGE −", "RINGS"], ["ACQ", "SEL", "CNCL"], ["X BAND", "S BAND", "DAY/NT"], ["HL OFF", "ALM ACK", "STBY/TX"]];
+    keys.forEach((row, r) => row.forEach((t, k) => g.fillText(t, 700 + k * 150, 95 + r * 115)));
+    g.fillText("ENTER", 1180, 95);
+    for (let i = 0; i < 10; i++) g.fillText(`F${i + 1}`, 110 + i * 120, 560);
+  });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, d), [M.panel, M.panel, new THREE.MeshStandardMaterial({ map: face, roughness: 0.6, emissive: night ? 0x1a1206 : 0x000000, emissiveMap: night ? face : null }), M.panel, M.panel, M.panel]);
+  add(plate, 0, 0.006, 0, P);
+  const fx = (px) => -w / 2 + (px / 1350) * w, fz = (py) => -d / 2 + (py / 600) * d;
+  // Analogue knobs and encoders.
+  for (const [px, py, r] of [[120, 160, 0.014], [300, 160, 0.014], [120, 410, 0.014], [300, 410, 0.014], [500, 170, 0.02], [500, 430, 0.02]]) {
+    add(cyl(r, r * 1.08, 0.018, M.knob), fx(px), 0.021, fz(py), P);
+    add(box(0.002, 0.003, r * 0.9, M.steel), fx(px), 0.031, fz(py) - r * 0.3, P);
+  }
+  // Keys (backlit), ALARM ACK amber.
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) add(box(0.03, 0.008, 0.016, r === 3 && k === 1 ? M.keyAck : M.key), fx(700 + k * 150), 0.016, fz(122 + r * 115), P);
+  add(box(0.05, 0.008, 0.016, M.key), fx(1180), 0.016, fz(122), P);
+  for (let i = 0; i < 10; i++) add(box(0.026, 0.007, 0.013, M.key), fx(110 + i * 120), 0.015, fz(510), P);
+  // Trackball with two keys.
+  add(cyl(0.032, 0.034, 0.01, M.black), fx(1180), 0.015, fz(300), P);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.025, 32, 16), new THREE.MeshStandardMaterial({ color: 0x5b6b80, roughness: 0.15, metalness: 0.2 })), fx(1180), 0.02, fz(300), P);
+  add(box(0.028, 0.008, 0.014, M.key), fx(1120), 0.016, fz(420), P);
+  add(box(0.028, 0.008, 0.014, M.key), fx(1240), 0.016, fz(420), P);
+}
+
+function shipUnit(parent, x, night) {
+  const U = new THREE.Group();
+  U.position.set(x, 0, 0);
+  parent.add(U);
+  const w = 0.5, d = 0.27;
+  const face = labelTexture(1500, 810, (g, W, H) => {
+    g.fillStyle = "#151a20"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#3b4652"; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16);
+    g.fillStyle = night ? "#c98a2a" : "#d8e2ec"; g.font = "bold 22px DejaVu Sans"; g.textAlign = "right";
+    const names = ["SEA FULL", "FULL AHD", "HALF AHD", "SLOW AHD", "D.SLOW AHD", "STOP", "D.SLOW AST", "SLOW AST", "HALF AST", "FULL AST"];
+    names.forEach((n, i) => { g.fillStyle = n === "STOP" ? "#ff6b6b" : night ? "#c98a2a" : "#d8e2ec"; g.fillText(n, 900, 110 + i * 64); });
+    g.textAlign = "center"; g.fillStyle = night ? "#c98a2a" : "#d8e2ec"; g.font = "bold 26px DejaVu Sans";
+    g.fillText("COURSE", 1120, 290); g.fillText("HAND   AUTO", 1360, 110); g.fillText("WHISTLE", 1120, 660); g.fillText("PUMP 2", 1360, 470); g.fillText("STOP EX.", 1360, 770);
+  });
+  add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, d), [M.panel, M.panel, new THREE.MeshStandardMaterial({ map: face, roughness: 0.6, emissive: night ? 0x1a1206 : 0, emissiveMap: night ? face : null }), M.panel, M.panel, M.panel]), 0, 0.006, 0, U);
+  const fx = (px) => -w / 2 + (px / 1500) * w, fz = (py) => -d / 2 + (py / 810) * d;
+  // Steering wheel 28 cm on a shaft, tilted towards the trainee.
+  const wheel = new THREE.Group();
+  wheel.position.set(fx(250), 0.07, fz(420));
+  wheel.rotation.x = -Math.PI / 2 + 0.55;
+  U.add(wheel);
+  add(cyl(0.015, 0.02, 0.07, M.steel), fx(250), 0.035, fz(420), U);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.012, 16, 64), M.rubber);
+  rim.castShadow = true;
+  wheel.add(rim);
+  for (let k = 0; k < 6; k++) {
+    const sp = box(0.012, 0.125, 0.008, M.steel);
+    sp.position.set(Math.sin((k * Math.PI) / 3) * 0.062, Math.cos((k * Math.PI) / 3) * 0.062, 0);
+    sp.rotation.z = -(k * Math.PI) / 3;
+    wheel.add(sp);
+  }
+  const hub = cyl(0.03, 0.03, 0.03, M.knob);
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+  // Engine telegraph lever: a slot, the quadrant, the lever at STOP.
+  add(box(0.012, 0.004, 0.2, M.black), fx(950), 0.013, fz(390), U);
+  const lever = new THREE.Group();
+  lever.position.set(fx(950), 0.012, fz(430));
+  U.add(lever);
+  const stick = cyl(0.007, 0.007, 0.11, M.steel);
+  stick.position.y = 0.055;
+  lever.add(stick);
+  const grip = box(0.06, 0.022, 0.026, M.steel);
+  grip.position.y = 0.115;
+  grip.castShadow = true;
+  lever.add(grip);
+  // Course knob, mode selector, whistle (mushroom), pump, guarded stop.
+  add(cyl(0.024, 0.026, 0.022, M.knob), fx(1120), 0.023, fz(180), U);
+  add(cyl(0.02, 0.022, 0.018, M.knob), fx(1360), 0.021, fz(200), U);
+  add(box(0.006, 0.006, 0.036, M.steel), fx(1360), 0.032, fz(200), U).rotation.y = 0.7;
+  add(cyl(0.032, 0.034, 0.012, M.black), fx(1120), 0.018, fz(500), U);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.032, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.amber), fx(1120), 0.024, fz(500), U);
+  add(cyl(0.018, 0.018, 0.016, M.blue), fx(1360), 0.02, fz(390), U);
+  add(cyl(0.017, 0.017, 0.014, M.red), fx(1360), 0.019, fz(680), U);
+  add(box(0.06, 0.03, 0.05, M.guard), fx(1360), 0.027, fz(680), U);
+}
+
+function chair(x, z, rot) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  add(cyl(0.025, 0.025, 0.4, M.steel), 0, 0.22, 0, g);
+  for (let k = 0; k < 5; k++) {
+    const leg = add(box(0.03, 0.03, 0.3, M.chair), Math.sin((k * 2 * Math.PI) / 5) * 0.14, 0.04, Math.cos((k * 2 * Math.PI) / 5) * 0.14, g);
+    leg.rotation.y = (k * 2 * Math.PI) / 5;
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 8), M.black), Math.sin((k * 2 * Math.PI) / 5) * 0.28, 0.025, Math.cos((k * 2 * Math.PI) / 5) * 0.28, g);
+  }
+  add(rbox(0.48, 0.09, 0.46, 0.035, M.chair), 0, 0.47, 0, g);
+  const back = add(rbox(0.44, 0.46, 0.07, 0.03, M.chair), 0, 0.84, 0.22, g);
+  for (const sx of [-0.24, 0.24]) add(rbox(0.04, 0.03, 0.26, 0.012, M.black), sx, 0.66, 0.02, g);
+  back.rotation.x = -0.12;
+  scene.add(g);
+  return g;
+}
+
+function chartTable(x, z, rot) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  add(box(1.0, 0.05, 0.72, M.wood), 0, 0.92, 0, g);
+  for (const [a, b] of [[-0.46, -0.32], [0.46, -0.32], [-0.46, 0.32], [0.46, 0.32]]) add(box(0.05, 0.9, 0.05, M.wood), a, 0.45, b, g);
+  const chart = labelTexture(1189, 841, (c, W, H) => {
+    c.fillStyle = "#efe9d4"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#cfe2ef"; c.fillRect(0, 0, W * 0.62, H);
+    c.fillStyle = "#e8d9a8"; c.beginPath(); c.moveTo(W * 0.62, 0); c.bezierCurveTo(W * 0.55, H * 0.3, W * 0.7, H * 0.6, W * 0.6, H); c.lineTo(W, H); c.lineTo(W, 0); c.fill();
+    c.strokeStyle = "#7a8fa3"; c.lineWidth = 1;
+    for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(0, i * 70); c.lineTo(W, i * 70); c.stroke(); c.beginPath(); c.moveTo(i * 100, 0); c.lineTo(i * 100, H); c.stroke(); }
+    c.strokeStyle = "#c0392b"; c.lineWidth = 3; c.beginPath(); c.moveTo(150, 700); c.lineTo(620, 300); c.stroke();
+    c.fillStyle = "#555"; c.font = "22px DejaVu Sans"; c.fillText("Plotting sheet", 30, 40);
+  });
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.003, 0.6), [M.paper, M.paper, new THREE.MeshStandardMaterial({ map: chart, roughness: 0.95 }), M.paper, M.paper, M.paper]), 0, 0.947, 0, g);
+  // Lamp.
+  add(cyl(0.06, 0.07, 0.02, M.black), 0.42, 0.955, -0.3, g);
+  const arm = add(cyl(0.008, 0.008, 0.45, M.black), 0.42, 1.17, -0.27, g);
+  arm.rotation.x = 0.25;
+  add(cyl(0.03, 0.08, 0.08, M.black), 0.42, 1.38, -0.15, g).rotation.x = 0.9;
+  scene.add(g);
+  return g;
+}
+
+/** A cubicle 2.6 m wide, 2.4 m deep, partitions 2.1 m high, open (with a glazed panel) on the corridor side (+z). */
+function cubicle(cx, cz, night, withGlass = true) {
+  const g = new THREE.Group();
+  g.position.set(cx, 0, cz);
+  scene.add(g);
+  const Wc = 2.6, Dc = 2.4, Hc = 2.1, th = 0.08;
+  add(box(Wc, Hc, th, M.wall), 0, Hc / 2, -Dc / 2, g);
+  add(box(th, Hc, Dc, M.wall), -Wc / 2, Hc / 2, 0, g);
+  add(box(th, Hc, Dc, M.wall), Wc / 2, Hc / 2, 0, g);
+  for (const s of [-1, 1]) add(box(Wc, 0.06, th + 0.01, M.wallTrim), 0, Hc, -Dc / 2, g).position.y = Hc;
+  if (withGlass) {
+    add(box(1.4, Hc - 0.9, 0.02, M.glass), -0.6, 0.9 + (Hc - 0.9) / 2, Dc / 2, g);
+    add(box(1.4, 0.9, th, M.wall), -0.6, 0.45, Dc / 2, g);
+  }
+  const con = ownShipConsole(night);
+  con.position.set(-0.4, 0, -Dc / 2 + 0.5);
+  g.add(con);
+  chair(-0.82, -Dc / 2 + 1.25, 0.15).position.add(new THREE.Vector3(cx, 0, cz));
+  chair(-0.3, -Dc / 2 + 1.33, 0).position.add(new THREE.Vector3(cx, 0, cz));
+  chair(0.2, -Dc / 2 + 1.28, -0.2).position.add(new THREE.Vector3(cx, 0, cz));
+  chartTable(cx + 0.86, cz - 0.5, Math.PI / 2);
+  // Cubicle light: dimmable (low at night).
+  const l = new THREE.PointLight(night ? 0xffb25a : 0xfff2e0, night ? 0.6 : 6, 6, 1.6);
+  l.position.set(cx, 2.4, cz);
+  scene.add(l);
+  return g;
+}
+
+function instructorDesk(x, z, rot) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
+  scene.add(g);
+  add(box(1.8, 0.04, 0.8, M.top), 0, 0.74, 0, g);
+  for (const a of [-0.85, 0.85]) add(box(0.05, 0.72, 0.75, M.body), a, 0.36, 0, g);
+  add(box(1.7, 0.5, 0.03, M.body), 0, 0.45, -0.38, g);
+  for (const [a, pic] of [[-0.33, T.instr], [0.33, T.radar]]) {
+    add(cyl(0.02, 0.025, 0.2, M.steel), a, 0.86, -0.25, g);
+    const s = screen(0.597, 0.336, pic);
+    s.position.set(a, 1.08, -0.24);
+    s.rotation.y = a < 0 ? 0.12 : -0.12;
+    g.add(s);
+  }
+  // Panel and printer.
+  add(box(0.42, 0.03, 0.18, M.panel), 0, 0.775, 0.12, g);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 8), M.knob), 0.15, 0.79, 0.12, g);
+  add(box(0.42, 0.22, 0.36, mat(0x5a6470)), 0.78, 0.86, -0.1, g);
+  chair(x + Math.sin(rot) * 0.6, z + Math.cos(rot) * 0.6, rot).rotation.y = rot;
+  return g;
+}
+
+// ------------------------------------------------------------------ scenes
+const night = shot === "night";
+const carpet = labelTexture(512, 512, (g, W, H) => {
+  g.fillStyle = "#3c434b"; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6000; i++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)"; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 2; g.strokeRect(0, 0, W, H);
+});
+carpet.wrapS = carpet.wrapT = THREE.RepeatWrapping;
+carpet.repeat.set(60, 60);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: carpet, roughness: 0.98 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+scene.add(new THREE.HemisphereLight(night ? 0x203040 : 0xdfe8f2, 0x202428, night ? 0.25 : 0.9));
+const key = new THREE.DirectionalLight(0xffffff, night ? 0.15 : 1.4);
+key.position.set(3, 6, 4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+scene.add(key);
+
+const cam = new THREE.PerspectiveCamera(42, W / H, 0.05, 60);
+let caption = "";
+if (shot === "hero" || shot === "night" || shot === "controls") {
+  cubicle(0, 0, night);
+  // Back wall of the room behind the cubicle.
+  add(box(12, 3, 0.1, M.wall), 0, 1.5, -1.6);
+  if (shot === "hero") {
+    cam.position.set(0.55, 2.05, 1.55);
+    cam.lookAt(-0.45, 0.9, -0.8);
+    cam.fov = 50;
+    caption = "<b>Own-ship station: one console per cubicle</b>32-inch radar monitor and ship control screen, radar control panel and ship control unit built into the sloping desk, PC locked inside, chart table and three seats.";
+  } else if (shot === "night") {
+    cam.position.set(0.55, 1.45, 1.2);
+    cam.lookAt(-0.4, 1.0, -0.85);
+    caption = "<b>The same station during a night exercise</b>Cubicle lighting dimmed, panel backlights low: the screens' night palette is used in a darkened cubicle (spec section 7).";
+  } else {
+    cam.position.set(-0.1, 1.32, 0.15);
+    cam.lookAt(-0.1, 0.84, -0.6);
+    cam.fov = 48;
+    caption = "<b>The controls from the centre seat</b>Left: radar control panel (gain, sea, rain, EBL, VRM, keys, trackball). Right: ship control unit (wheel, engine telegraph lever, course knob, AUTO/HAND, whistle, pump, guarded stop).";
+  }
+} else if (shot === "room" || shot === "instructor") {
+  // Pilot room: two cubicles side by side, a corridor, the instructor station facing them.
+  cubicle(-1.35, -1.2, false);
+  cubicle(1.35, -1.2, false);
+  add(box(12, 3, 0.1, M.wall), 0, 1.5, -2.5);
+  add(box(0.1, 3, 10, M.wall), -5, 1.5, 0);
+  instructorDesk(0.2, 2.6, 0);
+  add(box(0.6, 1.2, 0.5, mat(0x3a434e)), 4.2, 0.6, 2.9); // rack
+  if (shot === "room") {
+    cam.position.set(4.2, 3.6, 5.2);
+    cam.lookAt(-0.2, 0.7, -0.6);
+    caption = "<b>Pilot room: two own-ship cubicles and the instructor station</b>The instructor sees into every cubicle through the glazed panels. Partitions about 2.1 m high; cubicles 2.6 x 2.4 m. Layout to be adapted to the actual room.";
+  } else {
+    cam.position.set(0.9, 1.75, 4.1);
+    cam.lookAt(0.0, 1.0, 1.2);
+    cam.fov = 50;
+    caption = "<b>The instructor station</b>Two 27-inch monitors (the class with each display's state, and the instructor's own radar), a radar control panel and the printer, facing the cubicles.";
+  }
+}
+cam.updateProjectionMatrix();
+document.getElementById("cap").innerHTML = caption;
+
+const ready = Promise.all(Object.values(T).map((t) => new Promise((r) => { if (t.image) r(); else t.onUpdate = r; setTimeout(r, 3000); })));
+ready.then(() => setTimeout(() => {
+  renderer.render(scene, cam);
+  renderer.render(scene, cam);
+  window.__done = true;
+}, 500));
+</script>
+</body></html>
