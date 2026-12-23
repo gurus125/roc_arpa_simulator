@@ -123,7 +123,7 @@ note(380, 870, 240, "VRM (turn and push)", ["Turn: range marker in", "or out (to
 note(635, 870, 250, "X BAND / S BAND", ["Chooses the radar:", "X band (3 cm) or", "S band (10 cm)."], [at["X BAND"], at["S BAND"]], "top");
 note(900, 870, 190, "DAY/NIGHT", ["Screen colours", "for day or for", "night."], at["DAY/NIGHT"], "top");
 note(1105, 870, 210, "HL OFF (hold)", ["Hold: heading line", "and graphics off, to", "see a target under them."], at["HL OFF"], "top");
-note(1330, 870, 200, "ALARM ACK (lit)", ["Acknowledges the", "alarm shown. Lit", "while an alarm waits."], at["ALARM ACK"], "top");
+note(1330, 870, 200, "ALARM ACK (amber)", ["Acknowledges the", "alarm shown on", "the screen."], at["ALARM ACK"], "top");
 note(1545, 870, 250, "STBY / TX (guarded)", ["Radar standby or", "transmit. The guard stops", "it being pressed by mistake."], at["STBY / TX"], "top");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">

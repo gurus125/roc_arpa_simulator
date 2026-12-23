@@ -31,8 +31,8 @@ SHADE = colors.HexColor("#EEF3F9")
 MUTED = colors.HexColor("#55657A")
 
 REF = "[Institute reference]"
-DATE = "16 December 2026"
-VERSION = "2.1"
+DATE = "23 December 2026"
+VERSION = "2.2"
 
 base = ParagraphStyle("base", fontName="Sans", fontSize=9.2, leading=13, textColor=colors.black, alignment=TA_LEFT)
 small = ParagraphStyle("small", parent=base, fontSize=8, leading=10.5, textColor=MUTED)
@@ -326,7 +326,8 @@ def build():
         "Connection by a single <b>USB</b> cable to the computer; <b>no driver</b>: it presents itself as a USB keyboard "
         "and/or USB game controller, and the trackball as a USB mouse.",
         "<b>Trackball</b> about 50 mm, smooth, with two keys (left and right click) beside it.",
-        "<b>Backlit keys and labels</b>, with the brightness of the backlight adjustable down to off (night use).",
+        "<b>Backlit keys and labels</b>, with the brightness of the backlight adjustable down to off (night use) by a "
+        "dimmer on the panel. The simulator sends nothing to the panel: no lamp is switched by the software.",
         "Key labels engraved or printed so that they do not wear off; layout drawing to be approved by the institute "
         "before manufacture.",
         "Keys with a positive click; rotary knobs with detents (encoders) except where an analogue knob is stated.",
@@ -343,7 +344,7 @@ def build():
         ["RANGE + / –", "2 keys", "Range scale longer / shorter", "Keys"],
         ["ACQ, SEL, CNCL", "3 keys", "Cursor mode: acquire, select, cancel target", "Keys"],
         ["ENTER", "Key (near trackball)", "Act at the cursor", "Key"],
-        ["ALARM ACK", "Key, illuminated", "Acknowledge the alert", "Key"],
+        ["ALARM ACK", "Key, amber (backlit as the others)", "Acknowledge the alert", "Key"],
         ["STBY / TX", "Key, guarded", "Radar standby / transmit", "Key"],
         ["X BAND, S BAND", "2 keys", "Radar band", "Keys"],
         ["RINGS", "Key", "Range rings on / off", "Key"],
